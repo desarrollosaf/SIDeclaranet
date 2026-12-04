@@ -46,6 +46,7 @@ services:
     volumes:
       - ./backend:/app
       - backend_node_modules:/app/node_modules
+      - ./backend/uploads:/app/uploads
 
     env_file:
       - ./backend/.env

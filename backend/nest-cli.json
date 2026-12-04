@@ -4,6 +4,17 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "tsConfigPath": "tsconfig.build.json"
+    "tsConfigPath": "tsconfig.build.json",
+    "assets": [
+      {
+        "include": "assets/**/*",
+        "outDir": "dist"
+      },
+      {
+        "include": "plantillas/**/*",
+        "outDir": "dist"
+      }
+    ],
+    "watchAssets": true
   }
 }
