@@ -1,0 +1,37 @@
+# Compilado
+/dist
+/tmp
+/out-tsc
+node_modules/
+.angular/
+npm-debug.log
+yarn-error.log
+
+# Entorno y secretos
+.env
+backend/.env
+
+# Archivos subidos
+uploads/
+*.sql
+
+# Documentación y archivos de Claude (solo README.md se sube)
+docs/
+CLAUDE.md
+.claude/
+*.md
+!README.md
+
+# Pruebas
+coverage/
+.nyc_output/
+
+# IDEs y sistema
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.sass-cache/
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

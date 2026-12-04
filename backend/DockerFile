@@ -1,0 +1,45 @@
+# Etapa de desarrollo: la usa docker-compose.yml (codigo y node_modules montados)
+FROM node:26-alpine AS desarrollo
+
+WORKDIR /app
+
+# Etapa de compilacion
+FROM node:26-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+RUN npm run build
+
+# Etapa de produccion: solo dist, dependencias de produccion y migraciones
+FROM node:26-alpine AS production
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY package*.json ./
+
+# sequelize-cli y dotenv son dependencias normales para poder correr las migraciones
+# dentro del contenedor: docker compose -f docker-compose.prod.yml exec backend npm run migrate
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY --from=build /app/dist ./dist
+# Sin source maps en produccion, por si alguno se colara en el build.
+RUN find dist -name '*.map' -delete
+
+# sequelize-cli no lee dist/: .sequelizerc y las migraciones viajan tal cual.
+COPY .sequelizerc ./.sequelizerc
+COPY src/database ./src/database
+
+# Sin privilegios de root (la imagen node trae el usuario "node").
+USER node
+
+EXPOSE 3075
+
+CMD ["node", "dist/main.js"]

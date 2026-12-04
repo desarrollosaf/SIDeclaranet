@@ -1,0 +1,8 @@
+/dist
+/node_modules
+.env
+npm-debug.log*
+/coverage
+.idea
+.vscode
+.DS_Store

@@ -1,0 +1,9 @@
+const path = require('path');
+
+// Las migraciones aplican solo a la base propia de Declaranet (conexión "declaranet").
+module.exports = {
+  config: path.resolve('src/database/migrations-config.js'),
+  'migrations-path': path.resolve('src/database/migrations'),
+  'seeders-path': path.resolve('src/database/seeders'),
+  'models-path': path.resolve('src/database/models'),
+};

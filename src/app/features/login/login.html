@@ -1,0 +1,138 @@
+<app-acceso-layout activa="acceso" [saliendo]="success()">
+  <header class="hero">
+    <h1 class="hero__titulo">
+      Presenta tu Declaración de Situación Patrimonial y de Intereses en cualquiera de sus tres
+      modalidades: <strong>inicial, modificación o conclusión</strong>.
+    </h1>
+  </header>
+
+  <div
+    class="acceso"
+    [class.acceso--shake]="shake()"
+    [class.acceso--success]="success()"
+    role="region"
+    aria-label="Iniciar sesión"
+  >
+    @if (avisoRegistro()) {
+      <div class="aviso-exito" role="status">{{ avisoRegistro() }}</div>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate autocomplete="off">
+      <label class="field">
+        <span class="field__label">Correo electrónico</span>
+        <span class="field__control" [class.field__control--error]="invalid('email')">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="3.5"
+              y="5"
+              width="17"
+              height="14"
+              rx="2.2"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <path
+              d="M4 7l8 6 8-6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+            placeholder="correo@ejemplo.com"
+            spellcheck="false"
+            maxlength="191"
+            (input)="clearAuthError()"
+            [attr.aria-invalid]="invalid('email')"
+          />
+        </span>
+        @if (form.controls.email.touched && form.controls.email.errors) {
+          <span class="field__error" role="alert">
+            {{
+              form.controls.email.hasError('required')
+                ? 'El correo es obligatorio.'
+                : 'Ingresa un correo válido, por ejemplo nombre@dominio.com.'
+            }}
+          </span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Contraseña</span>
+        <span class="field__control" [class.field__control--error]="invalid('password')">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="5"
+              y="10.5"
+              width="14"
+              height="9"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            maxlength="128"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            (input)="clearAuthError()"
+            [attr.aria-invalid]="invalid('password')"
+          />
+          <button
+            type="button"
+            class="field__toggle"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            @if (showPassword()) {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.5 3.4M7.4 7.5C5.3 8.9 3.7 10.9 3 12c1.6 2.9 5 7 9 7 1.5 0 2.9-.4 4.1-1.1M16.8 16.9C18.7 15.5 20.2 13.6 21 12c-1.7-3-5-7-9-7-.9 0-1.7.1-2.5.4"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M3 12c1.7-3 5-7 9-7s7.3 4 9 7c-1.7 3-5 7-9 7s-7.3-4-9-7Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            }
+          </button>
+        </span>
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="field__error" role="alert">La contraseña es obligatoria.</span>
+        }
+      </label>
+
+      @if (authMessage()) {
+        <div class="auth-error" role="alert">{{ authMessage() }}</div>
+      }
+
+      <button type="submit" class="submit" [disabled]="loading() || form.invalid || success()">
+        @if (loading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Verificando…</span>
+        } @else {
+          <span>Entrar</span>
+        }
+      </button>
+
+      <span class="olvide" aria-disabled="true" title="Próximamente">Olvidé mi contraseña</span>
+    </form>
+  </div>
+</app-acceso-layout>

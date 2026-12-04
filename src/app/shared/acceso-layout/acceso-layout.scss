@@ -1,0 +1,320 @@
+// Marco de las pantallas de acceso: estructura del login del Declaranet anterior
+// (panel izquierdo con logos, panel derecho vino) con estilo institucional.
+$oro: #d9b979;
+
+:host {
+  --danger: var(--brand-danger);
+  --danger-bg: var(--brand-danger-bg);
+
+  display: block;
+  min-height: 100vh;
+}
+
+.login {
+  display: flex;
+  min-height: 100vh;
+}
+
+// ── Panel izquierdo ──────────────────────────────────────────────
+.login__info {
+  flex: 0 0 clamp(380px, 36vw, 520px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem 2rem 1.75rem;
+  background: #fff;
+  text-align: center;
+}
+
+.login__header {
+  width: 100%;
+  max-width: 360px;
+  margin: auto 0; // logo al centro; el contacto queda abajo
+}
+
+.login__contacto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: rgb(150, 0, 72);
+  // Como el Declaranet anterior: 16px en negritas.
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.login__tels {
+  margin-top: 0.6rem;
+  font-weight: 500;
+}
+
+// ── Panel derecho ────────────────────────────────────────────────
+.login__panel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 2rem 0.75rem;
+  overflow: hidden;
+  background: rgb(150, 0, 72); // vino institucional plano, como el sistema anterior
+}
+
+.login__contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--acceso-gap, 3rem); // separación clara entre la presentación y los campos
+  width: 100%;
+  min-width: 0;
+  max-width: var(--acceso-ancho, 460px);
+  margin: auto 0;
+  animation: rise 0.35s ease-out;
+}
+
+// Pie del panel: opciones y créditos pegados abajo.
+.login__pie {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.login__footer {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+// Opciones en el pie, en una sola fila (la activa en dorado; las demás
+// en gris hasta que estén terminadas).
+.opciones {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.opciones__item {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+
+  &--activo {
+    background: $oro;
+    color: #3a001c;
+  }
+
+  // Disponible pero no activa: enlace claro sobre el vino.
+  &--enlace {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $oro;
+      outline-offset: 2px;
+    }
+  }
+
+  &--pendiente {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.45);
+    cursor: not-allowed;
+  }
+}
+
+.login--leaving::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--surface);
+  opacity: 0;
+  animation: veil 0.35s ease-in 0.2s forwards;
+}
+
+// ── Decoración de fondo (no interactiva) ──────────────────────────
+.deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  // Patrón de rombos inspirado en los íconos del logo del Congreso
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 6 L38 22 L22 38 L6 22 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E");
+
+  span {
+    position: absolute;
+    display: block;
+  }
+}
+
+// Marco fino dorado
+.deco__marco {
+  inset: 22px;
+  border: 1px solid rgba(217, 185, 121, 0.35);
+  border-radius: 4px;
+}
+
+// Sombra radial para dar profundidad
+.deco__sombra {
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 30%, transparent 30%, rgba(40, 0, 20, 0.45) 100%);
+}
+
+// ── Escritorio: el panel blanco se queda fijo si el contenido es largo ──
+@media (min-width: 1101px) {
+  .login__info {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+  }
+}
+
+// ── Responsivo: en pantallas medianas y chicas se apilan ─────────
+@media (max-width: 1100px) {
+  .login {
+    flex-direction: column;
+  }
+
+  .login__info {
+    flex: none;
+    gap: 1.5rem;
+    padding: 2rem 1.25rem;
+  }
+
+  .login__header {
+    max-width: 260px;
+  }
+
+  .login__panel {
+    padding: 2rem 1rem;
+  }
+}
+
+// Pantallas bajas (laptops con 600-700px útiles): todo cabe sin scroll.
+@media (min-width: 1101px) and (max-height: 700px) {
+  .login__panel {
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .login__contenido {
+    gap: 1.75rem;
+  }
+
+  .login__pie {
+    gap: 0.35rem;
+    padding-top: 0.5rem;
+  }
+}
+
+// ── Celular ──────────────────────────────────────────────────────
+.login__contacto-movil {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  // En pantallas angostas las opciones sí pueden bajar de línea.
+  .opciones {
+    flex-wrap: wrap;
+  }
+
+  // Arriba solo el logo, compacto; el contacto baja al pie.
+  .login__info {
+    gap: 0;
+    padding: 0.75rem 1rem;
+  }
+
+  .login__header {
+    max-width: 210px;
+    margin: 0;
+  }
+
+  .login__contacto {
+    display: none;
+  }
+
+  .login__panel {
+    justify-content: flex-start;
+    padding: 1.5rem 1.25rem 0.85rem;
+  }
+
+  .login__contenido {
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .deco__marco {
+    inset: 10px;
+  }
+
+  .login__pie {
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .opciones {
+    gap: 0.35rem;
+  }
+
+  .opciones__item {
+    font-size: 0.68rem;
+  }
+
+  .login__contacto-movil {
+    display: block;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.7rem;
+    font-style: normal;
+    line-height: 1.5;
+    text-align: center;
+  }
+}
+
+@keyframes veil {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login__contenido,
+  .login--leaving::after {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,37 @@
+# Declaranet (nuevo)
+
+Sistema de Declaraciones del Congreso del Estado de México. Angular + NestJS.
+
+## Levantar con Docker
+
+```bash
+cp backend/.env.example backend/.env   # y captura los valores reales
+docker compose up -d                   # desarrollo (hot reload)
+docker compose -f docker-compose.prod.yml up -d --build   # producción
+```
+
+- Frontend desarrollo: http://localhost:4230
+- API desarrollo: http://localhost:3075/api (salud: `/api/health`)
+- Producción: frontend http://localhost:8095, API http://localhost:3076
+
+La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contenedor de BD.
+
+## Variables (`backend/.env`)
+
+| Variable | Descripción |
+| --- | --- |
+| `PORT` | Puerto del backend (3075) |
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | Base `cddiputados` (solo lectura: usuarios, servidores_publicos, roles) |
+| `DB_DECLARANET_HOST`, `DB_DECLARANET_PORT`, `DB_DECLARANET_USERNAME`, `DB_DECLARANET_PASSWORD`, `DB_DECLARANET_DATABASE` | Base propia `declaranet-v2` |
+| `JWT_SECRET` | Secreto de firma del token |
+| `JWT_EXPIRES_IN_SECONDS` | Vigencia del token en segundos |
+| `TRUST_PROXY_SALTOS`, `CORS_ORIGENES` | Proxy confiable y CORS |
+| `LOGIN_MAX_INTENTOS`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_MINUTOS` | Límite de intentos de login |
+
+## Pruebas y migraciones
+
+```bash
+npm test                      # frontend (vitest)
+cd backend && npm test        # backend (jest)
+cd backend && npm run migrate # migraciones de la BD declaranet
+```

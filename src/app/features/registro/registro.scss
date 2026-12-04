@@ -1,0 +1,305 @@
+// El marco (paneles, decoración, pie) está en shared/acceso-layout; los campos, el botón
+// y el encabezado, en shared/styles/_acceso-form.scss (los mismos que el login).
+@use '../../shared/styles/acceso-form' as form;
+
+:host {
+  display: block;
+}
+
+// Aire para que el título no quede pegado al marco dorado.
+.hero {
+  padding-top: 1.25rem;
+
+  @media (max-width: 640px) {
+    padding-top: 0.25rem;
+  }
+}
+
+@include form.acceso-form;
+
+// Subtítulo bajo el título del encabezado.
+.hero__texto {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+// Formulario ancho: dos columnas en escritorio, una en celular.
+.registro {
+  gap: 1.35rem;
+}
+
+.grupo {
+  display: grid;
+  // Rejilla de 6: cada campo dice cuántas columnas ocupa (--span).
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+  min-width: 0;
+
+  &__titulo {
+    grid-column: 1 / -1;
+    margin: 0 0 0.15rem;
+    padding: 0 0 0.45rem;
+    border-bottom: 1px solid rgba(217, 185, 121, 0.35);
+    color: form.$oro;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.02rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+}
+
+.grupo > .field {
+  grid-column: span var(--span, 6);
+}
+
+.grupo > .field--mitad {
+  --span: 3;
+}
+
+// Aviso suave (no bloquea): la CURP no cuadra con el nombre.
+.field__aviso {
+  color: #f1dba8;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+// Apartados colapsables (acordeón)
+.panel {
+  border: 1px solid rgba(217, 185, 121, 0.35);
+  border-radius: 12px;
+  background: rgba(40, 0, 20, 0.18);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+
+  &--abierto {
+    border-color: rgba(217, 185, 121, 0.6);
+    background: rgba(40, 0, 20, 0.26);
+  }
+
+  &__cabecera {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__estado {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    color: transparent;
+    transition: all 0.2s;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    &--ok {
+      border-color: form.$oro;
+      background: form.$oro;
+      color: #3a001c;
+    }
+  }
+
+  &__titulo {
+    color: form.$oro;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  &__resumen {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.82rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: form.$oro;
+    transition: transform 0.2s;
+  }
+
+  &--abierto &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &--abierto &__resumen {
+    visibility: hidden;
+  }
+
+  &__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 0.35rem 1.1rem 1.2rem;
+    animation: panel-abre 0.2s ease-out;
+  }
+
+  &__siguiente {
+    align-self: flex-end;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid rgba(217, 185, 121, 0.7);
+    border-radius: 10px;
+    background: transparent;
+    color: form.$oro;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(217, 185, 121, 0.12);
+    }
+  }
+}
+
+@keyframes panel-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+// Listas desplegables con el mismo aspecto hundido que los campos de texto.
+.field select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.62rem 2.2rem 0.62rem 0.75rem;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  // Flecha dorada propia en lugar de la del navegador.
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d9b979' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  // Las opciones se pintan con el tema del navegador: texto oscuro sobre blanco.
+  option {
+    background: #fff;
+    color: #2f2f32;
+  }
+}
+
+// Aviso de privacidad
+.aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  &__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    cursor: pointer;
+
+    input {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 0.1rem;
+      accent-color: form.$oro;
+      cursor: pointer;
+    }
+  }
+
+  &__enlace {
+    padding: 0;
+    border: none;
+    background: none;
+    color: form.$oro;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: #f1dba8;
+    }
+  }
+}
+
+.ya-cuenta {
+  align-self: center;
+  color: form.$oro;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(217, 185, 121, 0.5);
+
+  &:hover {
+    color: #f1dba8;
+  }
+}
+
+// El botón principal no ocupa todo el ancho del formulario ancho.
+.registro .submit {
+  align-self: center;
+  width: min(100%, 320px);
+}
+
+@media (max-width: 640px) {
+  .grupo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel__resumen {
+    display: none;
+  }
+
+  // Sin resumen, la flecha se va al extremo derecho.
+  .panel__chevron {
+    margin-left: auto;
+  }
+
+  .panel__siguiente {
+    align-self: stretch;
+  }
+
+  .grupo > .field,
+  .grupo > .field--mitad {
+    grid-column: 1 / -1;
+  }
+
+  .registro .submit {
+    width: 100%;
+  }
+}

@@ -1,0 +1,349 @@
+<app-acceso-layout activa="registro" style="--acceso-ancho: 760px; --acceso-gap: 1.75rem">
+  <header class="hero">
+    <h1 class="hero__titulo">Registro de usuarios</h1>
+    <p class="hero__texto">Tus datos deben coincidir con los del padrón de servidores públicos.</p>
+  </header>
+
+  <div
+    class="acceso"
+    [class.acceso--shake]="shake()"
+    role="region"
+    aria-label="Registro de usuarios"
+  >
+    <form
+      class="registro"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      (input)="clearAuthError()"
+      (change)="clearAuthError()"
+      novalidate
+      autocomplete="off"
+    >
+      <!-- Apartado: datos personales -->
+      <section class="panel" [class.panel--abierto]="abierto() === 'personales'">
+        <button
+          type="button"
+          class="panel__cabecera"
+          (click)="alternar('personales')"
+          [attr.aria-expanded]="abierto() === 'personales'"
+        >
+          <span
+            class="panel__estado"
+            [class.panel__estado--ok]="personalesCompleto()"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="panel__titulo">Datos personales</span>
+          <span class="panel__resumen">{{ personalesResumen() }}</span>
+          <svg class="panel__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6 9l6 6 6-6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        @if (abierto() === 'personales') {
+          <div class="panel__cuerpo">
+            <section class="grupo">
+              @for (c of datosPersonales; track c.campo) {
+                <label class="field" [style.--span]="c.span">
+                  <span class="field__label">{{ c.etiqueta }}</span>
+                  <span class="field__control" [class.field__control--error]="invalido(c.campo)">
+                    <input
+                      type="text"
+                      [formControlName]="c.campo"
+                      [attr.maxlength]="c.maxlength"
+                      [placeholder]="c.placeholder"
+                      autocomplete="off"
+                      spellcheck="false"
+                      [attr.inputmode]="c.campo === 'cveIssemym' ? 'numeric' : null"
+                      (input)="alEscribir($event, c)"
+                      [attr.aria-invalid]="invalido(c.campo)"
+                    />
+                  </span>
+                  @if (error(c.campo, c.etiqueta); as mensaje) {
+                    <span class="field__error" role="alert">{{ mensaje }}</span>
+                  } @else if (c.campo === 'curp' && avisoCurp()) {
+                    <span class="field__aviso">{{ avisoCurp() }}</span>
+                  }
+                </label>
+              }
+            </section>
+
+            <button type="button" class="panel__siguiente" (click)="continuar()">
+              Continuar con adscripción y cuenta
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- Apartado: adscripción y cuenta -->
+      <section class="panel" [class.panel--abierto]="abierto() === 'adscripcion'">
+        <button
+          type="button"
+          class="panel__cabecera"
+          (click)="alternar('adscripcion')"
+          [attr.aria-expanded]="abierto() === 'adscripcion'"
+        >
+          <span
+            class="panel__estado"
+            [class.panel__estado--ok]="adscripcionCompleto()"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="panel__titulo">Adscripción y cuenta</span>
+          <span class="panel__resumen">{{ adscripcionResumen() }}</span>
+          <svg class="panel__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6 9l6 6 6-6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        @if (abierto() === 'adscripcion') {
+          <div class="panel__cuerpo">
+            <section class="grupo">
+              <h2 class="grupo__titulo">Adscripción</h2>
+
+              <label class="field field--completo">
+                <span class="field__label">Adscripción</span>
+                <span
+                  class="field__control"
+                  [class.field__control--error]="invalido('tipoDependencia')"
+                >
+                  <select
+                    formControlName="tipoDependencia"
+                    [attr.aria-invalid]="invalido('tipoDependencia')"
+                  >
+                    <option [ngValue]="null">Selecciona una opción</option>
+                    @for (o of dependencias(); track o.id) {
+                      <option [ngValue]="o.id">{{ o.nombre }}</option>
+                    }
+                  </select>
+                </span>
+                @if (error('tipoDependencia', 'La adscripción'); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                }
+              </label>
+
+              <label class="field field--completo">
+                <span class="field__label">Dirección</span>
+                <span
+                  class="field__control"
+                  [class.field__control--error]="invalido('tipoDireccion')"
+                >
+                  <select
+                    formControlName="tipoDireccion"
+                    [attr.disabled]="direcciones().length === 0 ? '' : null"
+                    [attr.aria-invalid]="invalido('tipoDireccion')"
+                  >
+                    <option [ngValue]="null">
+                      {{
+                        form.controls.tipoDependencia.value === null
+                          ? 'Primero elige la adscripción'
+                          : 'Selecciona una opción'
+                      }}
+                    </option>
+                    @for (o of direcciones(); track o.id) {
+                      <option [ngValue]="o.id">{{ o.nombre }}</option>
+                    }
+                  </select>
+                </span>
+                @if (error('tipoDireccion', 'La dirección'); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                }
+              </label>
+
+              <label class="field field--completo">
+                <span class="field__label">Departamento</span>
+                <span
+                  class="field__control"
+                  [class.field__control--error]="invalido('tipoDepartamento')"
+                >
+                  <select
+                    formControlName="tipoDepartamento"
+                    [attr.disabled]="departamentos().length === 0 ? '' : null"
+                    [attr.aria-invalid]="invalido('tipoDepartamento')"
+                  >
+                    <option [ngValue]="null">
+                      {{
+                        form.controls.tipoDireccion.value === null
+                          ? 'Primero elige la dirección'
+                          : 'Selecciona una opción'
+                      }}
+                    </option>
+                    @for (o of departamentos(); track o.id) {
+                      <option [ngValue]="o.id">{{ o.nombre }}</option>
+                    }
+                  </select>
+                </span>
+                @if (error('tipoDepartamento', 'El departamento'); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                }
+              </label>
+            </section>
+
+            <!-- Cuenta -->
+            <section class="grupo">
+              <h2 class="grupo__titulo">Cuenta</h2>
+
+              @for (c of correos; track c.campo) {
+                <label class="field" [style.--span]="c.span">
+                  <span class="field__label">{{ c.etiqueta }}</span>
+                  <span class="field__control" [class.field__control--error]="invalido(c.campo)">
+                    <input
+                      type="email"
+                      [formControlName]="c.campo"
+                      [attr.maxlength]="c.maxlength"
+                      [placeholder]="c.placeholder"
+                      autocomplete="off"
+                      spellcheck="false"
+                      [attr.aria-invalid]="invalido(c.campo)"
+                    />
+                  </span>
+                  @if (error(c.campo, c.etiqueta); as mensaje) {
+                    <span class="field__error" role="alert">{{ mensaje }}</span>
+                  }
+                </label>
+              }
+
+              <label class="field field--mitad">
+                <span class="field__label">Contraseña (mínimo 8 caracteres)</span>
+                <span class="field__control" [class.field__control--error]="invalido('password')">
+                  <input
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                    [attr.aria-invalid]="invalido('password')"
+                  />
+                  <button
+                    type="button"
+                    class="field__toggle"
+                    (click)="togglePassword()"
+                    [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                  >
+                    @if (showPassword()) {
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.5 3.4M7.4 7.5C5.3 8.9 3.7 10.9 3 12c1.6 2.9 5 7 9 7 1.5 0 2.9-.4 4.1-1.1M16.8 16.9C18.7 15.5 20.2 13.6 21 12c-1.7-3-5-7-9-7-.9 0-1.7.1-2.5.4"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M3 12c1.7-3 5-7 9-7s7.3 4 9 7c-1.7 3-5 7-9 7s-7.3-4-9-7Z"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
+                      </svg>
+                    }
+                  </button>
+                </span>
+                @if (error('password', 'La contraseña'); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                }
+              </label>
+
+              <label class="field field--mitad">
+                <span class="field__label">Confirmar contraseña</span>
+                <span
+                  class="field__control"
+                  [class.field__control--error]="invalido('confirmarPassword')"
+                >
+                  <input
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="confirmarPassword"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                    [attr.aria-invalid]="invalido('confirmarPassword')"
+                  />
+                </span>
+                @if (error('confirmarPassword', 'La confirmación'); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                }
+              </label>
+            </section>
+          </div>
+        }
+      </section>
+
+      <!-- Aviso de privacidad -->
+      <div class="aviso">
+        <label class="aviso__check">
+          <input type="checkbox" formControlName="aceptaAviso" />
+          <span>
+            He leído y acepto el
+            <button type="button" class="aviso__enlace" (click)="abrirAviso()">
+              aviso de privacidad</button
+            >.
+          </span>
+        </label>
+        @if (error('aceptaAviso', 'El aviso'); as mensaje) {
+          <span class="field__error" role="alert">{{ mensaje }}</span>
+        }
+      </div>
+
+      @if (authMessage()) {
+        <div class="auth-error" role="alert">{{ authMessage() }}</div>
+      }
+
+      <button type="submit" class="submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Registrando…</span>
+        } @else {
+          <span>Registrarme</span>
+        }
+      </button>
+
+      <a class="ya-cuenta" routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+    </form>
+  </div>
+
+  <!-- El modal va fuera del contenido: así queda por encima de todo el panel -->
+  <div acceso-modal>
+    @if (avisoAbierto()) {
+      <app-modal titulo="Aviso de privacidad" tamano="lg" (cerrar)="cerrarAviso()">
+        <app-aviso-privacidad />
+        <div modal-pie>
+          <button type="button" class="btn btn--outline" (click)="cerrarAviso()">Cerrar</button>
+          <button type="button" class="btn btn--primary" (click)="aceptarAviso()">
+            Acepto el aviso de privacidad
+          </button>
+        </div>
+      </app-modal>
+    }
+  </div>
+</app-acceso-layout>

@@ -1,0 +1,33 @@
+<app-acceso-layout activa="solicitud" style="--acceso-ancho: 640px">
+  <header class="hero">
+    <h1 class="hero__titulo">Declaración de situación patrimonial</h1>
+  </header>
+
+  <div class="acceso" role="region" aria-label="Declaración solicitada">
+    @if (cargando()) {
+      <div class="estado"><span class="spinner" aria-hidden="true"></span> Cargando…</div>
+    } @else if (error()) {
+      <div class="auth-error" role="alert">{{ error() }}</div>
+      <a class="submit submit--enlace" routerLink="/solicitud">Solicitar un nuevo enlace</a>
+    } @else if (detalle(); as d) {
+      <dl class="datos">
+        <div>
+          <dt>Servidor público</dt>
+          <dd>{{ d.nombre }}</dd>
+        </div>
+        <div>
+          <dt>Tipo de movimiento</dt>
+          <dd>{{ d.tipoMovimiento ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Fecha de la declaración</dt>
+          <dd>{{ d.fechaDeclaracion ?? '—' }}</dd>
+        </div>
+      </dl>
+
+      <div class="pdf-pendiente">
+        Aquí se mostrará el PDF de tu declaración (pendiente del módulo de PDF).
+      </div>
+    }
+  </div>
+</app-acceso-layout>

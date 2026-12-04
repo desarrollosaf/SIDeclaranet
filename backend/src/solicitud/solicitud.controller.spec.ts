@@ -1,0 +1,60 @@
+import { HttpException, NotFoundException } from '@nestjs/common';
+import type { Request } from 'express';
+import { SolicitudController } from './solicitud.controller';
+import { SolicitudService } from './solicitud.service';
+
+describe('SolicitudController', () => {
+  const servicio = { solicitar: jest.fn(), detalle: jest.fn() };
+  const limite = { verificar: jest.fn(), registrarFallo: jest.fn() };
+  const dto = { email: 'ana@correo.com' };
+  const req = { ip: '10.0.0.1' } as Request;
+  let controlador: SolicitudController;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    controlador = new SolicitudController(
+      servicio as unknown as SolicitudService,
+      limite as never,
+    );
+  });
+
+  it('solicita y no cuenta fallo si todo sale bien', async () => {
+    servicio.solicitar.mockResolvedValue({ mensaje: 'ok' });
+    await expect(controlador.solicitar(dto, req)).resolves.toEqual({
+      mensaje: 'ok',
+    });
+    expect(limite.verificar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
+    expect(servicio.solicitar).toHaveBeenCalledWith('ana@correo.com');
+    expect(limite.registrarFallo).not.toHaveBeenCalled();
+  });
+
+  it('cuenta como fallo un 404', async () => {
+    const error = new NotFoundException('x');
+    servicio.solicitar.mockRejectedValue(error);
+    await expect(controlador.solicitar(dto, req)).rejects.toBe(error);
+    expect(limite.registrarFallo).toHaveBeenCalledWith(
+      '10.0.0.1',
+      'ana@correo.com',
+    );
+  });
+
+  it('no cuenta como fallo otros errores', async () => {
+    servicio.solicitar.mockRejectedValue(new HttpException('x', 500));
+    await expect(controlador.solicitar(dto, req)).rejects.toThrow();
+    expect(limite.registrarFallo).not.toHaveBeenCalled();
+  });
+
+  it('no llama al servicio si el límite de intentos se agotó', async () => {
+    limite.verificar.mockImplementation(() => {
+      throw new HttpException('demasiados', 429);
+    });
+    await expect(controlador.solicitar(dto, req)).rejects.toThrow('demasiados');
+    expect(servicio.solicitar).not.toHaveBeenCalled();
+  });
+
+  it('delega el detalle en el servicio', () => {
+    servicio.detalle.mockReturnValue('detalle');
+    expect(controlador.detalle('tok')).toBe('detalle');
+    expect(servicio.detalle).toHaveBeenCalledWith('tok');
+  });
+});

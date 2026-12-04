@@ -1,0 +1,71 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SequelizeModule, SequelizeModuleOptions } from '@nestjs/sequelize';
+import databaseConfig from './config/database.config';
+import authConfig from './config/auth.config';
+import { HealthModule } from './health/health.module';
+import { AuthModule } from './auth/auth.module';
+import { RegistroModule } from './registro/registro.module';
+import { SolicitudModule } from './solicitud/solicitud.module';
+
+interface MysqlConnectionConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  database: string;
+}
+
+// Solo para desarrollo local: algunos servidores (MySQL 8 / MariaDB) exigen pedir la llave pública
+// del servidor cuando no hay TLS. En producción dejar DB_ALLOW_PUBLIC_KEY_RETRIEVAL vacío.
+function dialectOptions(config: ConfigService) {
+  return config.get<string>('DB_ALLOW_PUBLIC_KEY_RETRIEVAL') === 'true'
+    ? { allowPublicKeyRetrieval: true }
+    : {};
+}
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [databaseConfig, authConfig],
+    }),
+    // Conexión principal (default): base cddiputados, solo lectura. Los cambios de
+    // esquema van siempre por migraciones; synchronize nunca se activa.
+    SequelizeModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): SequelizeModuleOptions => {
+        const db = config.get<MysqlConnectionConfig>('database.main')!;
+        return {
+          dialect: 'mysql',
+          ...db,
+          dialectOptions: dialectOptions(config),
+          models: [],
+          autoLoadModels: true,
+          synchronize: false,
+        };
+      },
+    }),
+    // Conexión declaranet: base propia de Declaranet.
+    SequelizeModule.forRootAsync({
+      name: 'declaranet',
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): SequelizeModuleOptions => {
+        const db = config.get<MysqlConnectionConfig>('database.declaranet')!;
+        return {
+          dialect: 'mysql',
+          ...db,
+          dialectOptions: dialectOptions(config),
+          models: [],
+          autoLoadModels: true,
+          synchronize: false,
+        };
+      },
+    }),
+    HealthModule,
+    AuthModule,
+    RegistroModule,
+    SolicitudModule,
+  ],
+})
+export class AppModule {}

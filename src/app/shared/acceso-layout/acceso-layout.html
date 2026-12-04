@@ -1,0 +1,79 @@
+<main class="login" [class.login--leaving]="saliendo()">
+  <!-- Panel izquierdo: logos y contacto (estructura del Declaranet anterior) -->
+  <aside class="login__info">
+    <img
+      class="login__header"
+      src="assets/header_declaralegis.jpg"
+      alt="Congreso del Estado de México · Contraloría · DeclaraLegis net"
+    />
+
+    <address class="login__contacto">
+      <!-- Texto igual al del Declaranet anterior -->
+      <span>Independencia Ote. 102, 1°. Piso</span>
+      <span>Col. Centro. Toluca, Méx. C. P. 50000</span>
+      <span class="login__tels">Tels. 72.22.79.64.00 y 72.22.79.65.00</span>
+      <span>Ext. 4202/4203/4204/4208</span>
+    </address>
+  </aside>
+
+  <!-- Panel derecho: todo el panel vino es el contenido (sin tarjeta) -->
+  <section class="login__panel">
+    <!-- Decoración de fondo: patrón de rombos, marco dorado y sombra -->
+    <div class="deco" aria-hidden="true">
+      <span class="deco__marco"></span>
+      <span class="deco__sombra"></span>
+    </div>
+
+    <div class="login__contenido">
+      <ng-content />
+    </div>
+
+    <!-- Pie: opciones y créditos -->
+    <footer class="login__pie">
+      <nav class="opciones" aria-label="Opciones">
+        @if (activa() === 'acceso') {
+          <span class="opciones__item opciones__item--activo" aria-current="page">Acceso</span>
+        } @else {
+          <a class="opciones__item opciones__item--enlace" routerLink="/login">Acceso</a>
+        }
+        @if (activa() === 'registro') {
+          <span class="opciones__item opciones__item--activo" aria-current="page"
+            >Registro de usuarios</span
+          >
+        } @else {
+          <a class="opciones__item opciones__item--enlace" routerLink="/registro"
+            >Registro de usuarios</a
+          >
+        }
+        @if (activa() === 'solicitud') {
+          <span class="opciones__item opciones__item--activo" aria-current="page"
+            >Solicita aquí tu declaración</span
+          >
+        } @else {
+          <a class="opciones__item opciones__item--enlace" routerLink="/solicitud"
+            >Solicita aquí tu declaración</a
+          >
+        }
+        @for (opcion of opcionesPendientes; track opcion) {
+          <span
+            class="opciones__item opciones__item--pendiente"
+            aria-disabled="true"
+            title="Próximamente"
+          >
+            {{ opcion }}
+          </span>
+        }
+      </nav>
+
+      <!-- En celular el contacto se muestra aquí (el panel blanco solo lleva el logo) -->
+      <address class="login__contacto-movil">
+        Independencia Ote. 102, 1°. Piso, Col. Centro. Toluca, Méx. C. P. 50000<br />
+        Tels. 72.22.79.64.00 y 72.22.79.65.00 Ext. 4202/4203/4204/4208
+      </address>
+      <p class="login__footer">© 2026 Congreso del Estado de México · Declaranet</p>
+    </footer>
+  </section>
+
+  <!-- Diálogos de la pantalla (fuera del panel para que queden por encima) -->
+  <ng-content select="[acceso-modal]" />
+</main>

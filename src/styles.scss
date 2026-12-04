@@ -1,0 +1,444 @@
+/* You can add global styles to this file, and also import other style files */
+
+:root {
+  /* Enlaces de Bootstrap: guinda en lugar del azul por defecto (también en :hover). */
+  --bs-link-color-rgb: 150, 0, 72;
+  --bs-link-hover-color-rgb: 90, 0, 43;
+  --brand-primary: rgb(150, 0, 72);
+  --brand-primary-dark: #5a002b;
+  --brand-primary-soft: rgba(150, 0, 72, 0.08);
+  --brand-ink: #4b4b4d;
+  --brand-muted: #767679;
+  --brand-border: #e4e2e3;
+  --brand-bg: #f3f4f6;
+  --brand-danger: #b3261e;
+  --brand-danger-bg: #fdecea;
+  --brand-green: #79b037;
+  --brand-lime: #d6ed70;
+
+  /* Tokens semánticos (tema claro). El tema oscuro los redefine abajo. */
+  --page-bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f6f5;
+  --border: #ececee;
+  --border-strong: #d6d6d9;
+  --ink: #2f2f32;
+  --muted: #767679;
+  --hover: rgba(150, 0, 72, 0.08);
+  --accent-text: rgb(150, 0, 72);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-header: 0 2px 14px rgba(0, 0, 0, 0.06);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --overlay: rgba(20, 20, 25, 0.25);
+  --success-bg: #eef7e4;
+  --success-ink: #3c5a1c;
+  --success-strong: #1a8a4a;
+  --success-soft: #e4f6ea;
+  --success-hover: #eafaf0;
+  --danger-soft: #fbeceb;
+  --danger-hover: #fdf2f1;
+  --info-bg: #f8e9f0;
+  --info-ink: #5a002b;
+  --warning-bg: #fdf1e2;
+  --warning-ink: #b6700a;
+  --skeleton-shine: #e9ece2;
+  --placeholder: #9aa0a3;
+  --logo-filter: none;
+  --logo-blend: normal;
+  --logo-plate: transparent;
+  color-scheme: light;
+}
+
+:root[data-bs-theme='dark'] {
+  /* Enlaces de Bootstrap en tema oscuro: rosa guinda legible, nunca azul. */
+  --bs-link-color-rgb: 224, 86, 154;
+  --bs-link-hover-color-rgb: 240, 140, 190;
+  --brand-ink: #ececef;
+  --brand-muted: #a0a0a8;
+  --brand-border: #2e2e34;
+  --brand-bg: #232328;
+  --brand-danger: #f0766e;
+  --brand-danger-bg: #3a1d1b;
+  --brand-primary-soft: rgba(224, 86, 154, 0.16);
+
+  --page-bg: #121214;
+  --surface: #1b1b1f;
+  --surface-2: #232328;
+  --border: #2e2e34;
+  --border-strong: #3e3e46;
+  --ink: #ececef;
+  --muted: #a0a0a8;
+  --hover: rgba(224, 86, 154, 0.16);
+  --accent-text: #e0569a;
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-header: 0 2px 14px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --success-bg: #1d2a14;
+  --success-ink: #b5dc8a;
+  --success-strong: #5fcf8a;
+  --success-soft: #1b3325;
+  --success-hover: #1f3a2b;
+  --danger-soft: #3a1d1b;
+  --danger-hover: #46221f;
+  --info-bg: #34121f;
+  --info-ink: #f2a9cb;
+  --warning-bg: #3a2a12;
+  --warning-ink: #f0b45a;
+  --skeleton-shine: #2c2c33;
+  --placeholder: #6f6f78;
+  /* Logos con texto de color sobre transparente: se pasan a blanco monocromo. */
+  --logo-filter: grayscale(1) invert(1) contrast(2) brightness(1.6) drop-shadow(0 0 0.5px #fff);
+  --logo-blend: screen;
+  --logo-opacity: 1;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ag-grid renders its own DOM outside Angular's style encapsulation,
+   so these overrides are global. */
+ag-grid-angular .ag-header-cell-label {
+  justify-content: center;
+}
+
+ag-grid-angular .ag-header-cell-label .ag-header-cell-text {
+  text-overflow: clip;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Clic en el encabezado = ordenar: el texto del encabezado no se selecciona
+   (las celdas conservan enableCellTextSelection). */
+ag-grid-angular .ag-header-cell,
+ag-grid-angular .ag-header-cell * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Sin manijas de redimensión ni recuadro de celda al hacer clic (ni rango de selección);
+   el texto sigue seleccionable. El foco de teclado se marca con un tinte sutil de toda la fila. */
+ag-grid-angular .ag-header-cell-resize::after {
+  display: none;
+}
+
+ag-grid-angular .ag-cell-focus,
+ag-grid-angular .ag-cell-focus:not(.ag-cell-range-selected):focus-within,
+ag-grid-angular .ag-cell.ag-cell-range-selected,
+ag-grid-angular .ag-header-cell.ag-header-active,
+ag-grid-angular .ag-cell:focus,
+ag-grid-angular .ag-header-cell:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+ag-grid-angular .ag-cell.ag-cell-range-selected:not(.ag-cell-range-single-cell),
+ag-grid-angular .ag-cell.ag-cell-range-selected {
+  background-color: transparent;
+}
+
+ag-grid-angular .ag-row:has(.ag-cell:focus-visible) {
+  background-color: var(--brand-primary-soft);
+}
+
+ag-grid-angular .ag-cell:focus-visible,
+ag-grid-angular .ag-header-cell:focus-visible {
+  outline: none;
+}
+
+ag-grid-angular .ag-header-cell:focus-visible {
+  background-color: var(--brand-primary-soft);
+}
+
+/* Columna fija a la derecha (Acciones): sin línea divisoria. */
+ag-grid-angular .ag-pinned-right-header,
+ag-grid-angular .ag-pinned-right-cols-container,
+ag-grid-angular .ag-cell.ag-cell-last-left-pinned,
+ag-grid-angular .ag-header-cell.ag-header-cell-first-right-pinned,
+ag-grid-angular .ag-cell.ag-cell-first-right-pinned {
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+}
+
+/* El botón ⋮ no dibuja anillo: su foco de teclado es un tinte de fondo (ver menu-acciones). */
+ag-grid-angular .ag-cell button:focus-visible {
+  outline: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  // Mismo tamaño que las opciones de la isla de navegación (referencia visual).
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    border-color 0.15s,
+    opacity 0.12s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  &--primary {
+    // Bootstrap 5 cambia color/fondo en :hover/:active/:focus mediante --bs-btn-*;
+    // si no se fijan, el texto se vuelve del color del cuerpo (negro).
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+  }
+
+  &--outline {
+    --bs-btn-color: var(--brand-ink);
+    --bs-btn-hover-color: var(--accent-text);
+    --bs-btn-active-color: var(--accent-text);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-hover-bg: var(--surface);
+    --bs-btn-active-bg: var(--surface);
+    --bs-btn-hover-border-color: var(--brand-primary);
+    --bs-btn-active-border-color: var(--brand-primary);
+    background: var(--surface);
+    color: var(--brand-ink);
+    border: 1.5px solid var(--brand-border);
+
+    &:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      color: var(--accent-text);
+    }
+  }
+
+  &--peligro {
+    --bs-btn-color: var(--surface);
+    --bs-btn-hover-color: var(--surface);
+    --bs-btn-active-color: var(--surface);
+    --bs-btn-disabled-color: var(--surface);
+    --bs-btn-bg: var(--brand-danger);
+    --bs-btn-hover-bg: var(--brand-danger);
+    --bs-btn-active-bg: var(--brand-danger);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    background: var(--brand-danger);
+    color: var(--surface);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spinner-spin 0.7s linear infinite;
+}
+
+@keyframes spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Modales y overlays ---------- */
+/* Mientras hay un modal abierto la página de fondo no se desplaza. El espacio de la barra de
+   scroll queda reservado siempre, así que al bloquearla la página no "salta" de ancho. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Con el shell el scroll vive en su contenedor interno (a 100vh): el documento no debe reservar
+   gutter, o queda una franja vacía a la derecha del scrollbar del contenido. */
+html:has(app-shell) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}
+
+body.modal-abierto {
+  overflow: hidden;
+}
+
+/* Los menús de CDK deben quedar sobre los modales y bajo los avisos (toast: 2000). */
+.cdk-overlay-container {
+  z-index: 1500;
+}
+
+/* ---------- Transición entre páginas (View Transitions API) ---------- */
+/* Solo se anima el cambio de módulo; abrir un modal hijo la omite (ver core/router). */
+::view-transition-group(root) {
+  animation-duration: 0.18s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Ajustes de Bootstrap según tema ---------- */
+kbd {
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink);
+
+  &:focus {
+    background-color: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-primary-soft);
+  }
+
+  &::placeholder {
+    color: var(--placeholder);
+  }
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--surface);
+  --bs-dropdown-color: var(--ink);
+  --bs-dropdown-border-color: var(--border);
+  --bs-dropdown-link-color: var(--ink);
+  --bs-dropdown-link-hover-bg: var(--hover);
+  --bs-dropdown-link-hover-color: var(--accent-text);
+}
+
+// Filas con alto automático: todo el contenido de la celda va centrado vertical.
+.ag-theme-quartz .ag-cell,
+.ag-cell {
+  display: flex;
+  align-items: center;
+}
+.ag-cell-wrapper,
+.ag-cell-value {
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+}
+// AG Grid usa el alto de la fila como interlineado; en celdas de varias líneas
+// eso separa cada renglón como si fuera otra fila.
+.ag-cell-wrap-text {
+  line-height: 1.35;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+// Sin barras de desplazamiento visibles en toda la app: se sigue desplazando
+// con rueda, teclado, touchpad o dedo, pero sin pintar la barra.
+html,
+body,
+.scroll {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Celda de dos niveles: ocupa el ancho de la columna; el texto envuelve y la fila crece (nunca «…»).
+.ag-cell:has(app-celda-dos-niveles) {
+  overflow: hidden;
+
+  .ag-cell-wrapper {
+    width: 100%;
+  }
+
+  .ag-cell-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+// Columnas centradas (acciones, botones de PDF): encabezado y contenido al centro.
+.ag-center-aligned-header .ag-header-cell-label {
+  justify-content: center;
+}
+
+.ag-cell.celda-centrada .ag-cell-wrapper {
+  justify-content: center;
+  width: 100%;
+}
