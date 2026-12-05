@@ -6,7 +6,7 @@ import {
   DeclaracionesService,
 } from '../../core/services/declaraciones.service';
 import { ToastService } from '../../core/services/toast.service';
-import { Home, estadoDeclaracion, estatusVisual } from './home';
+import { Home, estadoDeclaracion, estatusVisual, textoAclaracion } from './home';
 
 const resumen = (extra: Partial<DeclaracionResumen> = {}): DeclaracionResumen => ({
   id: 1,
@@ -97,5 +97,13 @@ describe('Home (mis declaraciones)', () => {
     c.aclaraciones(resumen({ id: 15 }));
     expect(navegar).toHaveBeenNthCalledWith(1, ['/declaraciones', 15]);
     expect(navegar).toHaveBeenNthCalledWith(2, ['/declaraciones', 15, 'aclaraciones']);
+  });
+});
+
+describe('textoAclaracion', () => {
+  it('muestra el estado de la aclaración como el sistema anterior', () => {
+    expect(textoAclaracion(resumen({ aclaracion: 'enviada' }))).toBe('ACLARACIÓN ENVIADA');
+    expect(textoAclaracion(resumen({ aclaracion: 'disponible' }))).toBe('DISPONIBLE');
+    expect(textoAclaracion(resumen())).toBe('NO DISPONIBLE');
   });
 });

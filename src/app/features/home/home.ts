@@ -31,6 +31,13 @@ export function estadoDeclaracion(d: DeclaracionResumen): string {
   return `${d.obligado ? 'OBLIGADO' : 'NO OBLIGADO'} - ${d.estatus}`.toLocaleUpperCase('es-MX');
 }
 
+/** Columna «Aclaraciones» como el sistema anterior. */
+export function textoAclaracion(d: DeclaracionResumen): string {
+  if (d.aclaracion === 'enviada') return 'ACLARACIÓN ENVIADA';
+  if (d.aclaracion === 'disponible') return 'DISPONIBLE';
+  return 'NO DISPONIBLE';
+}
+
 /** Color del chip: verde si ya se envió, ámbar si sigue pendiente. */
 export function estatusVisual(d: DeclaracionResumen): EstadoVisual {
   return { texto: estadoDeclaracion(d), tono: d.fechaEnvio ? 'ok' : 'aviso' };
@@ -133,6 +140,16 @@ export class Home {
       sortable: false,
       cellRenderer: CeldaEstatus,
       cellRendererParams: { estatus: estatusVisual },
+    },
+    {
+      colId: 'aclaracion',
+      headerName: 'Aclaraciones',
+      cellClass: 'celda-centrada',
+      headerClass: 'ag-center-aligned-header',
+      minWidth: 170,
+      flex: 1,
+      sortable: false,
+      valueGetter: (p) => (p.data ? textoAclaracion(p.data) : ''),
     },
     columnaAcciones(this.acciones),
   ];
