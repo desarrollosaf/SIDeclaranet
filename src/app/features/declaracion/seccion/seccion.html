@@ -78,6 +78,22 @@
             }
           </div>
         </form>
+        @if (cfg.subListas?.length) {
+          @if (registroUnicoId(); as registroId) {
+            @for (sub of cfg.subListas; track sub.clave) {
+              <app-sub-lista
+                [declaracionId]="estado.declaracionId()!"
+                [clave]="cfg.clave"
+                [registroId]="registroId"
+                [definicion]="sub"
+                [soloLectura]="soloLectura()"
+                [tipoMovimientoId]="tipoMovimientoId()"
+              />
+            }
+          } @else {
+            <p class="hint">Guarda la sección para poder capturar su información adicional.</p>
+          }
+        }
       } @else {
         <div class="barra">
           @if (datos()?.ninguno) {

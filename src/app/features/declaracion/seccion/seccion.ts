@@ -76,6 +76,11 @@ export class Seccion {
     () => CONFIG_SECCIONES[this.clave()] ?? null,
   );
   protected readonly multiple = computed(() => this.menu()?.cardinalidad === 'multiple');
+  /** Id del registro de una sección única ya guardada (para sus listas anidadas). */
+  protected readonly registroUnicoId = computed(() => {
+    const id = this.datos()?.registros?.[0]?.['id'];
+    return typeof id === 'number' ? id : null;
+  });
   /** Mientras no llega el menú no se sabe si existe; solo se declara «pronto» con el menú cargado. */
   protected readonly noDisponible = computed(() => {
     if (this.estado.cargando() || this.estado.secciones().length === 0) return false;

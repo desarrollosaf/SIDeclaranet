@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Declaracion } from '../../database/models/declaracion.model';
 import { ServidorPublico } from '../../database/models/servidor-publico.model';
@@ -17,6 +17,7 @@ import { DatosGeneralesDeclaracion } from '../modelos/datos-generales-declaracio
 import { REGIMEN_OTRO, SITUACIONES_CON_PAREJA } from '../secciones.constantes';
 import { validarDto } from '../validar-dto';
 import { DatosSeccion, ManejadorSeccion } from './manejador-seccion';
+import { ParejaManejador } from './pareja.manejador';
 
 // Datos generales: única, se guarda en las columnas de la propia declaración.
 @Injectable()
@@ -37,6 +38,8 @@ export class DatosGeneralesManejador implements ManejadorSeccion {
     private readonly nacionalidadModel: typeof Nacionalidad,
     @InjectModel(Respuesta, 'declaranet')
     private readonly respuestaModel: typeof Respuesta,
+    // Opcional para poder probar el manejador sin la sección pareja.
+    @Optional() private readonly pareja?: ParejaManejador,
   ) {}
 
   private async cargar(declaracion: Declaracion) {
@@ -116,8 +119,8 @@ export class DatosGeneralesManejador implements ManejadorSeccion {
 
     await this.validarCatalogos(dto, regimenMatrimonialId, respuestaId);
 
-    // TODO: si la situación pasa a una sin pareja, dar de baja la pareja de la declaración
-    // cuando exista la sección pareja (el sistema viejo la borraba aquí).
+    // Sin pareja se da de baja la sección pareja (como el sistema viejo).
+    if (!conPareja) await this.pareja?.darDeBaja(declaracion);
     await fila.update({
       correoInstitucional: dto.correoInstitucional ?? null,
       correoPersonal: dto.correoPersonal,
