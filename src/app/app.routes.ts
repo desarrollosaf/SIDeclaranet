@@ -27,6 +27,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
       },
       {
+        path: 'intereses',
+        loadChildren: () =>
+          import('./features/intereses/intereses.routes').then((m) => m.INTERESES_ROUTES),
+      },
+      {
         path: 'declaraciones/:id',
         loadChildren: () =>
           import('./features/declaracion/declaracion.routes').then((m) => m.DECLARACION_ROUTES),

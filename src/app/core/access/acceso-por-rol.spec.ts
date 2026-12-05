@@ -5,5 +5,6 @@ describe('puedeVer', () => {
     expect(puedeVer(['Administrador'], 'inicio')).toBe(true);
     expect(puedeVer([], 'inicio')).toBe(true);
     expect(puedeVer(null, 'inicio')).toBe(true);
+    expect(puedeVer([], 'intereses')).toBe(true);
   });
 });

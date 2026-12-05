@@ -19,10 +19,12 @@ describe('DeclaracionesService', () => {
   const declaracionModel = { findAll: jest.fn() };
   const tipoModel = { findAll: jest.fn() };
   const estatusModel = { findAll: jest.fn() };
+  const aclaraciones = { estado: jest.fn() };
   let servicio: DeclaracionesService;
 
   beforeEach(() => {
     jest.resetAllMocks();
+    aclaraciones.estado.mockResolvedValue('no-disponible');
     acceso.servidorDeUsuario.mockResolvedValue(70);
     servidorModel.findByPk.mockResolvedValue({ id: 70, nivelCargo: '30' });
     tipoModel.findAll.mockResolvedValue([
@@ -39,6 +41,7 @@ describe('DeclaracionesService', () => {
       declaracionModel as never,
       tipoModel as never,
       estatusModel as never,
+      aclaraciones as never,
     );
   });
 
@@ -92,6 +95,7 @@ describe('DeclaracionesService', () => {
           fechaEnvio: null,
           version: 'completa',
           editable: true,
+          aclaracion: 'no-disponible',
         },
         {
           id: 2,
@@ -104,6 +108,7 @@ describe('DeclaracionesService', () => {
           fechaEnvio: '2026-05-20',
           version: 'reducida',
           editable: false,
+          aclaracion: 'no-disponible',
         },
       ]);
     });
@@ -124,6 +129,7 @@ describe('DeclaracionesService', () => {
         id: 1,
         obligado: false,
         editable: true,
+        aclaracion: 'no-disponible',
         version: 'completa',
       });
     });

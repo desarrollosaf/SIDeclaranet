@@ -1,6 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
+import {
+  AclaracionesService,
+  EstadoAclaracion,
+} from '../aclaraciones/aclaraciones.service';
 import { Declaracion } from '../database/models/declaracion.model';
 import { EstatusDeclaracion } from '../database/models/estatus-declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -27,6 +31,7 @@ export interface DeclaracionResumen {
   fechaEnvio: string | null;
   version: VersionDeclaracion;
   editable: boolean;
+  aclaracion: EstadoAclaracion;
 }
 
 @Injectable()
@@ -41,6 +46,8 @@ export class DeclaracionesService {
     private readonly tipoMovimientoModel: typeof TipoMovimiento,
     @InjectModel(EstatusDeclaracion, 'declaranet')
     private readonly estatusModel: typeof EstatusDeclaracion,
+    @Inject(forwardRef(() => AclaracionesService))
+    private readonly aclaraciones: AclaracionesService,
   ) {}
 
   /**
@@ -100,7 +107,8 @@ export class DeclaracionesService {
     ]);
     const nombreTipo = new Map(tipos.map((t) => [t.id, t.valor]));
     const nombreEstatus = new Map(estatus.map((e) => [e.id, e.estatus]));
-    return declaraciones.map((d) => ({
+    return Promise.all(
+      declaraciones.map(async (d) => ({
       id: d.id,
       tipoMovimientoId: d.tipoMovimientoId ?? 0,
       tipoMovimiento: nombreTipo.get(d.tipoMovimientoId ?? 0) ?? '',
@@ -113,6 +121,8 @@ export class DeclaracionesService {
       // Nivel de la declaración y, si no tiene, el del padrón.
       version: versionDeclaracion(d.nivelCargo ?? servidor?.nivelCargo),
       editable: !estaEnviada(d),
-    }));
+      aclaracion: await this.aclaraciones.estado(d),
+    })),
+    );
   }
 }

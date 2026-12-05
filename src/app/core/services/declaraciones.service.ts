@@ -16,8 +16,8 @@ export interface DeclaracionResumen {
   fechaEnvio: string | null;
   version: VersionDeclaracion;
   editable: boolean;
-  /** Lo llena la fase de aclaraciones; mientras no venga se trata como no disponible. */
-  aclaracion?: 'no-disponible' | 'disponible' | 'enviada';
+  /** Si la declaración enviada puede recibir aclaraciones (periodo vigente). */
+  aclaracion: 'no-disponible' | 'disponible' | 'enviada';
 }
 
 /** Declaraciones del servidor público de la sesión. */

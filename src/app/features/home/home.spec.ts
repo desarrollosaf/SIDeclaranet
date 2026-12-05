@@ -19,6 +19,7 @@ const resumen = (extra: Partial<DeclaracionResumen> = {}): DeclaracionResumen =>
   fechaEnvio: null,
   version: 'completa',
   editable: true,
+  aclaracion: 'no-disponible',
   ...extra,
 });
 
