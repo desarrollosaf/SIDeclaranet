@@ -52,28 +52,36 @@ export class VehiculoDto {
 
   @TextoLibre()
   @RequeridoSi(
-    (o: VehiculoDto) => Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_FISICA,
+    (o: VehiculoDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_FISICA,
     'El nombre del tercero es obligatorio',
   )
   nombreTerceroF?: string | null;
 
   @RfcFisica()
   @RequeridoSi(
-    (o: VehiculoDto) => Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_FISICA,
+    (o: VehiculoDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_FISICA,
     'El RFC del tercero es obligatorio',
   )
   rfcTerceroF?: string | null;
 
   @TextoLibre()
   @RequeridoSi(
-    (o: VehiculoDto) => Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_MORAL,
+    (o: VehiculoDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_MORAL,
     'La razón social del tercero es obligatoria',
   )
   nombreTerceroM?: string | null;
 
   @RfcMoral()
   @RequeridoSi(
-    (o: VehiculoDto) => Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_MORAL,
+    (o: VehiculoDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoPersonaTerceroId) === TIPO_PERSONA_MORAL,
     'El RFC del tercero es obligatorio',
   )
   rfcTerceroM?: string | null;

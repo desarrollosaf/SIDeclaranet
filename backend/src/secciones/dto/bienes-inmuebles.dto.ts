@@ -60,7 +60,9 @@ export class BienInmuebleDto {
 
   @TextoLibre()
   @RequeridoSi(
-    (o: BienInmuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
+    (o: BienInmuebleDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
     'El nombre del tercero es obligatorio',
   )
   nombreRazonTerceroFisica?: string | null;
@@ -71,14 +73,18 @@ export class BienInmuebleDto {
 
   @TextoLibre()
   @RequeridoSi(
-    (o: BienInmuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
+    (o: BienInmuebleDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
     'La razón social del tercero es obligatoria',
   )
   nombreRazonTerceroMoral?: string | null;
 
   @RfcMoral()
   @RequeridoSi(
-    (o: BienInmuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
+    (o: BienInmuebleDto) =>
+      Number(o.titularId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
     'El RFC del tercero es obligatorio',
   )
   rfcTerceroMoral?: string | null;
