@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
 import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
 import {

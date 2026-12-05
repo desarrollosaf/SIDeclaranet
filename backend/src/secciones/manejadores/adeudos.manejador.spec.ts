@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { AdeudosManejador, porcentajeCambio } from './adeudos.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const base = {
@@ -50,6 +51,7 @@ describe('AdeudosManejador', () => {
     );
     catalogo.count.mockResolvedValue(1);
     motivoBaja.count.mockResolvedValue(1);
+    motivoBaja.findAll.mockResolvedValue([]);
   });
 
   it('alta con AGREGAR, montos enteros y textos en mayúsculas', async () => {
@@ -178,7 +180,7 @@ describe('AdeudosManejador', () => {
       motivoBajasId: 4,
       motivoBaja: 'PAGADO',
     });
-    expect(modelo.findOne.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findOne, 0).where).toMatchObject({
       id: 5,
       declaracionId: 9,
     });

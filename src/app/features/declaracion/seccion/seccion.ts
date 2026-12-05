@@ -138,7 +138,11 @@ export class Seccion {
     effect(() => {
       const id = this.estado.declaracionId();
       const clave = this.clave();
-      if (id !== null && clave && this.config()) untracked(() => this.cargar(id, clave));
+      // No se consulta una sección que el menú marca como no disponible.
+      const disponible = this.menu()?.disponible !== false;
+      if (id !== null && clave && this.config() && disponible) {
+        untracked(() => this.cargar(id, clave));
+      }
     });
   }
 

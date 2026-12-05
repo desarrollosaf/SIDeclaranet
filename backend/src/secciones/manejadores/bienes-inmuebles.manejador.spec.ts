@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { BienesInmueblesManejador } from './bienes-inmuebles.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const body = {
@@ -264,7 +265,7 @@ describe('BienesInmueblesManejador', () => {
       expect.objectContaining({ calle: 'AV. INDEPENDENCIA' }),
       expect.anything(),
     );
-    expect(domicilio.findOne.mock.calls[0][0].where).toEqual({
+    expect(argumentoLlamada(domicilio.findOne, 0).where).toEqual({
       domiciliableId: 4,
       domiciliableType: 'App\\BienInmueble',
     });
@@ -300,7 +301,7 @@ describe('BienesInmueblesManejador', () => {
     await expect(
       manejador.actualizar(declaracion, 77, body),
     ).rejects.toBeInstanceOf(NotFoundException);
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({
       id: 77,
       inmuebleableId: 9,

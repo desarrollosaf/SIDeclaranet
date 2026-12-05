@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { ExperienciaLaboralManejador } from './experiencia-laboral.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const comun = {
@@ -105,7 +106,7 @@ describe('ExperienciaLaboralManejador', () => {
       }),
     );
     await manejador.crear(declaracion, { ...privado, sectorId: 3 });
-    expect(modelo.create.mock.calls[1][0]).toMatchObject({
+    expect(argumentoLlamada(modelo.create, 1)).toMatchObject({
       especifiqueOtroSector: null,
     });
   });
@@ -195,7 +196,7 @@ describe('ExperienciaLaboralManejador', () => {
     await expect(
       manejador.actualizar(declaracion, 77, publico),
     ).rejects.toBeInstanceOf(NotFoundException);
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({
       id: 77,
       experienciableId: 9,

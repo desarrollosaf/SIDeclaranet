@@ -1,9 +1,5 @@
 import { Transform } from 'class-transformer';
-import {
-  ValidationArguments,
-  ValidationOptions,
-  registerDecorator,
-} from 'class-validator';
+import { ValidationOptions, registerDecorator } from 'class-validator';
 import { FechaIso, esFechaIsoValida } from './validadores';
 
 // Apoyos de los DTO del bloque patrimonial.
@@ -33,7 +29,7 @@ export function FechaHasta(
       options: { message: mensaje, ...opciones },
       validator: {
         // Si no es una fecha ISO válida lo reporta FechaIso.
-        validate: (valor: unknown, _args: ValidationArguments) =>
+        validate: (valor: unknown) =>
           !esFechaIsoValida(valor) || (valor as string) <= limite(),
       },
     });

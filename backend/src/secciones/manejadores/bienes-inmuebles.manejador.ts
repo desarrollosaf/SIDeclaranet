@@ -297,7 +297,7 @@ export class BienesInmueblesManejador extends ManejadorTabla<BienInmueble> {
   async crear(declaracion: Declaracion, body: unknown): Promise<void> {
     const dto = await validarDto(this.clase, body);
     const domicilio = await this.columnasDomicilio(dto);
-    const valores = await this.antesDeGuardar(await this.columnas(dto));
+    const valores = this.antesDeGuardar(await this.columnas(dto));
     await enTransaccion(this.modelo, async (transaction) => {
       const inmueble = (await this.modelo.create(
         {
@@ -330,7 +330,7 @@ export class BienesInmueblesManejador extends ManejadorTabla<BienInmueble> {
     if (!fila) throw new NotFoundException(MENSAJE_REGISTRO_NO_ENCONTRADO);
     const dto = await validarDto(this.clase, body);
     const domicilio = await this.columnasDomicilio(dto);
-    const valores = await this.antesDeGuardar(await this.columnas(dto));
+    const valores = this.antesDeGuardar(await this.columnas(dto));
     await enTransaccion(this.modelo, async (transaction) => {
       await fila.update(
         {

@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { PrestamoComodatoManejador } from './prestamo-comodato.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const inmueble = {
@@ -66,6 +67,7 @@ describe('PrestamoComodatoManejador', () => {
     );
     catalogo.count.mockResolvedValue(1);
     motivoBaja.count.mockResolvedValue(1);
+    motivoBaja.findAll.mockResolvedValue([]);
     entidadModel.count.mockResolvedValue(1);
     municipioModel.count.mockResolvedValue(1);
     modelo.create.mockResolvedValue({ id: 6 });
@@ -180,7 +182,7 @@ describe('PrestamoComodatoManejador', () => {
       expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.MODIFICAR }),
     );
     expect(v.destroy).toHaveBeenCalledWith({ force: true });
-    expect(modelo.findOne.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findOne, 0).where).toMatchObject({
       id: 6,
       declaracionId: 9,
     });

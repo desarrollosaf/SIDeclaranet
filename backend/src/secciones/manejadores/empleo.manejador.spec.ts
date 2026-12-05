@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_MOVIMIENTO, TIPO_OPERACION } from '../../declaracion/constantes';
 import { EmpleoManejador } from './empleo.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const inicial = {
   id: 9,
@@ -235,7 +236,7 @@ describe('EmpleoManejador', () => {
     expect(await manejador.tieneDatos(inicial)).toBe(true);
     modelo.findOne.mockResolvedValue(filaEmpleo({ respuestaId: 2 }));
     expect(await manejador.tieneDatos(modificacion)).toBe(true);
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({ declaracionId: 9 });
     expect(where[Op.or]).toBeDefined();
   });

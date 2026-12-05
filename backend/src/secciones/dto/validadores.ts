@@ -7,7 +7,6 @@ import {
   Max,
   Min,
   ValidateIf,
-  ValidationArguments,
   ValidationOptions,
   registerDecorator,
 } from 'class-validator';
@@ -90,8 +89,7 @@ export function FechaIso(
       propertyName: propiedad,
       options: { message: mensaje, ...opciones },
       validator: {
-        validate: (valor: unknown, _args: ValidationArguments) =>
-          esFechaIsoValida(valor),
+        validate: (valor: unknown) => esFechaIsoValida(valor),
       },
     });
   };

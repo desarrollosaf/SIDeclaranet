@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { TomaDecisionesManejador } from './toma-decisiones.manejador';
+import { ArgConsulta, argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const body = {
@@ -37,7 +38,7 @@ describe('TomaDecisionesManejador', () => {
       TomaDecisionesManejador as unknown as new (
         ...args: unknown[]
       ) => TomaDecisionesManejador
-    )(modelo as never, motivoBajaModel as never, ...(catalogos as never[]));
+    )(modelo, motivoBajaModel, ...(catalogos as never[]));
     catalogos.forEach((c) => {
       c.count.mockResolvedValue(1);
       c.findAll.mockResolvedValue([]);
@@ -55,8 +56,7 @@ describe('TomaDecisionesManejador', () => {
     ...extra,
   });
 
-  const creado = () =>
-    modelo.create.mock.calls[0][0] as Record<string, unknown>;
+  const creado = () => argumentoLlamada<Record<string, unknown>>(modelo.create);
 
   it('crea con tipo AGREGAR, ligado a la declaración y textos en mayúsculas', async () => {
     await manejador.crear(declaracion, body);
@@ -137,8 +137,8 @@ describe('TomaDecisionesManejador', () => {
     await expect(
       manejador.actualizar(declaracion, 77, body),
     ).rejects.toBeInstanceOf(NotFoundException);
-    for (const llamada of modelo.findOne.mock.calls) {
-      const where = llamada[0].where;
+    for (const [arg] of modelo.findOne.mock.calls as [ArgConsulta][]) {
+      const where = arg.where;
       expect(where).toMatchObject({ id: 77, declaracionId: 9 });
       expect(where[Op.or]).toBeDefined();
     }
@@ -165,7 +165,7 @@ describe('TomaDecisionesManejador', () => {
   it('tieneDatos cuenta solo registros vigentes (tipo distinto de 4)', async () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(declaracion)).toBe(true);
-    const where = modelo.count.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.count, 0).where;
     expect(where.declaracionId).toBe(9);
     expect(where[Op.or]).toEqual([
       { tipoOperacionId: null },

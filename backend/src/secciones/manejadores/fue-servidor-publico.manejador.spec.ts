@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { FueServidorPublicoManejador } from './fue-servidor-publico.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const anioAnterior = new Date().getFullYear() - 1;
@@ -51,7 +52,7 @@ describe('FueServidorPublicoManejador', () => {
   it('Sí: recalcula otros, neto y total en el servidor (ignora lo que mande el cliente)', async () => {
     modelo.findOne.mockResolvedValue(null);
     await manejador.guardar(declaracion, si);
-    const creado = modelo.create.mock.calls[0][0];
+    const creado = argumentoLlamada<Record<string, unknown>>(modelo.create);
     expect(creado).toMatchObject({
       declaracionId: 9,
       tipoOperacionId: TIPO_OPERACION.AGREGAR,
@@ -129,7 +130,7 @@ describe('FueServidorPublicoManejador', () => {
     expect(f.update).toHaveBeenCalledWith(
       expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.MODIFICAR }),
     );
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({ declaracionId: 9 });
     expect(where[Op.or]).toBeDefined();
   });
@@ -158,7 +159,7 @@ describe('FueServidorPublicoManejador', () => {
   it('tieneDatos usa la declaración', async () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(declaracion)).toBe(true);
-    expect(modelo.count.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.count, 0).where).toMatchObject({
       declaracionId: 9,
     });
   });

@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_MOVIMIENTO, TIPO_OPERACION } from '../../declaracion/constantes';
 import { IngresosManejador } from './ingresos.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const modificacion = {
   id: 9,
@@ -141,7 +142,7 @@ describe('IngresosManejador', () => {
     expect(f.update).toHaveBeenCalledWith(
       expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.MODIFICAR }),
     );
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({ declaracionId: 9 });
     expect(where[Op.or]).toBeDefined();
   });
@@ -149,7 +150,7 @@ describe('IngresosManejador', () => {
   it('tieneDatos: existe una fila vigente de la declaración', async () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(modificacion)).toBe(true);
-    expect(modelo.count.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.count, 0).where).toMatchObject({
       declaracionId: 9,
     });
   });

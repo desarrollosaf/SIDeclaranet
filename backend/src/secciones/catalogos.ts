@@ -22,7 +22,7 @@ export async function listarCatalogo<M extends Model>(
   });
   return filas.map((f) => ({
     id: Number(f.get('id')),
-    nombre: String(f.get(atributo) ?? ''),
+    nombre: String((f.get(atributo) as string | null) ?? ''),
   }));
 }
 

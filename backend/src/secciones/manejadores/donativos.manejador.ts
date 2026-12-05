@@ -18,7 +18,7 @@ import {
 } from '../modelos/catalogos-intereses-b.model';
 import { MotivoBaja } from '../modelos/catalogos.model';
 import { Donativo } from '../modelos/donativos.model';
-import { exigirCatalogo, listarMonedas, unir } from './intereses-b.comun';
+import { exigirCatalogo, listarMonedas } from './intereses-b.comun';
 import { ManejadorTabla } from './manejador-tabla.base';
 
 // Donativos (múltiple): tabla donativos, filtrada por la declaración.

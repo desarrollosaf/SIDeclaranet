@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { DomicilioManejador } from './domicilio.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const body = {
@@ -99,7 +100,7 @@ describe('DomicilioManejador', () => {
     await expect(manejador.baja(declaracion, 77)).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    const where = modelo.findOne.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.findOne, 0).where;
     expect(where).toMatchObject({
       id: 77,
       domiciliableId: 9,
@@ -134,7 +135,7 @@ describe('DomicilioManejador', () => {
   it('tieneDatos cuenta solo filas vigentes (tipo distinto de 4)', async () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(declaracion)).toBe(true);
-    const where = modelo.count.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.count, 0).where;
     expect(where[Op.or]).toEqual([
       { tipoOperacionId: null },
       { tipoOperacionId: { [Op.ne]: TIPO_OPERACION.BAJA } },

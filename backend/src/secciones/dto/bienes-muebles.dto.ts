@@ -48,28 +48,36 @@ export class BienMuebleDto {
 
   @TextoLibre()
   @RequeridoSi(
-    (o: BienMuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
+    (o: BienMuebleDto) =>
+      Number(o.titularBienId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
     'El nombre del tercero es obligatorio',
   )
   nombreTercero?: string | null;
 
   @TextoLibre()
   @RequeridoSi(
-    (o: BienMuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
+    (o: BienMuebleDto) =>
+      Number(o.titularBienId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
     'La denominación o razón social del tercero es obligatoria',
   )
   denominacionRazon?: string | null;
 
   @RfcFisica()
   @RequeridoSi(
-    (o: BienMuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
+    (o: BienMuebleDto) =>
+      Number(o.titularBienId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_FISICA,
     'El RFC del tercero es obligatorio',
   )
   rfcTerceroFisica?: string | null;
 
   @RfcMoral()
   @RequeridoSi(
-    (o: BienMuebleDto) => Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
+    (o: BienMuebleDto) =>
+      Number(o.titularBienId) === TITULAR_TERCERO &&
+      Number(o.tipoTerceroId) === TIPO_PERSONA_MORAL,
     'El RFC del tercero es obligatorio',
   )
   rfcTerceroMoral?: string | null;

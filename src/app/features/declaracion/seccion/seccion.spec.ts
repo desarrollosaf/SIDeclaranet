@@ -74,7 +74,7 @@ describe('Seccion', () => {
     expect(calle?.value).toBe('REFORMA');
   });
 
-  it('muestra «disponible pronto» si la sección no tiene configuración', () => {
+  it('muestra «disponible pronto» si el menú la marca como no disponible', () => {
     const fixture = crear('empleo', true, [menu('empleo', { disponible: false })]);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(

@@ -161,7 +161,7 @@ export class SeccionesService {
         } else if (
           visible &&
           esFiscal &&
-          (await this.fiscal!.capturada(declaracion.id))
+          (await this.fiscal.capturada(declaracion.id))
         ) {
           // Pantalla propia (FiscalModule): sin manejador genérico.
           estado = 'capturada';

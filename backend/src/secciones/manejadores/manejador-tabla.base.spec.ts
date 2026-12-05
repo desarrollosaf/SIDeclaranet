@@ -4,6 +4,7 @@ import { IsInt, IsOptional } from 'class-validator';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { ManejadorSubTabla } from './manejador-sub-tabla.base';
 import { FilaSeccion, ManejadorTabla } from './manejador-tabla.base';
+import { argumentoLlamada } from './prueba-utils';
 
 class PruebaDto {
   @IsInt() cantidad!: number;
@@ -165,7 +166,7 @@ describe('ManejadorTabla (motivo de baja, calculados, sublistas)', () => {
   it('existeRegistro filtra por la declaración y vigentes', async () => {
     modelo.count.mockResolvedValue(0);
     expect(await m.existeRegistro(declaracion, 5)).toBe(false);
-    const where = modelo.count.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.count, 0).where;
     expect(where).toMatchObject({ declaracionId: 9, id: 5 });
     expect(where[Op.or]).toBeDefined();
   });
@@ -178,7 +179,7 @@ describe('ManejadorSubTabla', () => {
   it('filtra por declaración y por padre al listar, buscar y crear', async () => {
     modelo.findAll.mockResolvedValue([]);
     await s.obtenerSub(declaracion, 3);
-    expect(modelo.findAll.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findAll, 0).where).toMatchObject({
       declaracionId: 9,
       parejaId: 3,
     });
@@ -187,7 +188,7 @@ describe('ManejadorSubTabla', () => {
     await expect(
       s.actualizarSub(declaracion, 3, 77, { cantidad: 1, precio: 1 }),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(modelo.findOne.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findOne, 0).where).toMatchObject({
       id: 77,
       declaracionId: 9,
       parejaId: 3,

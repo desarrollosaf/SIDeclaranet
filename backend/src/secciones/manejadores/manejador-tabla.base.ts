@@ -56,7 +56,8 @@ export abstract class ManejadorTabla<
   protected abstract registro(fila: F): Record<string, unknown>;
   /** Catálogos de la pantalla; recibe las filas vigentes para precargar dependientes. */
   protected abstract catalogos(filas: F[]): Promise<DatosSeccion['catalogos']>;
-  protected fijos(_declaracion: Declaracion): Promise<DatosSeccion['fijos']> {
+  protected fijos(declaracion: Declaracion): Promise<DatosSeccion['fijos']> {
+    void declaracion; // parámetro para las subclases
     return Promise.resolve(undefined);
   }
 
@@ -67,9 +68,11 @@ export abstract class ManejadorTabla<
    */
   protected antesDeGuardar(
     valores: Record<string, unknown>,
-    _declaracion: Declaracion,
-    _padreId?: number,
+    declaracion: Declaracion,
+    padreId?: number,
   ): Record<string, unknown> | Promise<Record<string, unknown>> {
+    void declaracion; // parámetros para las subclases
+    void padreId;
     return valores;
   }
 

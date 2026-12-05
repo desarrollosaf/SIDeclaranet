@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { ParejaManejador } from './pareja.manejador';
 import { ParejaEmpleosManejador } from './pareja-empleos.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const cuerpoBase = {
@@ -200,7 +201,7 @@ describe('ParejaManejador', () => {
     const datos = await manejador.obtener(declaracion);
     expect(datos.registros).toEqual([]);
     expect(modelo.create).not.toHaveBeenCalled();
-    expect(modelo.findAll.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findAll, 0).where).toMatchObject({
       declaracionId: 9,
     });
   });
@@ -208,7 +209,7 @@ describe('ParejaManejador', () => {
   it('tieneDatos exige nombre y primer apellido no vacíos', async () => {
     modelo.count.mockResolvedValue(0);
     expect(await manejador.tieneDatos(declaracion)).toBe(false);
-    const where = modelo.count.mock.calls[0][0].where;
+    const where = argumentoLlamada(modelo.count, 0).where;
     expect(where.declaracionId).toBe(9);
     expect(where.nombre).toEqual({
       [Op.and]: [{ [Op.ne]: null }, { [Op.ne]: '' }],
@@ -234,7 +235,7 @@ describe('ParejaManejador', () => {
       expect(pareja.destroy).toHaveBeenCalled();
       expect(empleo.destroy).toHaveBeenCalled();
       expect(dom.destroy).toHaveBeenCalled();
-      expect(empleoModel.findAll.mock.calls[0][0].where).toMatchObject({
+      expect(argumentoLlamada(empleoModel.findAll, 0).where).toMatchObject({
         experienciableId: 5,
         experienciableType: 'App\\DatosPareja',
       });
@@ -352,7 +353,7 @@ describe('ParejaEmpleosManejador', () => {
       motivoBajaId: 1,
       motivoBaja: null,
     });
-    expect(modelo.findOne.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findOne, 0).where).toMatchObject({
       id: 8,
       experienciableId: 5,
       experienciableType: 'App\\DatosPareja',

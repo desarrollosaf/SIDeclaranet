@@ -146,8 +146,8 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
       v['tipoDeIngresoNoConsiderado'] = null;
     }
     // La columna del tipo de bien es texto en el sistema viejo.
-    if (v['tipoDeBienId'] !== null)
-      v['tipoDeBienId'] = String(v['tipoDeBienId']);
+    const tipoBien = v['tipoDeBienId'] as string | number | null;
+    if (tipoBien !== null) v['tipoDeBienId'] = String(tipoBien);
 
     const n = (c: string) => aNumero(v[c]) ?? 0;
     const otros =

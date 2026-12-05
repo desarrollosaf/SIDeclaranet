@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { DependientesManejador } from './dependientes.manejador';
+import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
 const base = {
@@ -174,7 +175,7 @@ describe('DependientesManejador', () => {
     expect(f.update).toHaveBeenCalledWith(
       expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.MODIFICAR }),
     );
-    expect(modelo.findOne.mock.calls[0][0].where).toMatchObject({
+    expect(argumentoLlamada(modelo.findOne, 0).where).toMatchObject({
       id: 3,
       declaracionId: 9,
     });
@@ -208,6 +209,6 @@ describe('DependientesManejador', () => {
   it('tieneDatos ignora los registros en baja', async () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(declaracion)).toBe(true);
-    expect(modelo.count.mock.calls[0][0].where[Op.or]).toBeDefined();
+    expect(argumentoLlamada(modelo.count, 0).where[Op.or]).toBeDefined();
   });
 });
