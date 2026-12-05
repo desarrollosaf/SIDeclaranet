@@ -3,10 +3,22 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule, SequelizeModuleOptions } from '@nestjs/sequelize';
 import databaseConfig from './config/database.config';
 import authConfig from './config/auth.config';
+import archivosConfig from './config/archivos.config';
+import modificacionConfig from './config/modificacion.config';
+import apiServicioConfig from './config/api-servicio.config';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { RegistroModule } from './registro/registro.module';
 import { SolicitudModule } from './solicitud/solicitud.module';
+import { DeclaracionModule } from './declaracion/declaracion.module';
+import { DocumentosModule } from './documentos/documentos.module';
+import { DeclaracionesPdfModule } from './declaraciones-pdf/declaraciones-pdf.module';
+import { FiscalModule } from './fiscal/fiscal.module';
+import { AclaracionesModule } from './aclaraciones/aclaraciones.module';
+import { InteresesModule } from './intereses/intereses.module';
+import { ContrasenaModule } from './contrasena/contrasena.module';
+import { ApiExternaModule } from './api-externa/api-externa.module';
+import { EnvioModule } from './envio/envio.module';
 import { SeccionesModule } from './secciones/secciones.module';
 
 interface MysqlConnectionConfig {
@@ -29,7 +41,13 @@ function dialectOptions(config: ConfigService) {
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, authConfig],
+      load: [
+        databaseConfig,
+        authConfig,
+        archivosConfig,
+        modificacionConfig,
+        apiServicioConfig,
+      ],
     }),
     // Conexión principal (default): base cddiputados, solo lectura. Los cambios de
     // esquema van siempre por migraciones; synchronize nunca se activa.
@@ -67,6 +85,15 @@ function dialectOptions(config: ConfigService) {
     AuthModule,
     RegistroModule,
     SolicitudModule,
+    DeclaracionModule,
+    DocumentosModule,
+    DeclaracionesPdfModule,
+    FiscalModule,
+    AclaracionesModule,
+    InteresesModule,
+    ContrasenaModule,
+    ApiExternaModule,
+    EnvioModule,
     SeccionesModule,
   ],
 })

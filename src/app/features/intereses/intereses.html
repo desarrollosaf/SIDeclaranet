@@ -1,0 +1,75 @@
+<section class="reportes-page">
+  <div class="bienvenida">
+    <h1>Declaración de intereses</h1>
+    <p>Declaraciones de intereses pendientes y las enviadas en los últimos 36 días.</p>
+  </div>
+
+  <div class="card">
+    <app-barra-acciones
+      titulo="Mis declaraciones de intereses"
+      subtitulo="Pendientes y enviadas recientemente"
+    >
+      @if (yaCargo()) {
+        <span barra-acciones class="chip-total">{{ filas().length }} registros</span>
+      }
+      <button barra-acciones type="button" class="btn btn--primary" (click)="nueva()">
+        <app-icono nombre="agregar" />
+        <span>Nueva declaración de intereses</span>
+      </button>
+      <app-ayuda barra-acciones titulo="Ayuda: declaración de intereses">
+        <ol>
+          <li>
+            «Nueva declaración de intereses» inicia una con los datos de tu última declaración.
+          </li>
+          <li>«Continuar» abre la captura de una declaración pendiente.</li>
+          <li>Cuando ya la enviaste, «Ver PDF» la abre en otra pestaña.</li>
+        </ol>
+      </app-ayuda>
+    </app-barra-acciones>
+
+    <div class="cuerpo">
+      @if (conError()) {
+        <app-estado-error
+          titulo="No se pudieron consultar tus declaraciones de intereses"
+          (reintentar)="cargar()"
+        />
+      } @else if (cargando()) {
+        <app-tabla-skeleton etiqueta="Consultando mis declaraciones de intereses" />
+      } @else if (filas().length === 0) {
+        <app-estado-vacio
+          titulo="Sin declaraciones de intereses"
+          mensaje="No tienes declaraciones de intereses pendientes ni enviadas recientemente."
+        />
+      } @else if (esMovil()) {
+        <app-lista-tarjetas
+          etiqueta="Mis declaraciones de intereses"
+          [filas]="filas()"
+          [id]="idTarjeta"
+          [titulo]="tituloTarjeta"
+          [iniciales]="inicialesTarjeta"
+          [subtitulo]="subtituloTarjeta"
+          [estatus]="estatusTarjeta"
+          [acciones]="acciones"
+        />
+      } @else {
+        <ag-grid-angular
+          class="grid"
+          [theme]="gridTheme"
+          [defaultColDef]="columnaBase"
+          [localeText]="localeText"
+          [rowData]="filas()"
+          [columnDefs]="columnas"
+          [getRowId]="obtenerIdFila"
+          [rowHeight]="68"
+          [domLayout]="'autoHeight'"
+          [enableCellTextSelection]="true"
+          [ensureDomOrder]="true"
+          [suppressMovableColumns]="true"
+          [suppressDragLeaveHidesColumns]="true"
+          [suppressMultiSort]="true"
+          (gridReady)="alIniciarGrid($event)"
+        />
+      }
+    </div>
+  </div>
+</section>

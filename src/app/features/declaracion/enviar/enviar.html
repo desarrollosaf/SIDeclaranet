@@ -1,0 +1,54 @@
+<section class="enviar">
+  <h1 class="enviar__titulo">Enviar declaración</h1>
+
+  @if (cargando()) {
+    <div class="enviar__estado"><span class="spinner" aria-hidden="true"></span> Cargando…</div>
+  } @else if (error()) {
+    <div class="enviar__error" role="alert">{{ error() }}</div>
+    <button type="button" class="btn btn--outline" (click)="cargar()">Reintentar</button>
+  } @else if (estado(); as e) {
+    @if (e.enviada) {
+      <div class="enviar__aviso enviar__aviso--exito" role="status">
+        <p>LA DECLARACIÓN YA FUE ENVIADA.</p>
+        <p>
+          FECHA DE ENVÍO: {{ e.fechaEnvio ?? '—' }}
+          @if (e.horaEnvio) {
+            · HORA: {{ e.horaEnvio }}
+          }
+        </p>
+      </div>
+      <a class="btn btn--primary" routerLink="/home">Ir al inicio</a>
+    } @else {
+      @if (e.disponibleDesde) {
+        <div class="enviar__aviso enviar__aviso--faltan" role="status">
+          <p>PODRÁ ENVIAR SU DECLARACIÓN DE MODIFICACIÓN A PARTIR DEL {{ e.disponibleDesde }}.</p>
+        </div>
+      }
+      @if (e.faltantes.length > 0) {
+        <div class="enviar__aviso enviar__aviso--faltan" role="alert">
+          <h2>FALTAN SECCIONES POR REGISTRAR</h2>
+          <ul>
+            @for (f of e.faltantes; track f.clave) {
+              <li>
+                <a [routerLink]="['/declaraciones', id(), f.clave]">{{ f.nombre }}</a>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="enviar__texto">
+          TODAS LAS SECCIONES OBLIGATORIAS ESTÁN REGISTRADAS. AL ENVIAR LA DECLARACIÓN NO PODRÁ
+          REALIZAR CAMBIOS.
+        </p>
+      }
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="e.faltantes.length > 0 || !!e.disponibleDesde || enviando()"
+        (click)="enviar()"
+      >
+        {{ enviando() ? 'Enviando…' : 'Enviar declaración' }}
+      </button>
+    }
+  }
+</section>

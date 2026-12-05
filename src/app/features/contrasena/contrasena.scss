@@ -1,0 +1,89 @@
+// El marco está en shared/acceso-layout; los campos, el botón y el encabezado, en
+// shared/styles/_acceso-form.scss. Aquí solo lo propio de las pantallas de contraseña.
+@use '../../shared/styles/acceso-form' as form;
+
+:host {
+  display: block;
+}
+
+@include form.acceso-form;
+
+.hero__texto {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+// Aviso verde de éxito (igual que el del login al registrarse).
+.aviso-exito {
+  margin-bottom: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(190, 240, 160, 0.7);
+  border-radius: 10px;
+  background: rgba(121, 176, 55, 0.22);
+  color: #e6f7d4;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+// Solo desarrollo: el correo es simulado y aquí se muestra el enlace.
+.dev {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed rgba(217, 185, 121, 0.7);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.75rem;
+  text-align: center;
+
+  a {
+    color: form.$oro;
+    word-break: break-all;
+  }
+}
+
+.volver {
+  display: block;
+  margin-top: 0.85rem;
+  color: form.$oro;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(217, 185, 121, 0.5);
+
+  &:hover {
+    color: #f1dba8;
+  }
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+}
+
+.cuenta {
+  margin: 0 0 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  text-align: center;
+
+  strong {
+    color: form.$oro;
+  }
+}
+
+.submit--enlace {
+  justify-content: center;
+  margin-top: 0.85rem;
+  text-decoration: none;
+}

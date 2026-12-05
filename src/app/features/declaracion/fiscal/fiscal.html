@@ -1,0 +1,102 @@
+<header class="seccion__encabezado">
+  <h2 class="seccion__titulo">Declaración fiscal</h2>
+  <app-ayuda titulo="Declaración fiscal">
+    <ol class="seccion__ayuda">
+      <li>Indique si está obligado a presentar la declaración anual de impuestos federales.</li>
+      <li>
+        Si está obligado, adjunte en PDF el acuse de recibo de la Declaración del Ejercicio de
+        Impuestos Federales (máximo 10 MB).
+      </li>
+      <li>Si ya había subido el acuse, solo suba otro si quiere reemplazarlo.</li>
+    </ol>
+  </app-ayuda>
+</header>
+
+@if (cargando()) {
+  <app-tabla-skeleton etiqueta="Cargando la declaración fiscal" [filas]="3" [encabezado]="false" />
+} @else if (errorCarga()) {
+  <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
+} @else {
+  <form class="fiscal" (ngSubmit)="guardar()" novalidate>
+    <fieldset class="fiscal__pregunta" [disabled]="soloLectura() || guardando()">
+      <legend class="etiqueta">¿Está usted obligado a presentar la declaración fiscal?</legend>
+      <label class="opcion">
+        <input
+          type="radio"
+          name="obligado"
+          [checked]="obligado() === true"
+          (change)="obligado.set(true)"
+        />
+        <span>Sí</span>
+      </label>
+      <label class="opcion">
+        <input
+          type="radio"
+          name="obligado"
+          [checked]="obligado() === false"
+          (change)="obligado.set(false)"
+        />
+        <span>No</span>
+      </label>
+    </fieldset>
+
+    @if (obligado() === true) {
+      <div class="fiscal__archivo">
+        <p class="etiqueta">
+          Adjuntar archivo en formato PDF del acuse de recibo de la Declaración del Ejercicio de
+          Impuestos Federales.
+        </p>
+        @if (!soloLectura()) {
+          <app-file-upload
+            [(archivo)]="archivo"
+            [extensiones]="['.pdf']"
+            [maxBytes]="maxBytes"
+            [deshabilitado]="guardando()"
+          />
+        }
+        @if (datos()?.tieneArchivo) {
+          <button
+            type="button"
+            class="btn btn--outline"
+            (click)="verAcuse()"
+            [disabled]="abriendo()"
+          >
+            Ver acuse guardado
+          </button>
+        } @else if (soloLectura()) {
+          <p class="hint">No se adjuntó acuse.</p>
+        }
+      </div>
+    }
+
+    @if (!soloLectura()) {
+      <div class="acciones">
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="guardando() || obligado() === null || faltaArchivo()"
+        >
+          @if (guardando()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Guardando…</span>
+          } @else {
+            <span>Guardar e ir a la siguiente sección</span>
+          }
+        </button>
+      </div>
+    } @else if (siguiente(); as sig) {
+      <div class="acciones">
+        <a
+          class="btn btn--outline"
+          [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+        >
+          Ir a la siguiente sección
+        </a>
+      </div>
+    }
+  </form>
+
+  @if (aclaracionDisponible() && estado.declaracionId(); as id) {
+    <app-aclaracion-seccion [declaracionId]="id" [clave]="clave" />
+  }
+}

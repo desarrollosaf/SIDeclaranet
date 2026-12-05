@@ -27,4 +27,6 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       NODE_OPTIONS: "--dns-result-order=ipv4first"
+    volumes:
+      - ./backend/uploads:/app/uploads
     restart: always

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { DeclaracionMarco } from './marco/declaracion-marco';
 
-// `enviar` (fase 4), `declaracion-fiscal` y `aclaraciones` (fase 5) se declaran antes de `:clave`.
+// Las rutas fijas (enviar, declaracion-fiscal, aclaraciones) van antes del hijo genérico `:clave`.
 export const DECLARACION_ROUTES: Routes = [
   {
     path: '',
@@ -11,6 +11,18 @@ export const DECLARACION_ROUTES: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./resumen/resumen').then((m) => m.Resumen),
+      },
+      {
+        path: 'enviar',
+        loadChildren: () => import('./enviar/enviar.routes').then((m) => m.ENVIAR_ROUTES),
+      },
+      {
+        path: 'declaracion-fiscal',
+        loadComponent: () => import('./fiscal/fiscal').then((m) => m.Fiscal),
+      },
+      {
+        path: 'aclaraciones',
+        loadComponent: () => import('./aclaraciones/aclaraciones').then((m) => m.Aclaraciones),
       },
       {
         path: ':clave',

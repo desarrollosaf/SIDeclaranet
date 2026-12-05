@@ -46,6 +46,7 @@ services:
     volumes:
       - ./backend:/app
       - backend_node_modules:/app/node_modules
+      - ./backend/uploads:/app/uploads
 
     env_file:
       - ./backend/.env
@@ -65,6 +66,18 @@ services:
       sh -c "npm install &&
       npm run start:dev"
 
+    depends_on:
+      - mailpit
+
+    restart: unless-stopped
+
+  # Buzón de pruebas: captura los correos de desarrollo (web en http://localhost:8026).
+  # El 8025 lo usa el Mailpit de SIMCG.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: declaranet-nuevo-mailpit
+    ports:
+      - "8026:8025"
     restart: unless-stopped
 
 volumes:

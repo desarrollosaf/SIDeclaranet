@@ -1,0 +1,48 @@
+<section class="aclaracion" [attr.aria-labelledby]="idTexto() + '-titulo'">
+  <h3 class="aclaracion__titulo" [id]="idTexto() + '-titulo'">
+    {{ conTitulo() ? actual()?.nombre : 'Aclaraciones / observaciones' }}
+  </h3>
+  <label class="visually-hidden" [for]="idTexto()">Aclaración de la sección</label>
+  <textarea
+    [id]="idTexto()"
+    rows="4"
+    [maxLength]="maxLargo"
+    [ngModel]="texto()"
+    (ngModelChange)="texto.set($event)"
+    [disabled]="soloLectura() || guardando()"
+    placeholder="Escriba aquí la aclaración u observación de este apartado"
+  ></textarea>
+  @if (esFiscal()) {
+    @if (!soloLectura()) {
+      <app-file-upload
+        [(archivo)]="archivo"
+        [extensiones]="['.pdf']"
+        [maxBytes]="maxBytes"
+        [deshabilitado]="guardando()"
+        etiqueta="Adjunte, si lo requiere, el PDF que respalda la aclaración"
+      />
+    }
+    @if (actual()?.tieneArchivo) {
+      <button type="button" class="btn btn--outline" (click)="verArchivo()" [disabled]="abriendo()">
+        Ver PDF adjunto
+      </button>
+    }
+  }
+  @if (!soloLectura()) {
+    <div class="aclaracion__acciones">
+      <button
+        type="button"
+        class="btn btn--primary"
+        (click)="guardar()"
+        [disabled]="guardando() || sinCambios()"
+      >
+        @if (guardando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Guardando…</span>
+        } @else {
+          <span>Guardar aclaración</span>
+        }
+      </button>
+    </div>
+  }
+</section>

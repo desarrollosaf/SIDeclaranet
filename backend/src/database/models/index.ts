@@ -1,4 +1,5 @@
 import { Declaracion } from './declaracion.model';
+import { EstatusDeclaracion } from './estatus-declaracion.model';
 import { SolicitudDeclaracionReporte } from './solicitud-declaracion-reporte.model';
 import { TipoMovimiento } from './tipo-movimiento.model';
 import { ModelHasRole } from './model-has-role.model';
@@ -25,7 +26,10 @@ export const MODELOS_CATALOGO = [
 export const MODELOS_DECLARANET = [
   Declaracion,
   TipoMovimiento,
+  EstatusDeclaracion,
   SolicitudDeclaracionReporte,
 ];
 
+// Modelos de la conexión 'declaranet' del restablecimiento de contraseña.
+export { MODELOS_CONTRASENA } from '../../contrasena/contrasena.modelos';
 export { MODELOS_SECCIONES } from '../../secciones/modelos';

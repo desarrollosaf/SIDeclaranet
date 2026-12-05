@@ -1,0 +1,44 @@
+.aclaracion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--brand-border);
+  border-radius: 14px;
+  background: var(--surface-2);
+
+  &__titulo {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+    letter-spacing: 0.02em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 0.6rem 0.9rem;
+    border: 1.5px solid var(--brand-border);
+    border-radius: 12px;
+    background: var(--surface);
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--brand-ink);
+    resize: vertical;
+    outline: none;
+
+    &:focus {
+      border-color: var(--brand-primary);
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn--outline {
+    align-self: flex-start;
+  }
+}
