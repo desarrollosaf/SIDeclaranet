@@ -19,6 +19,11 @@
       </div>
       <a class="btn btn--primary" routerLink="/home">Ir al inicio</a>
     } @else {
+      @if (e.disponibleDesde) {
+        <div class="enviar__aviso enviar__aviso--faltan" role="status">
+          <p>PODRÁ ENVIAR SU DECLARACIÓN DE MODIFICACIÓN A PARTIR DEL {{ e.disponibleDesde }}.</p>
+        </div>
+      }
       @if (e.faltantes.length > 0) {
         <div class="enviar__aviso enviar__aviso--faltan" role="alert">
           <h2>FALTAN SECCIONES POR REGISTRAR</h2>
@@ -39,7 +44,7 @@
       <button
         type="button"
         class="btn btn--primary"
-        [disabled]="e.faltantes.length > 0 || enviando()"
+        [disabled]="e.faltantes.length > 0 || !!e.disponibleDesde || enviando()"
         (click)="enviar()"
       >
         {{ enviando() ? 'Enviando…' : 'Enviar declaración' }}

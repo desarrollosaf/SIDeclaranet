@@ -22,7 +22,13 @@ describe('EnvioService', () => {
     servicio.estado(7).subscribe((r) => (respuesta = r));
     const req = http.expectOne('/api/declaraciones/7/enviar');
     expect(req.request.method).toBe('GET');
-    const estado = { enviada: false, fechaEnvio: null, horaEnvio: null, faltantes: [] };
+    const estado = {
+      enviada: false,
+      fechaEnvio: null,
+      horaEnvio: null,
+      faltantes: [],
+      disponibleDesde: null,
+    };
     req.flush(estado);
     expect(respuesta).toEqual(estado);
   });

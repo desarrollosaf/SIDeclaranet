@@ -42,9 +42,14 @@ export const MENSAJE_ENVIO_EXITOSO =
 // concubinato y sociedad de convivencia.
 export const SITUACIONES_CON_PAREJA: readonly number[] = [2, 5, 6];
 
-// Fecha mínima de envío de las modificaciones (YYYY-MM-DD); vacía = hoy.
-export const VARIABLE_FECHA_MINIMA_MODIFICACION =
-  'ENVIO_MODIFICACION_FECHA_MINIMA';
+// Fecha límite (YYYY-MM-DD) antes de la cual no se puede enviar una modificación (igual que el
+// sistema viejo, que tenía la fecha fija en código). Vacía = sin límite. La comparte el PDF.
+export const VARIABLE_FECHA_LIMITE_MODIFICACION = 'FECHA_LIMITE_MODIFICACION';
+
+/** Mensaje del 422 cuando la modificación se intenta enviar antes de la fecha límite. */
+export function mensajeAntesDeFechaLimite(fecha: string): string {
+  return `Podrá enviar su declaración de modificación a partir del ${fecha}`;
+}
 
 export interface FaltanteEnvio {
   clave: string;
@@ -56,6 +61,8 @@ export interface EstadoEnvio {
   fechaEnvio: string | null;
   horaEnvio: string | null;
   faltantes: FaltanteEnvio[];
+  /** Solo modificaciones antes de la fecha límite: desde cuándo se podrá enviar. */
+  disponibleDesde: string | null;
 }
 
 export interface RespuestaEnvio {
@@ -86,6 +93,7 @@ export class EnvioService {
         fechaEnvio: declaracion.fechaEnvio ?? null,
         horaEnvio: declaracion.horaEnvio ?? null,
         faltantes: [],
+        disponibleDesde: null,
       };
     }
     return {
@@ -93,6 +101,7 @@ export class EnvioService {
       fechaEnvio: null,
       horaEnvio: null,
       faltantes: await this.faltantes(declaracion),
+      disponibleDesde: this.disponibleDesde(declaracion.tipoMovimientoId),
     };
   }
 
@@ -102,6 +111,14 @@ export class EnvioService {
       declaracionId,
       userId,
     );
+    const disponibleDesde = this.disponibleDesde(declaracion.tipoMovimientoId);
+    if (disponibleDesde) {
+      throw new UnprocessableEntityException({
+        message: mensajeAntesDeFechaLimite(disponibleDesde),
+        faltantes: [],
+        disponibleDesde,
+      });
+    }
     const faltantes = await this.faltantes(declaracion);
     if (faltantes.length > 0) {
       throw new UnprocessableEntityException({
@@ -112,7 +129,7 @@ export class EnvioService {
 
     const esIntereses =
       declaracion.tipoMovimientoId === TIPO_MOVIMIENTO.INTERESES;
-    const fechaEnvio = this.fechaDeEnvio(declaracion.tipoMovimientoId);
+    const fechaEnvio = hoyMexico();
     const horaEnvio = horaMexico();
 
     const transaccion = await this.sequelize.transaction();
@@ -252,14 +269,14 @@ export class EnvioService {
     return versionDeclaracion(nivel) === 'completa';
   }
 
-  /** Fecha de envío; las modificaciones no pueden quedar antes de la fecha mínima configurada. */
-  private fechaDeEnvio(tipoMovimientoId: number | null): string {
-    const hoy = hoyMexico();
-    if (tipoMovimientoId !== TIPO_MOVIMIENTO.MODIFICACION) return hoy;
-    const minima = (
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] ?? ''
+  /** Fecha límite si es una modificación y hoy todavía es anterior; null si ya se puede enviar. */
+  private disponibleDesde(tipoMovimientoId: number | null): string | null {
+    if (tipoMovimientoId !== TIPO_MOVIMIENTO.MODIFICACION) return null;
+    const limite = (
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] ?? ''
     ).trim();
-    return minima !== '' && minima > hoy ? minima : hoy;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(limite)) return null;
+    return hoyMexico() < limite ? limite : null;
   }
 
   /** MarcarEnviados del sistema viejo: lo ya enviado pasa a «sin cambios» y lo demás a enviado. */

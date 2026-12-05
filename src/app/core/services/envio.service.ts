@@ -13,6 +13,8 @@ export interface EstadoEnvio {
   fechaEnvio: string | null;
   horaEnvio: string | null;
   faltantes: FaltanteEnvio[];
+  /** Modificación antes de la fecha límite: fecha (YYYY-MM-DD) desde la que se podrá enviar. */
+  disponibleDesde: string | null;
 }
 
 export interface RespuestaEnvio {

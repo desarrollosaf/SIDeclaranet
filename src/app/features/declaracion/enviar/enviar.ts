@@ -75,6 +75,7 @@ export class EnviarDeclaracion {
       !estado ||
       estado.enviada ||
       estado.faltantes.length > 0 ||
+      estado.disponibleDesde !== null ||
       this.enviando()
     ) {
       return;
@@ -105,6 +106,14 @@ export class EnviarDeclaracion {
   private alFallar(err: unknown): void {
     const estatus = (err as HttpErrorResponse)?.status;
     if (estatus === 422) {
+      const disponibleDesde = (err as HttpErrorResponse).error?.disponibleDesde as
+        string | undefined;
+      if (disponibleDesde) {
+        const actual = this.estado();
+        if (actual) this.estado.set({ ...actual, disponibleDesde });
+        this.toast.errorHttp(err, 'Todavía no se puede enviar la declaración.');
+        return;
+      }
       const faltantes = (err as HttpErrorResponse).error?.faltantes as FaltanteEnvio[] | undefined;
       const actual = this.estado();
       if (actual && Array.isArray(faltantes)) {

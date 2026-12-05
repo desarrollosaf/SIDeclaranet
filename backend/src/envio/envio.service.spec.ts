@@ -9,7 +9,8 @@ import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { DeclaracionAccesoService } from '../declaracion/declaracion-acceso.service';
 import {
   MENSAJE_ENVIO_EXITOSO,
-  VARIABLE_FECHA_MINIMA_MODIFICACION,
+  mensajeAntesDeFechaLimite,
+  VARIABLE_FECHA_LIMITE_MODIFICACION,
   EnvioService,
 } from './envio.service';
 import { TABLAS_ENVIO } from './envio.tablas';
@@ -18,7 +19,7 @@ type Fila = Record<string, unknown>;
 
 describe('EnvioService', () => {
   let service: EnvioService;
-  const entorno = process.env[VARIABLE_FECHA_MINIMA_MODIFICACION];
+  const entorno = process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
 
   const acceso = { obtenerPropia: jest.fn(), obtenerEditable: jest.fn() };
   const servidorModel = { findByPk: jest.fn() };
@@ -50,7 +51,7 @@ describe('EnvioService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    delete process.env[VARIABLE_FECHA_MINIMA_MODIFICACION];
+    delete process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
     general = [{ situacion_personal_id: 1 }];
     parejas = [{ id: 1 }];
     domicilio = [{ id: 1 }];
@@ -93,9 +94,9 @@ describe('EnvioService', () => {
   afterEach(() => {
     jest.useRealTimers();
     if (entorno === undefined) {
-      delete process.env[VARIABLE_FECHA_MINIMA_MODIFICACION];
+      delete process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
     } else {
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] = entorno;
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = entorno;
     }
   });
 
@@ -365,28 +366,45 @@ describe('EnvioService', () => {
       expect(a[0]).toContain('deleted_at IS NULL'); // datos_curriculares
     });
 
-    it('modificación usa la fecha mínima configurada si hoy es anterior', async () => {
+    it('bloquea la modificación antes de la fecha límite (422) sin tocar la BD', async () => {
       acceso.obtenerEditable.mockResolvedValue(
         declaracion({ tipoMovimientoId: 3 }),
       );
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] = '2999-05-01';
-      expect((await service.enviar(10, 1)).fechaEnvio).toBe('2999-05-01');
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      const error = await service.enviar(10, 1).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(UnprocessableEntityException);
+      expect(
+        (error as UnprocessableEntityException).getResponse(),
+      ).toMatchObject({
+        message: mensajeAntesDeFechaLimite('2999-05-01'),
+        faltantes: [],
+      });
+      expect(updates()).toHaveLength(0);
     });
 
-    it('modificación usa hoy si la fecha mínima ya pasó o está vacía; otros tipos la ignoran', async () => {
+    it('permite la modificación si la fecha límite ya pasó o está vacía; otros tipos la ignoran', async () => {
       acceso.obtenerEditable.mockResolvedValue(
         declaracion({ tipoMovimientoId: 3 }),
       );
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] = '2000-01-01';
-      const pasada = await service.enviar(10, 1);
-      expect(pasada.fechaEnvio).not.toBe('2000-01-01');
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2000-01-01';
+      await expect(service.enviar(10, 1)).resolves.toMatchObject({
+        mensaje: MENSAJE_ENVIO_EXITOSO,
+      });
 
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] = '';
-      expect((await service.enviar(10, 1)).fechaEnvio).toBe(pasada.fechaEnvio);
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '';
+      await expect(service.enviar(10, 1)).resolves.toBeDefined();
 
       acceso.obtenerEditable.mockResolvedValue(declaracion());
-      process.env[VARIABLE_FECHA_MINIMA_MODIFICACION] = '2999-05-01';
-      expect((await service.enviar(10, 1)).fechaEnvio).not.toBe('2999-05-01');
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      await expect(service.enviar(10, 1)).resolves.toBeDefined();
+    });
+
+    it('estado informa desde cuándo se podrá enviar la modificación', async () => {
+      acceso.obtenerPropia.mockResolvedValue(
+        declaracion({ tipoMovimientoId: 3 }),
+      );
+      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      expect((await service.estado(10, 1)).disponibleDesde).toBe('2999-05-01');
     });
   });
 });

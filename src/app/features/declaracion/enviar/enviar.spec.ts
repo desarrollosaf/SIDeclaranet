@@ -17,10 +17,12 @@ describe('EnviarDeclaracion', () => {
     fechaEnvio: null,
     horaEnvio: null,
     faltantes: [],
+    disponibleDesde: null,
   };
   const conFaltantes: EstadoEnvio = {
     ...completo,
     faltantes: [{ clave: 'domicilio', nombre: 'Domicilio del declarante' }],
+    disponibleDesde: null,
   };
 
   const crear = async (estado: EstadoEnvio) => {
@@ -69,6 +71,7 @@ describe('EnviarDeclaracion', () => {
       fechaEnvio: '2026-05-02',
       horaEnvio: '10:20:30',
       faltantes: [],
+      disponibleDesde: null,
     });
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('2026-05-02');
