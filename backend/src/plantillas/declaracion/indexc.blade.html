@@ -293,6 +293,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                @if($item->tipo_operacion_id == 4)
+                    <tr>
+                        <th width="33%" bgcolor="#adadad">Estado:</th>
+                        <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}}</td>
+                    </tr>
+                @endif
 
                 <tr>
                     <th width="33%">Carrera o área de conocimiento:</th>
@@ -586,6 +592,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                @if($item->tipo_operacion_id == 4)
+                    <tr>
+                        <th width="33%" bgcolor="#adadad">Estado:</th>
+                        <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}}</td>
+                    </tr>
+                @endif
                 <tr>
                     <th width="33%">Ámbito / Sector en el que laboraste:</th>
                     <td width="66%" colspan="2">@if ($item->ambito_sectores){{$item->ambito_sectores->valor}}@endif</td>
@@ -1244,6 +1256,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Titular de la participación:</th>
                     <th width="33%">Nombre de la Empresa, Sociedad, Asociación Civil, Organizaciones, Consejos y
@@ -1325,6 +1343,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Titular de la participación:</th>
                     <th width="33%">Tipo de Institución:</th>
@@ -1396,6 +1420,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Titular del apoyo o beneficio:</th>
                     <th width="33%">Nombre del programa:</th>
@@ -1458,6 +1488,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Titular de la representación:</th>
                     <th width="33%">Tipo de representación:</th>
@@ -1537,6 +1573,12 @@
                 <br>
                 <table width="99%" border="1" cellpadding="2">
                     <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                     <tr>
                         <th width="66%">¿Realiza alguna actividad lucrativa independiente al empleo, cargo o comisión?
                         </th>
@@ -1639,6 +1681,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                            <tr>
+                                <th width="33%" bgcolor="#adadad">Estado:</th>
+                                <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                            </tr>
+                    @endif
                 <tr>
                     <th width="33%">Tipo de beneficio:</th>
                     <th width="33%">Beneficiario:</th>
@@ -1711,6 +1759,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Titular de la participación:</th>
                     <th width="33%">Tipo de fideicomiso:</th>
@@ -1811,6 +1865,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Tipos de donativos:</th>
                     <th width="33%">Titular que los realizó:</th>
@@ -1867,6 +1927,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                            <tr>
+                                <th width="33%" bgcolor="#adadad">Estado:</th>
+                                <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                            </tr>
+                    @endif
                 <tr>
                     <th width="33%">Nombre (s):</th>
                     <th width="33%">Primer Apellido:</th>
@@ -1959,6 +2025,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Nombre (s):</th>
                     <th width="33%">Primer Apellido:</th>
@@ -2032,6 +2104,12 @@
             <br>
             <table width="99%" border="1" cellpadding="2">
                 <tbody>
+                    @if($item->tipo_operacion_id == 4)
+                        <tr>
+                            <th width="33%" bgcolor="#adadad">Estado:</th>
+                            <td width="66%" colspan="2" bgcolor="#adadad" align="justify">Baja <br>{{$item->motivo_baja}} </td>
+                        </tr>
+                    @endif
                 <tr>
                     <th width="33%">Nombre del beneficiario del viaje:</th>
                     <th width="33%">Primer Apellido:</th>

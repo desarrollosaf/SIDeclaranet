@@ -4,6 +4,8 @@ import { SequelizeModule, SequelizeModuleOptions } from '@nestjs/sequelize';
 import databaseConfig from './config/database.config';
 import authConfig from './config/auth.config';
 import archivosConfig from './config/archivos.config';
+import modificacionConfig from './config/modificacion.config';
+import apiServicioConfig from './config/api-servicio.config';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { RegistroModule } from './registro/registro.module';
@@ -15,6 +17,7 @@ import { FiscalModule } from './fiscal/fiscal.module';
 import { AclaracionesModule } from './aclaraciones/aclaraciones.module';
 import { InteresesModule } from './intereses/intereses.module';
 import { ContrasenaModule } from './contrasena/contrasena.module';
+import { ApiExternaModule } from './api-externa/api-externa.module';
 
 interface MysqlConnectionConfig {
   host: string;
@@ -36,7 +39,13 @@ function dialectOptions(config: ConfigService) {
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, authConfig, archivosConfig],
+      load: [
+        databaseConfig,
+        authConfig,
+        archivosConfig,
+        modificacionConfig,
+        apiServicioConfig,
+      ],
     }),
     // Conexión principal (default): base cddiputados, solo lectura. Los cambios de
     // esquema van siempre por migraciones; synchronize nunca se activa.
@@ -81,6 +90,7 @@ function dialectOptions(config: ConfigService) {
     AclaracionesModule,
     InteresesModule,
     ContrasenaModule,
+    ApiExternaModule,
   ],
 })
 export class AppModule {}

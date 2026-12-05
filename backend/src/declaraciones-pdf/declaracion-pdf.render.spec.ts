@@ -999,3 +999,68 @@ describe('cadena original (texto y base64 de la misma fuente)', () => {
     expect(texto(render('index', pendiente))).toContain('|| INICIAL:123 |');
   });
 });
+
+describe('registros dados de baja (como el PDF del Declaranet anterior)', () => {
+  const baja = (
+    clase: string,
+    atributos: Record<string, unknown>,
+    rels: Rels = {},
+  ) => modelo(clase, atributos, rels);
+
+  it('imprime «Estado: Baja» con el motivo en las secciones de lista', () => {
+    const t = texto(
+      render(
+        'index',
+        declaracion(1, {
+          datos_curriculares: lista(
+            baja('DatoCurricular', {
+              tipo_operacion_id: 4,
+              motivo_baja: 'DUPLICADO',
+            }),
+          ),
+          viajes: lista(
+            baja('Viajes', {
+              tipo_operacion_id: 4,
+              motivo_baja: 'NO SE REALIZO',
+            }),
+          ),
+        }),
+      ),
+    );
+    expect(t).toContain('Estado: Baja DUPLICADO');
+    expect(t).toContain('Estado: Baja NO SE REALIZO');
+  });
+
+  it('en vehículos usa el catálogo de motivos y «Especifique» si el motivo es 4', () => {
+    const vehiculo = baja(
+      'Vehiculo',
+      { tipo_operaciones_id: 4, motivo_bajas_id: 4, motivo_baja: 'ROBO TOTAL' },
+      { tipoBaja: modelo('motivoBaja', { clave: 'OTRO' }) },
+    );
+    const t = texto(
+      render('index', declaracion(1, { vehiculos: lista(vehiculo) })),
+    );
+    expect(t).toContain('Estado: Baja OTRO ROBO TOTAL');
+  });
+
+  it('los registros vigentes no llevan la fila de baja', () => {
+    const t = texto(
+      render(
+        'indexc',
+        declaracion(1, {
+          datos_curriculares: lista(
+            baja('DatoCurricular', { tipo_operacion_id: 3 }),
+          ),
+        }),
+      ),
+    );
+    expect(t).not.toContain('Estado: Baja');
+  });
+
+  it('el catálogo sabe cargar el motivo de baja del vehículo', () => {
+    expect(CATALOGO['Vehiculo'].relaciones['tipobaja']).toMatchObject({
+      destino: 'motivoBaja',
+      claveLocal: 'motivo_bajas_id',
+    });
+  });
+});
