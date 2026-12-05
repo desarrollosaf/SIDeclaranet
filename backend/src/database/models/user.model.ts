@@ -9,7 +9,8 @@ import {
 import { ServidorPublico } from './servidor-publico.model';
 
 // Cuenta compartida con SIMCG y el Declaranet anterior. Aquí solo se crean cuentas nuevas
-// con el registro de usuarios (INSERT); las contraseñas existentes nunca se cambian.
+// con el registro de usuarios (INSERT) y se cambia la columna password con "Olvidé mi
+// contraseña" y "Cambiar contraseña" (igual que el Declaranet anterior).
 @Table({ tableName: 'users', underscored: true, timestamps: true })
 export class User extends Model {
   @Column({

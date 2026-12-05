@@ -1,0 +1,53 @@
+<header class="seccion__encabezado">
+  <h2 class="seccion__titulo">Aclaraciones</h2>
+  <app-ayuda titulo="Aclaraciones">
+    <ol class="seccion__ayuda">
+      <li>Escriba la aclaración u observación solo de los apartados que quiera aclarar.</li>
+      <li>Guarde cada apartado con su botón «Guardar aclaración».</li>
+      <li>En la declaración fiscal puede adjuntar un PDF.</li>
+      <li>
+        Al terminar pulse «Enviar aclaración». Después de enviarla ya no podrá realizar cambios.
+      </li>
+    </ol>
+  </app-ayuda>
+</header>
+
+@if (cargando()) {
+  <app-tabla-skeleton etiqueta="Cargando las aclaraciones" [filas]="5" [encabezado]="false" />
+} @else if (errorCarga()) {
+  <div class="aviso aviso--error" role="alert">No se pudieron cargar las aclaraciones.</div>
+} @else if (datos(); as d) {
+  @switch (d.estado) {
+    @case ('enviada') {
+      <div class="aviso" role="note">La aclaración de esta declaración ya fue enviada.</div>
+    }
+    @case ('no-disponible') {
+      <div class="aviso" role="note">
+        La declaración no está en periodo de aclaración. Consulte las fechas con el área
+        responsable.
+      </div>
+    }
+  }
+
+  <div class="lista-aclaraciones">
+    @for (s of d.secciones; track s.clave) {
+      @if (disponible() || (s.observaciones ?? '').trim() || s.tieneArchivo) {
+        <app-aclaracion-seccion
+          [declaracionId]="estado.declaracionId()!"
+          [clave]="s.clave"
+          [seccion]="s"
+          [conTitulo]="true"
+          [soloLectura]="!disponible()"
+          (guardada)="alGuardar($event)"
+        />
+      }
+    }
+  </div>
+
+  @if (disponible()) {
+    <div class="acciones">
+      <span class="hint">{{ capturadas() }} apartado(s) con aclaración.</span>
+      <button type="button" class="btn btn--primary" (click)="enviar()">Enviar aclaración</button>
+    </div>
+  }
+}

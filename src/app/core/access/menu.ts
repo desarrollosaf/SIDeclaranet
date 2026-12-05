@@ -28,6 +28,13 @@ export function esGrupo(entrada: MenuEntrada): entrada is MenuGrupo {
 
 export const MENU: readonly MenuEntrada[] = [
   { etiqueta: 'Inicio', corto: 'Inicio', ruta: '/home', icono: 'documento', seccion: 'inicio' },
+  {
+    etiqueta: 'Declaración de intereses',
+    corto: 'Intereses',
+    ruta: '/intereses',
+    icono: 'documentoCheck',
+    seccion: 'intereses',
+  },
 ];
 
 /** Menú visible para los roles dados; los grupos sin hijos permitidos se omiten. */

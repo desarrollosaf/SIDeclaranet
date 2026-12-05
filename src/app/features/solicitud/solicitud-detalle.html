@@ -1,4 +1,4 @@
-<app-acceso-layout activa="solicitud" style="--acceso-ancho: 640px">
+<app-acceso-layout activa="solicitud" style="--acceso-ancho: 900px">
   <header class="hero">
     <h1 class="hero__titulo">Declaración de situación patrimonial</h1>
   </header>
@@ -25,9 +25,21 @@
         </div>
       </dl>
 
-      <div class="pdf-pendiente">
-        Aquí se mostrará el PDF de tu declaración (pendiente del módulo de PDF).
-      </div>
+      @if (cargandoPdf()) {
+        <div class="pdf-estado">
+          <span class="spinner" aria-hidden="true"></span> Generando el PDF de tu declaración…
+        </div>
+      } @else if (errorPdf()) {
+        <div class="auth-error" role="alert">{{ errorPdf() }}</div>
+        <button type="button" class="submit submit--enlace" (click)="cargarPdf()">
+          Intentar de nuevo
+        </button>
+      } @else if (pdfUrl(); as url) {
+        <iframe class="pdf-visor" [src]="url" title="Declaración de situación patrimonial"></iframe>
+        <button type="button" class="submit submit--enlace" (click)="descargar()">
+          Descargar PDF
+        </button>
+      }
     }
   </div>
 </app-acceso-layout>

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { LimiteIntentosService } from '../auth/limite-intentos.service';
 import { MODELOS_ACCESO, MODELOS_DECLARANET } from '../database/models';
+import { DeclaracionesPdfModule } from '../declaraciones-pdf/declaraciones-pdf.module';
 import { AlmacenTokensService } from './almacen-tokens.service';
 import { SolicitudController } from './solicitud.controller';
 import { SolicitudService } from './solicitud.service';
@@ -10,6 +11,7 @@ import { LIMITE_SOLICITUD } from './solicitud.tokens';
 
 @Module({
   imports: [
+    DeclaracionesPdfModule,
     SequelizeModule.forFeature([...MODELOS_ACCESO]),
     SequelizeModule.forFeature(MODELOS_DECLARANET, 'declaranet'),
   ],
