@@ -29,6 +29,12 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `LOGIN_MAX_INTENTOS`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_MINUTOS` | Límite de intentos de login |
 | `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Solo desarrollo local (`true` si MySQL lo exige sin TLS) |
 | `ARCHIVOS_DIR`, `ARCHIVOS_MAX_MB` | Carpeta y tamaño máximo de los archivos fiscales y de aclaraciones |
+| `FRONTEND_URL` | Dirección del front para los enlaces de los correos |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_SECURE` | Correo saliente (SMTP) |
+| `ENVIOS_HABILITADOS`, `CORREO_CAPTURA_HOST` | Solo `true` envía correos; si no, se capturan en Mailpit o en el log |
+| `RESTABLECER_VIGENCIA_MINUTOS`, `CONTRASENA_ACTUALIZAR_USERS` | Enlace de "Olvidé mi contraseña" y permiso para escribir `users.password` (vacío = apagado) |
+| `FECHA_LIMITE_MODIFICACION` | Fecha desde la que se envía una modificación y se ve su PDF (vacía = sin límite) |
+| `API_SERVICIO_TOKEN` | Token de la API que consultan servidores-publicos y SIMCG (vacío = apagada) |
 
 ## Pruebas y migraciones
 
