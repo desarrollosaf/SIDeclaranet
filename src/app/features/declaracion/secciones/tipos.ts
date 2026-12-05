@@ -1,5 +1,27 @@
 export type TipoCampo =
-  'texto' | 'correo' | 'telefono' | 'numero' | 'fecha' | 'select' | 'textarea';
+  | 'texto'
+  | 'correo'
+  | 'telefono'
+  | 'numero'
+  | 'moneda'
+  | 'fecha'
+  | 'select'
+  | 'radio'
+  | 'textarea'
+  | 'calculado'
+  | 'seccionTitulo';
+
+/** Condición sobre el valor de otro campo del mismo formulario. */
+export interface CondicionVisible {
+  campo: string;
+  /** Se cumple si el valor del campo (comparado como texto) está en la lista. */
+  valores: (number | string | boolean)[];
+}
+
+export interface OpcionFija {
+  id: number | string;
+  nombre: string;
+}
 
 export interface CampoSeccion {
   nombre: string;
@@ -13,18 +35,37 @@ export interface CampoSeccion {
   /** Texto en mayúsculas; por omisión sí en texto y textarea. */
   mayusculas?: boolean;
   ancho?: 'normal' | 'doble' | 'completo';
-  /** Clave del catálogo (en `catalogos` de la sección) para los select. */
+  /** Clave del catálogo (en `catalogos` de la sección) para select y radio. */
   catalogo?: string;
-  /** El select se recarga cuando cambia el campo padre y se limpia su valor. */
-  dependiente?: { campo: string; url: 'municipios' };
-  /** Si no se cumple, el campo se oculta y se limpia. */
-  visibleSi?: { campo: string; valores: (number | string)[] };
+  /** Opciones fijas de un radio/select que no vienen del servidor (p. ej. SÍ / NO). */
+  opciones?: OpcionFija[];
+  /**
+   * El select se recarga cuando cambia el campo padre y se limpia su valor.
+   * `catalogo` es el nombre en GET /catalogos/:catalogo?padre=ID (lista blanca del backend).
+   */
+  dependiente?: { campo: string; catalogo: string };
+  /** Si no se cumple (todas las condiciones, si son varias), el campo se oculta y se limpia. */
+  visibleSi?: CondicionVisible | CondicionVisible[];
   /** Tipos de movimiento en los que el campo no aplica. */
   ocultoEnTipos?: number[];
+  /** Tipos de movimiento en los que el campo sí aplica (en los demás se oculta). */
+  soloEnTipos?: number[];
   /** Valor de solo lectura tomado de `fijos`. */
   fijo?: string;
   /** Dato no público (se resalta). */
   privado?: boolean;
+  /** Fecha: permite elegir días futuros (por omisión solo hasta hoy). */
+  permitirFuturos?: boolean;
+  /** Para `calculado`: valor de solo lectura a partir de los demás valores. El servidor lo recalcula. */
+  formula?: (valores: Record<string, unknown>) => number;
+}
+
+/** Bloque de campos con encabezado y visibilidad propios («Persona física», «En el extranjero»…). */
+export interface GrupoCampos {
+  titulo?: string;
+  /** Aplica a todos los campos del grupo (se suma a su propio visibleSi). */
+  visibleSi?: CondicionVisible | CondicionVisible[];
+  campos: CampoSeccion[];
 }
 
 export interface ColumnaSeccion {
@@ -32,15 +73,78 @@ export interface ColumnaSeccion {
   titulo: string;
 }
 
+/** Lista anidada dentro de un registro (p. ej. empleos de la pareja), con su propio CRUD. */
+export interface SubListaSeccion {
+  /** Segmento de la URL: .../secciones/:clave/:registroId/:clave */
+  clave: string;
+  titulo: string;
+  config: ConfigSeccion;
+}
+
 export interface ConfigSeccion {
   clave: string;
   titulo: string;
+  /** Texto bajo el título cuando no hay uno específico del tipo de movimiento. */
+  subtitulo?: string;
+  /** Subtítulo por tipo de movimiento (1 inicial, 2 reingreso, 3 modificación, 4 conclusión, 5 intereses). */
+  subtituloPorTipo?: Partial<Record<number, string>>;
+  /** Párrafo de instrucciones cuando no hay uno específico del tipo. */
+  instrucciones?: string;
+  instruccionesPorTipo?: Partial<Record<number, string>>;
   ayuda: string[];
   aviso?: string;
+  /** Campos sueltos (primero) y luego los `grupos`. Pueden usarse ambos. */
   campos: CampoSeccion[];
+  grupos?: GrupoCampos[];
   /** Columnas de la lista en secciones múltiples. */
   columnas?: ColumnaSeccion[];
+  /** Listas anidadas: se muestran al editar un registro ya guardado. */
+  subListas?: SubListaSeccion[];
 }
 
 export const AVISO_NO_PUBLICO =
   'Los datos de terceros, siempre y cuando sean personas físicas, y los datos resaltados, no serán públicos.';
+
+/** Subtítulo habitual de las secciones patrimoniales según el tipo de movimiento (del sistema viejo). */
+export const SUBTITULO_PATRIMONIAL: Partial<Record<number, string>> = {
+  1: '(A LA FECHA DE INGRESO)',
+  2: '(A LA FECHA DE INGRESO)',
+  3: '(ENTRE EL 1 DE ENERO Y EL 31 DE DICIEMBRE DEL AÑO INMEDIATO ANTERIOR)',
+  4: '(SITUACIÓN ACTUAL)',
+  5: '(SITUACIÓN ACTUAL)',
+};
+
+/** Aplana campos sueltos y de grupos; la visibilidad del grupo se suma a la de cada campo. */
+export function todosLosCampos(config: ConfigSeccion): CampoSeccion[] {
+  const salida = [...config.campos];
+  for (const grupo of config.grupos ?? []) {
+    for (const campo of grupo.campos) {
+      salida.push(
+        grupo.visibleSi
+          ? {
+              ...campo,
+              visibleSi: [...condiciones(grupo.visibleSi), ...condiciones(campo.visibleSi)],
+            }
+          : campo,
+      );
+    }
+  }
+  return salida;
+}
+
+/** Normaliza visibleSi (una condición, varias o ninguna) a una lista. */
+export function condiciones(
+  v: CondicionVisible | CondicionVisible[] | undefined,
+): CondicionVisible[] {
+  if (!v) return [];
+  return Array.isArray(v) ? v : [v];
+}
+
+/** Valor por tipo de movimiento con respaldo al valor por omisión. */
+export function textoPorTipo(
+  porTipo: Partial<Record<number, string>> | undefined,
+  porDefecto: string | undefined,
+  tipo: number | null,
+): string | undefined {
+  return (tipo !== null ? porTipo?.[tipo] : undefined) ?? porDefecto;
+}

@@ -80,6 +80,7 @@ describe('SeccionesService', () => {
     crear: jest.fn(),
     actualizar: jest.fn(),
     baja: jest.fn(),
+    existeRegistro: jest.fn(),
     tieneDatos: jest.fn(),
   };
   let service: SeccionesService;
@@ -232,8 +233,95 @@ describe('SeccionesService', () => {
       expect(estudios.actualizar).toHaveBeenCalledWith(declaracion, 4, {
         x: 1,
       });
-      await service.baja(9, 1, 'datos-curriculares', 4);
-      expect(estudios.baja).toHaveBeenCalledWith(declaracion, 4);
+      await service.baja(9, 1, 'datos-curriculares', 4, { motivoBajaId: 1 });
+      expect(estudios.baja).toHaveBeenCalledWith(declaracion, 4, {
+        motivoBajaId: 1,
+      });
+    });
+  });
+
+  describe('declaración fiscal', () => {
+    it('es disponible y toma su estado de FiscalService.capturada', async () => {
+      const fiscal = { capturada: jest.fn().mockResolvedValue(true) };
+      const conFiscal = new SeccionesService(
+        acceso as never,
+        [datosGenerales, estudios] as never,
+        servidorModel as never,
+        datosModel as never,
+        ningunoModel as never,
+        [],
+        fiscal as never,
+      );
+      const menu = await conFiscal.menu(9, 1);
+      const f = menu.find((m) => m.clave === 'declaracion-fiscal')!;
+      expect(f).toMatchObject({ disponible: true, estado: 'capturada' });
+      expect(fiscal.capturada).toHaveBeenCalledWith(9);
+    });
+  });
+
+  describe('listas anidadas', () => {
+    const empleos = {
+      clave: 'datos-curriculares',
+      sub: 'empleos',
+      obtenerSub: jest.fn(),
+      crearSub: jest.fn(),
+      actualizarSub: jest.fn(),
+      bajaSub: jest.fn(),
+    };
+    let conSub: SeccionesService;
+
+    beforeEach(() => {
+      conSub = new SeccionesService(
+        acceso as never,
+        [datosGenerales, estudios] as never,
+        servidorModel as never,
+        datosModel as never,
+        ningunoModel as never,
+        [empleos] as never,
+      );
+      estudios.existeRegistro.mockResolvedValue(true);
+      empleos.obtenerSub.mockResolvedValue({ registros: [], catalogos: {} });
+    });
+
+    it('lee, crea, actualiza y da de baja con el padre y la declaración', async () => {
+      await conSub.detalleSub(9, 1, 'datos-curriculares', 4, 'empleos');
+      expect(empleos.obtenerSub).toHaveBeenCalledWith(declaracion, 4);
+      await conSub.crearSub(9, 1, 'datos-curriculares', 4, 'empleos', { a: 1 });
+      expect(empleos.crearSub).toHaveBeenCalledWith(declaracion, 4, { a: 1 });
+      await conSub.actualizarSub(9, 1, 'datos-curriculares', 4, 'empleos', 7, {
+        a: 2,
+      });
+      expect(empleos.actualizarSub).toHaveBeenCalledWith(declaracion, 4, 7, {
+        a: 2,
+      });
+      await conSub.bajaSub(9, 1, 'datos-curriculares', 4, 'empleos', 7, {
+        motivoBajaId: 2,
+      });
+      expect(empleos.bajaSub).toHaveBeenCalledWith(declaracion, 4, 7, {
+        motivoBajaId: 2,
+      });
+    });
+
+    it('404 si el padre no pertenece a la declaración (sin IDOR)', async () => {
+      estudios.existeRegistro.mockResolvedValue(false);
+      await expect(
+        conSub.crearSub(9, 1, 'datos-curriculares', 999, 'empleos', {}),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(empleos.crearSub).not.toHaveBeenCalled();
+    });
+
+    it('404 si la sublista no está registrada', async () => {
+      await expect(
+        conSub.detalleSub(9, 1, 'datos-curriculares', 4, 'otra'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('409 al escribir en una declaración enviada', async () => {
+      acceso.obtenerEditable.mockRejectedValue(new ConflictException());
+      await expect(
+        conSub.bajaSub(9, 1, 'datos-curriculares', 4, 'empleos', 7),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(empleos.bajaSub).not.toHaveBeenCalled();
     });
   });
 

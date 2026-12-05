@@ -1,0 +1,111 @@
+<section class="sub-lista" [attr.aria-label]="definicion().titulo">
+  <div class="barra">
+    <h3 class="sub-lista__titulo">{{ definicion().titulo }}</h3>
+    @if (!soloLectura()) {
+      <button type="button" class="btn btn--primary" (click)="agregar()">
+        <app-icono nombre="agregar" />
+        <span>Agregar</span>
+      </button>
+    }
+  </div>
+
+  @if (cargando()) {
+    <p class="hint">Cargando…</p>
+  } @else if (errorCarga()) {
+    <div class="aviso" role="alert">No se pudo cargar la lista.</div>
+  } @else if (registros().length) {
+    <div class="tabla-contenedor">
+      <table class="tabla-registros">
+        <thead>
+          <tr>
+            @for (col of definicion().config.columnas ?? []; track col.campo) {
+              <th scope="col">{{ col.titulo }}</th>
+            }
+            <th scope="col">Operación</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of registros(); track r.id) {
+            <tr>
+              @for (col of definicion().config.columnas ?? []; track col.campo) {
+                <td [attr.data-etiqueta]="col.titulo">{{ celda(r, col.campo) }}</td>
+              }
+              <td data-etiqueta="Operación">
+                <app-chip-estatus [texto]="tipoOperacion(r).texto" [tono]="tipoOperacion(r).tono" />
+              </td>
+              <td class="acciones-fila">
+                @if (!soloLectura() && !esBaja(r)) {
+                  <button type="button" class="btn btn--outline" (click)="editar(r)">Editar</button>
+                  <button type="button" class="btn btn--outline" (click)="darDeBaja(r)">
+                    Baja
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="hint">Aún no hay registros capturados.</p>
+  }
+
+  @if (modalAbierto()) {
+    <app-modal
+      tamano="lg"
+      [titulo]="enEdicion() ? 'Editar registro' : 'Nuevo registro'"
+      [subtitulo]="definicion().titulo"
+      [bloqueado]="guardando()"
+      (cerrar)="cerrarModal()"
+    >
+      <form [id]="'sub-form-' + definicion().clave" (submit)="guardar($event)" novalidate>
+        @if (errores().length) {
+          <div class="aviso" role="alert">
+            <ul>
+              @for (e of errores(); track $index) {
+                <li>{{ e }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <app-campos-formulario
+          [prefijo]="'sub-' + definicion().clave"
+          [form]="formulario.form()"
+          [bloques]="formulario.bloques()"
+          [catalogos]="datos()?.catalogos ?? {}"
+          [dependientes]="formulario.dependientes()"
+        />
+        <p class="hint">Los campos marcados con * son obligatorios.</p>
+      </form>
+      <div modal-pie class="acciones">
+        <button
+          type="button"
+          class="btn btn--outline"
+          [disabled]="guardando()"
+          (click)="cerrarModal()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          [attr.form]="'sub-form-' + definicion().clave"
+          class="btn btn--primary"
+          [disabled]="guardando()"
+        >
+          Guardar
+        </button>
+      </div>
+    </app-modal>
+  }
+
+  @if (bajaPendiente()) {
+    <app-modal-baja
+      [motivos]="motivos()"
+      [guardando]="guardando()"
+      [errores]="errores()"
+      (confirmar)="confirmarBaja($event)"
+      (cerrar)="cerrarBaja()"
+    />
+  }
+</section>

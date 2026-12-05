@@ -186,3 +186,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.marco__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -1,0 +1,44 @@
+import { ConfigSeccion, SUBTITULO_PATRIMONIAL, textoPorTipo, todosLosCampos } from './tipos';
+
+describe('tipos de sección', () => {
+  it('textoPorTipo prefiere el del tipo y cae al valor por omisión', () => {
+    const porTipo = { 3: 'MODIFICACIÓN' };
+    expect(textoPorTipo(porTipo, 'GENERAL', 3)).toBe('MODIFICACIÓN');
+    expect(textoPorTipo(porTipo, 'GENERAL', 1)).toBe('GENERAL');
+    expect(textoPorTipo(porTipo, 'GENERAL', null)).toBe('GENERAL');
+    expect(textoPorTipo(undefined, undefined, 1)).toBeUndefined();
+  });
+
+  it('el subtítulo patrimonial cubre los cinco tipos', () => {
+    for (const tipo of [1, 2, 3, 4, 5]) expect(SUBTITULO_PATRIMONIAL[tipo]).toBeTruthy();
+  });
+
+  it('todosLosCampos aplana los grupos y suma su visibleSi al de cada campo', () => {
+    const config: ConfigSeccion = {
+      clave: 'x',
+      titulo: 'X',
+      ayuda: [],
+      campos: [{ nombre: 'tipo', etiqueta: 'Tipo', tipo: 'radio' }],
+      grupos: [
+        {
+          titulo: 'Persona física',
+          visibleSi: { campo: 'tipo', valores: [1] },
+          campos: [
+            {
+              nombre: 'nombre',
+              etiqueta: 'Nombre',
+              tipo: 'texto',
+              visibleSi: { campo: 'otro', valores: ['a'] },
+            },
+          ],
+        },
+      ],
+    };
+    const campos = todosLosCampos(config);
+    expect(campos.map((c) => c.nombre)).toEqual(['tipo', 'nombre']);
+    expect(campos[1].visibleSi).toEqual([
+      { campo: 'tipo', valores: [1] },
+      { campo: 'otro', valores: ['a'] },
+    ]);
+  });
+});

@@ -14,7 +14,29 @@
         </p>
       }
     </div>
-    <a class="btn btn--outline" routerLink="/home">Volver a mis declaraciones</a>
+    <div class="marco__acciones">
+      @if (estado.resumen()) {
+        <button
+          type="button"
+          class="btn btn--outline"
+          [disabled]="abriendoPdf()"
+          (click)="verDeclaracion()"
+        >
+          {{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}
+        </button>
+        @if (hayAclaracion()) {
+          <a class="btn btn--outline" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
+            Aclaraciones
+          </a>
+        }
+        @if (puedeEnviar()) {
+          <a class="btn btn--primary" [routerLink]="['/declaraciones', id(), 'enviar']">
+            Enviar declaración
+          </a>
+        }
+      }
+      <a class="btn btn--outline" routerLink="/home">Volver a mis declaraciones</a>
+    </div>
   </header>
 
   @if (estado.resumen(); as r) {

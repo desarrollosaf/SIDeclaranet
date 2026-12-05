@@ -1,0 +1,126 @@
+.hint {
+  margin: 1rem 0 0;
+  color: var(--brand-muted);
+  font-size: 0.88rem;
+}
+
+.aviso {
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--brand-danger);
+  font-size: 0.85rem;
+  line-height: 1.4;
+
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.ninguno {
+  margin-right: auto;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brand-muted);
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla-registros {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+
+  th,
+  td {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brand-muted);
+  }
+}
+
+.acciones-fila {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .tabla-registros {
+    thead {
+      display: none;
+    }
+
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      border: 0;
+      padding: 0.2rem 0.4rem;
+
+      &[data-etiqueta]::before {
+        content: attr(data-etiqueta) ': ';
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.sub-lista {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+
+  &__titulo {
+    margin: 0 auto 0 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--brand-ink);
+  }
+}

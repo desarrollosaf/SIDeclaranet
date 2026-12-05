@@ -2,11 +2,13 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Optional,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Declaracion } from '../database/models/declaracion.model';
+import { FiscalService } from '../fiscal/fiscal.service';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { TIPO_MOVIMIENTO } from '../declaracion/constantes';
 import {
@@ -25,15 +27,20 @@ import {
 import {
   DatosSeccion,
   ManejadorSeccion,
+  ManejadorSubLista,
 } from './manejadores/manejador-seccion';
 import { DatosGeneralesDeclaracion } from './modelos/datos-generales-declaracion.model';
 import { SeccionNinguno } from './modelos/seccion-ninguno.model';
 import {
+  MENSAJE_REGISTRO_NO_ENCONTRADO,
   MENSAJE_SECCION_NO_DISPONIBLE,
   MENSAJE_SECCION_NO_ENCONTRADA,
   SITUACIONES_CON_PAREJA,
 } from './secciones.constantes';
-import { MANEJADORES_SECCIONES } from './secciones.tokens';
+import {
+  MANEJADORES_SECCIONES,
+  MANEJADORES_SUBLISTAS,
+} from './secciones.tokens';
 
 export type EstadoSeccion = 'pendiente' | 'capturada' | 'ninguno';
 
@@ -52,6 +59,12 @@ export interface DetalleSeccion extends DatosSeccion {
   clave: string;
   editable: boolean;
   ninguno: boolean;
+}
+
+export interface DetalleSubLista extends DatosSeccion {
+  clave: string;
+  sub: string;
+  editable: boolean;
 }
 
 // Datos de la declaración que deciden qué secciones se ven.
@@ -92,6 +105,11 @@ export class SeccionesService {
     private readonly datosModel: typeof DatosGeneralesDeclaracion,
     @InjectModel(SeccionNinguno, 'declaranet')
     private readonly ningunoModel: typeof SeccionNinguno,
+    @Optional()
+    @Inject(MANEJADORES_SUBLISTAS)
+    private readonly sublistas: ManejadorSubLista[] = [],
+    // La declaración fiscal tiene su propio módulo (fase 5): aporta el estado y la disponibilidad.
+    @Optional() private readonly fiscal?: FiscalService,
   ) {}
 
   private manejador(clave: string): ManejadorSeccion | undefined {
@@ -134,12 +152,19 @@ export class SeccionesService {
       SECCIONES.map(async (seccion) => {
         const manejador = this.manejador(seccion.clave);
         const visible = esVisible(seccion, ctx);
+        const esFiscal =
+          seccion.clave === 'declaracion-fiscal' && !!this.fiscal;
         let estado: EstadoSeccion = 'pendiente';
-        // declaracion-fiscal queda 'pendiente' hasta que la fase 5 aporte
-        // FiscalService.capturada(declaracionId).
         if (visible && manejador) {
           if (await manejador.tieneDatos(declaracion)) estado = 'capturada';
           else if (conNinguno.has(seccion.clave)) estado = 'ninguno';
+        } else if (
+          visible &&
+          esFiscal &&
+          (await this.fiscal!.capturada(declaracion.id))
+        ) {
+          // Pantalla propia (FiscalModule): sin manejador genérico.
+          estado = 'capturada';
         }
         return {
           clave: seccion.clave,
@@ -149,7 +174,7 @@ export class SeccionesService {
           obligatoria: seccion.obligatoria,
           estado,
           visible,
-          disponible: manejador !== undefined,
+          disponible: manejador !== undefined || esFiscal,
         };
       }),
     );
@@ -268,6 +293,7 @@ export class SeccionesService {
     userId: number,
     clave: string,
     registroId: number,
+    body?: unknown,
   ): Promise<DetalleSeccion> {
     const { declaracion, seccion, manejador } = await this.editable(
       declaracionId,
@@ -277,7 +303,7 @@ export class SeccionesService {
     if (seccion.cardinalidad !== 'multiple' || !manejador.baja) {
       throw new BadRequestException('La sección solo admite un registro');
     }
-    await manejador.baja(declaracion, registroId);
+    await manejador.baja(declaracion, registroId, body);
     return this.armarDetalle(declaracion, clave);
   }
 
@@ -306,5 +332,125 @@ export class SeccionesService {
       where: { declaracionId: declaracion.id, seccion: clave },
     });
     return this.armarDetalle(declaracion, clave);
+  }
+
+  // ----- Listas anidadas (.../:clave/:registroId/:sub) ------------------------------
+
+  // Resuelve sección múltiple, padre dentro de la declaración (404 si no) y manejador de la sublista.
+  private async resolverSub(
+    declaracion: Declaracion,
+    clave: string,
+    registroId: number,
+    sub: string,
+  ) {
+    const { seccion, manejador } = await this.resolver(declaracion, clave);
+    const manejadorSub = this.sublistas.find(
+      (m) => m.clave === clave && m.sub === sub,
+    );
+    if (
+      seccion.cardinalidad !== 'multiple' ||
+      !manejadorSub ||
+      !manejador.existeRegistro ||
+      !(await manejador.existeRegistro(declaracion, registroId))
+    ) {
+      throw new NotFoundException(MENSAJE_REGISTRO_NO_ENCONTRADO);
+    }
+    return manejadorSub;
+  }
+
+  /** Registros y catálogos de una sublista del registro `registroId`. */
+  async detalleSub(
+    declaracionId: number,
+    userId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+  ): Promise<DetalleSubLista> {
+    const declaracion = await this.acceso.obtenerPropia(declaracionId, userId);
+    return this.armarSub(declaracion, clave, registroId, sub);
+  }
+
+  private async armarSub(
+    declaracion: Declaracion,
+    clave: string,
+    registroId: number,
+    sub: string,
+  ): Promise<DetalleSubLista> {
+    const manejador = await this.resolverSub(
+      declaracion,
+      clave,
+      registroId,
+      sub,
+    );
+    const datos = await manejador.obtenerSub(declaracion, registroId);
+    return { clave, sub, editable: !estaEnviada(declaracion), ...datos };
+  }
+
+  async crearSub(
+    declaracionId: number,
+    userId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    body: unknown,
+  ): Promise<DetalleSubLista> {
+    const declaracion = await this.acceso.obtenerEditable(
+      declaracionId,
+      userId,
+    );
+    const manejador = await this.resolverSub(
+      declaracion,
+      clave,
+      registroId,
+      sub,
+    );
+    await manejador.crearSub(declaracion, registroId, body);
+    return this.armarSub(declaracion, clave, registroId, sub);
+  }
+
+  async actualizarSub(
+    declaracionId: number,
+    userId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    subId: number,
+    body: unknown,
+  ): Promise<DetalleSubLista> {
+    const declaracion = await this.acceso.obtenerEditable(
+      declaracionId,
+      userId,
+    );
+    const manejador = await this.resolverSub(
+      declaracion,
+      clave,
+      registroId,
+      sub,
+    );
+    await manejador.actualizarSub(declaracion, registroId, subId, body);
+    return this.armarSub(declaracion, clave, registroId, sub);
+  }
+
+  async bajaSub(
+    declaracionId: number,
+    userId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    subId: number,
+    body?: unknown,
+  ): Promise<DetalleSubLista> {
+    const declaracion = await this.acceso.obtenerEditable(
+      declaracionId,
+      userId,
+    );
+    const manejador = await this.resolverSub(
+      declaracion,
+      clave,
+      registroId,
+      sub,
+    );
+    await manejador.bajaSub(declaracion, registroId, subId, body);
+    return this.armarSub(declaracion, clave, registroId, sub);
   }
 }

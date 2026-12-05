@@ -22,7 +22,7 @@ describe('Seccion', () => {
   const api = {
     listar: vi.fn(),
     obtener: vi.fn(),
-    municipios: vi.fn(),
+    catalogoDependiente: vi.fn(),
     guardarUnico: vi.fn(),
   };
   const declaraciones = { resumen: vi.fn() };
@@ -63,7 +63,7 @@ describe('Seccion', () => {
         catalogos: { entidades: [{ id: 15, nombre: 'MÉXICO' }] },
       }),
     );
-    api.municipios.mockReturnValue(of([{ id: 3, nombre: 'TOLUCA' }]));
+    api.catalogoDependiente.mockReturnValue(of([{ id: 3, nombre: 'TOLUCA' }]));
     const fixture = crear('domicilio', false, [menu('domicilio')]);
     fixture.detectChanges();
 
@@ -98,18 +98,53 @@ describe('Seccion', () => {
         },
       }),
     );
-    api.municipios.mockReturnValue(of([{ id: 3, nombre: 'TOLUCA' }]));
+    api.catalogoDependiente.mockReturnValue(of([{ id: 3, nombre: 'TOLUCA' }]));
     const fixture = crear('domicilio', true, [menu('domicilio')]);
     fixture.detectChanges();
 
-    expect(api.municipios).toHaveBeenCalledWith(15);
+    expect(api.catalogoDependiente).toHaveBeenCalledWith('municipios', 15);
     const form = (
       fixture.componentInstance as unknown as { form: () => import('@angular/forms').FormGroup }
     ).form();
     expect(form.controls['municipioId'].value).toBe(3);
 
     form.controls['entidadId'].setValue(9);
-    expect(api.municipios).toHaveBeenLastCalledWith(9);
+    expect(api.catalogoDependiente).toHaveBeenLastCalledWith('municipios', 9);
     expect(form.controls['municipioId'].value).toBeNull();
+  });
+
+  it('muestra «Ir a la sección anterior» y «Ir a la siguiente sección» según el orden visible', () => {
+    api.obtener.mockReturnValue(
+      of({ clave: 'domicilio', editable: true, ninguno: false, registros: [], catalogos: {} }),
+    );
+    const fixture = crear('domicilio', true, [
+      menu('datos-generales'),
+      menu('domicilio'),
+      menu('empleo', { disponible: false }),
+    ]);
+    fixture.detectChanges();
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('Ir a la sección anterior');
+    const enlaces = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a.btn'),
+    );
+    expect(enlaces.some((a) => a.getAttribute('href')?.endsWith('/datos-generales'))).toBe(true);
+  });
+
+  it('la primera sección no tiene botón de sección anterior', () => {
+    api.obtener.mockReturnValue(
+      of({
+        clave: 'datos-generales',
+        editable: true,
+        ninguno: false,
+        registros: [],
+        catalogos: {},
+      }),
+    );
+    const fixture = crear('datos-generales', true, [menu('datos-generales'), menu('domicilio')]);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Ir a la sección anterior',
+    );
   });
 });

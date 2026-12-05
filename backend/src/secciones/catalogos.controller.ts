@@ -1,24 +1,45 @@
-import { Controller, Get, ParseIntPipe, Query } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { Autenticado } from '../common/autenticado';
-import { ItemCatalogo, listarCatalogo } from './catalogos';
-import { Municipio } from './modelos/catalogos.model';
+import {
+  CatalogoDependiente,
+  ItemCatalogo,
+  resolverCatalogoDependiente,
+} from './catalogos';
+import { CATALOGOS_DEPENDIENTES } from './secciones.tokens';
 
-// Catálogos que la pantalla pide por separado (selects dependientes).
+// Catálogos dependientes que la pantalla pide por separado (selects en cascada).
+// Solo responde los de la lista blanca CATALOGOS_DEPENDIENTES; cualquier otro nombre es 404.
 @Controller('catalogos')
 @Autenticado()
 export class CatalogosController {
   constructor(
-    @InjectModel(Municipio, 'declaranet')
-    private readonly municipioModel: typeof Municipio,
+    @Inject(CATALOGOS_DEPENDIENTES)
+    private readonly catalogos: CatalogoDependiente[],
   ) {}
 
-  @Get('municipios')
-  municipios(
-    @Query('entidad', ParseIntPipe) entidad: number,
+  @Get(':nombre')
+  listar(
+    @Param('nombre') nombre: string,
+    @Query('padre') padre?: string,
+    // Compatibilidad con el front anterior: /catalogos/municipios?entidad=
+    @Query('entidad') entidad?: string,
   ): Promise<ItemCatalogo[]> {
-    return listarCatalogo(this.municipioModel, 'municipio', 'nombre', {
-      entidadId: entidad,
-    });
+    const catalogo = resolverCatalogoDependiente(this.catalogos, nombre);
+    const crudo = padre ?? entidad;
+    const padreId =
+      crudo !== undefined && /^\d+$/.test(crudo) ? Number(crudo) : NaN;
+    if (!Number.isSafeInteger(padreId)) {
+      throw new BadRequestException(
+        'El parámetro padre es obligatorio y numérico',
+      );
+    }
+    return catalogo.listar(padreId);
   }
 }

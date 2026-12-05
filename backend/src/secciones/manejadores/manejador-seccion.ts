@@ -22,7 +22,43 @@ export interface ManejadorSeccion {
     registroId: number,
     body: unknown,
   ): Promise<void>;
-  baja?(declaracion: Declaracion, registroId: number): Promise<void>;
+  /** `body` = { motivoBajaId?, motivoBaja? } (obligatorio si el registro ya se envió). */
+  baja?(
+    declaracion: Declaracion,
+    registroId: number,
+    body?: unknown,
+  ): Promise<void>;
+  /** true si el registro vigente existe en la declaración (para validar al padre de una sublista). */
+  existeRegistro?(
+    declaracion: Declaracion,
+    registroId: number,
+  ): Promise<boolean>;
   /** true si la sección ya tiene datos capturados (los registros en baja no cuentan). */
   tieneDatos(declaracion: Declaracion): Promise<boolean>;
+}
+
+// Lista anidada dentro de un registro de una sección múltiple (p. ej. empleos de la pareja).
+// Se registra por clave de sección + `sub`. Todo se filtra por la declaración y por el padre.
+export interface ManejadorSubLista {
+  readonly clave: SeccionClave;
+  /** Segmento de la URL: .../secciones/:clave/:registroId/:sub */
+  readonly sub: string;
+  obtenerSub(declaracion: Declaracion, padreId: number): Promise<DatosSeccion>;
+  crearSub(
+    declaracion: Declaracion,
+    padreId: number,
+    body: unknown,
+  ): Promise<void>;
+  actualizarSub(
+    declaracion: Declaracion,
+    padreId: number,
+    subId: number,
+    body: unknown,
+  ): Promise<void>;
+  bajaSub(
+    declaracion: Declaracion,
+    padreId: number,
+    subId: number,
+    body?: unknown,
+  ): Promise<void>;
 }

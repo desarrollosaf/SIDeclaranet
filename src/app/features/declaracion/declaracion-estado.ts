@@ -74,4 +74,17 @@ export class DeclaracionEstado {
     if (indice < 0) return null;
     return visibles.slice(indice + 1).find((s) => s.disponible) ?? null;
   }
+
+  /** Sección visible y disponible anterior a `clave`, o null si es la primera. */
+  anterior(clave: string): SeccionMenu | null {
+    const visibles = this.visibles();
+    const indice = visibles.findIndex((s) => s.clave === clave);
+    if (indice <= 0) return null;
+    return (
+      visibles
+        .slice(0, indice)
+        .reverse()
+        .find((s) => s.disponible) ?? null
+    );
+  }
 }

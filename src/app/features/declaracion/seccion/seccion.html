@@ -1,84 +1,3 @@
-<ng-template #camposTpl>
-  <div class="rejilla">
-    @for (campo of camposVisibles(); track campo.nombre) {
-      <div class="campo" [class]="anchoClase(campo)" [class.campo--privado]="campo.privado">
-        <label [for]="'campo-' + campo.nombre">{{ campo.etiqueta }}</label>
-        @if (campo.fijo) {
-          <input
-            type="text"
-            readonly
-            [id]="'campo-' + campo.nombre"
-            [value]="valorFijo(campo)"
-            [attr.aria-readonly]="true"
-          />
-        } @else {
-          @switch (campo.tipo) {
-            @case ('select') {
-              <select
-                [id]="'campo-' + campo.nombre"
-                [formControlName]="campo.nombre"
-                [attr.aria-invalid]="invalido(campo.nombre)"
-              >
-                <option [ngValue]="null">SELECCIONE UNA OPCIÓN</option>
-                @for (o of opciones(campo); track o.id) {
-                  <option [ngValue]="o.id">{{ o.nombre }}</option>
-                }
-              </select>
-            }
-            @case ('textarea') {
-              <textarea
-                [id]="'campo-' + campo.nombre"
-                [formControlName]="campo.nombre"
-                rows="3"
-                [attr.maxlength]="campo.maxLength"
-                [attr.placeholder]="campo.placeholder"
-                [attr.aria-invalid]="invalido(campo.nombre)"
-                [class.sin-mayusculas]="!mayusculas(campo)"
-                appMayusculas
-              ></textarea>
-            }
-            @default {
-              @if (mayusculas(campo)) {
-                <input
-                  type="text"
-                  [id]="'campo-' + campo.nombre"
-                  [formControlName]="campo.nombre"
-                  [attr.maxlength]="campo.maxLength"
-                  [attr.placeholder]="campo.placeholder"
-                  [attr.aria-invalid]="invalido(campo.nombre)"
-                  autocomplete="off"
-                  spellcheck="false"
-                  appMayusculas
-                />
-              } @else {
-                <input
-                  [id]="'campo-' + campo.nombre"
-                  [type]="
-                    campo.tipo === 'fecha' ? 'date' : campo.tipo === 'correo' ? 'email' : 'text'
-                  "
-                  [formControlName]="campo.nombre"
-                  [attr.inputmode]="
-                    campo.tipo === 'telefono' || campo.tipo === 'numero' ? 'numeric' : null
-                  "
-                  [attr.maxlength]="campo.maxLength"
-                  [attr.placeholder]="campo.placeholder"
-                  [attr.aria-invalid]="invalido(campo.nombre)"
-                  class="sin-mayusculas"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              }
-            }
-          }
-          @if (invalido(campo.nombre)) {
-            <small class="error" role="alert">{{ mensajeError(campo) }}</small>
-          }
-        }
-      </div>
-    }
-  </div>
-</ng-template>
-
 @if (config(); as cfg) {
   @if (noDisponible()) {
     <p class="hint">Esta sección estará disponible pronto.</p>
@@ -93,6 +12,12 @@
         </ol>
       </app-ayuda>
     </header>
+    @if (subtitulo(); as sub) {
+      <p class="seccion__subtitulo">{{ sub }}</p>
+    }
+    @if (instrucciones(); as texto) {
+      <p class="seccion__instrucciones">{{ texto }}</p>
+    }
 
     <!-- <app-aclaracion-seccion [declaracionId]="estado.declaracionId()" [clave]="cfg.clave" /> (fase 5; solo si resumen().aclaracion === 'disponible') -->
 
@@ -105,7 +30,7 @@
     } @else if (errorCarga()) {
       <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
     } @else if (datos()) {
-      @if (erroresServidor().length) {
+      @if (erroresServidor().length && !modalAbierto() && !bajaPendiente()) {
         <div class="aviso aviso--error" role="alert">
           <ul>
             @for (e of erroresServidor(); track $index) {
@@ -117,10 +42,24 @@
 
       @if (!multiple()) {
         <form [formGroup]="form()" (ngSubmit)="guardarUnico()" novalidate>
-          <ng-container *ngTemplateOutlet="camposTpl" />
+          <app-campos-formulario
+            [form]="form()"
+            [bloques]="formulario.bloques()"
+            [catalogos]="datos()?.catalogos ?? {}"
+            [dependientes]="formulario.dependientes()"
+            [fijos]="datos()?.fijos"
+          />
           <p class="hint">Los campos marcados con * son obligatorios.</p>
-          @if (!soloLectura()) {
-            <div class="acciones">
+          <div class="acciones">
+            @if (anterior(); as ant) {
+              <a
+                class="btn btn--outline"
+                [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+              >
+                Ir a la sección anterior
+              </a>
+            }
+            @if (!soloLectura()) {
               <button type="submit" class="btn btn--primary" [disabled]="guardando()">
                 @if (guardando()) {
                   <span class="spinner" aria-hidden="true"></span>
@@ -129,17 +68,15 @@
                   <span>Guardar e ir a la siguiente sección</span>
                 }
               </button>
-            </div>
-          } @else if (siguiente(); as sig) {
-            <div class="acciones">
+            } @else if (siguiente(); as sig) {
               <a
                 class="btn btn--outline"
                 [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
               >
                 Ir a la siguiente sección
               </a>
-            </div>
-          }
+            }
+          </div>
         </form>
       } @else {
         <div class="barra">
@@ -202,16 +139,24 @@
           <p class="hint">Aún no hay registros capturados.</p>
         }
 
-        @if (siguiente(); as sig) {
-          <div class="acciones">
+        <div class="acciones">
+          @if (anterior(); as ant) {
+            <a
+              class="btn btn--outline"
+              [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+            >
+              Ir a la sección anterior
+            </a>
+          }
+          @if (siguiente(); as sig) {
             <a
               class="btn btn--primary"
               [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
             >
               Ir a la siguiente sección
             </a>
-          </div>
-        }
+          }
+        </div>
 
         @if (modalAbierto()) {
           <app-modal
@@ -221,10 +166,41 @@
             [bloqueado]="guardando()"
             (cerrar)="cerrarModal()"
           >
+            @if (erroresServidor().length) {
+              <div class="aviso aviso--error" role="alert">
+                <ul>
+                  @for (e of erroresServidor(); track $index) {
+                    <li>{{ e }}</li>
+                  }
+                </ul>
+              </div>
+            }
             <form id="seccion-form" [formGroup]="form()" (ngSubmit)="guardarRegistro()" novalidate>
-              <ng-container *ngTemplateOutlet="camposTpl" />
+              <app-campos-formulario
+                [form]="form()"
+                [bloques]="formulario.bloques()"
+                [catalogos]="datos()?.catalogos ?? {}"
+                [dependientes]="formulario.dependientes()"
+                [fijos]="datos()?.fijos"
+              />
               <p class="hint">Los campos marcados con * son obligatorios.</p>
             </form>
+            @if (cfg.subListas?.length) {
+              @if (registroEnEdicion()?.id; as registroId) {
+                @for (sub of cfg.subListas; track sub.clave) {
+                  <app-sub-lista
+                    [declaracionId]="estado.declaracionId()!"
+                    [clave]="cfg.clave"
+                    [registroId]="registroId"
+                    [definicion]="sub"
+                    [soloLectura]="soloLectura()"
+                    [tipoMovimientoId]="tipoMovimientoId()"
+                  />
+                }
+              } @else {
+                <p class="hint">Guarda el registro para poder capturar su información adicional.</p>
+              }
+            }
             <div modal-pie class="acciones">
               <button
                 type="button"
@@ -244,6 +220,16 @@
               </button>
             </div>
           </app-modal>
+        }
+
+        @if (bajaPendiente()) {
+          <app-modal-baja
+            [motivos]="motivos()"
+            [guardando]="guardando()"
+            [errores]="erroresServidor()"
+            (confirmar)="confirmarBaja($event)"
+            (cerrar)="cerrarBaja()"
+          />
         }
       }
     }

@@ -24,7 +24,27 @@ export interface OpcionCatalogo {
   nombre: string;
 }
 
-export type RegistroSeccion = Record<string, unknown> & { id?: number; tipoOperacionId?: number };
+export type RegistroSeccion = Record<string, unknown> & {
+  id?: number;
+  tipoOperacionId?: number;
+  /** true si el registro ya viajó en una declaración enviada (su baja exige motivo). */
+  enviado?: boolean;
+};
+
+/** Motivo de baja que acompaña al DELETE de un registro enviado. */
+export interface MotivoBajaPeticion {
+  motivoBajaId: number;
+  motivoBaja?: string | null;
+}
+
+/** Contenido de una lista anidada dentro de un registro. */
+export interface DatosSubLista {
+  clave: string;
+  sub: string;
+  editable: boolean;
+  registros: RegistroSeccion[];
+  catalogos: Record<string, OpcionCatalogo[]>;
+}
 
 /** Contenido de una sección: registros capturados, catálogos y datos fijos de solo lectura. */
 export interface DatosSeccion {
@@ -72,18 +92,75 @@ export class SeccionesService {
     return this.http.put(`${this.url(declaracionId, clave)}/${registroId}`, valores);
   }
 
-  baja(declaracionId: number, clave: string, registroId: number): Observable<unknown> {
-    return this.http.delete(`${this.url(declaracionId, clave)}/${registroId}`);
+  /** Baja de un registro; `motivo` es obligatorio si el registro ya se envió. */
+  baja(
+    declaracionId: number,
+    clave: string,
+    registroId: number,
+    motivo?: MotivoBajaPeticion,
+  ): Observable<unknown> {
+    const url = `${this.url(declaracionId, clave)}/${registroId}`;
+    return motivo ? this.http.delete(url, { body: motivo }) : this.http.delete(url);
+  }
+
+  // ----- Listas anidadas: .../secciones/:clave/:registroId/:sub -----------------
+
+  private urlSub(declaracionId: number, clave: string, registroId: number, sub: string): string {
+    return `${this.url(declaracionId, clave)}/${registroId}/${encodeURIComponent(sub)}`;
+  }
+
+  obtenerSub(
+    declaracionId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+  ): Observable<DatosSubLista> {
+    return this.http.get<DatosSubLista>(this.urlSub(declaracionId, clave, registroId, sub));
+  }
+
+  agregarSub(
+    declaracionId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    valores: object,
+  ): Observable<unknown> {
+    return this.http.post(this.urlSub(declaracionId, clave, registroId, sub), valores);
+  }
+
+  actualizarSub(
+    declaracionId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    subId: number,
+    valores: object,
+  ): Observable<unknown> {
+    return this.http.put(`${this.urlSub(declaracionId, clave, registroId, sub)}/${subId}`, valores);
+  }
+
+  bajaSub(
+    declaracionId: number,
+    clave: string,
+    registroId: number,
+    sub: string,
+    subId: number,
+    motivo?: MotivoBajaPeticion,
+  ): Observable<unknown> {
+    const url = `${this.urlSub(declaracionId, clave, registroId, sub)}/${subId}`;
+    return motivo ? this.http.delete(url, { body: motivo }) : this.http.delete(url);
   }
 
   marcarNinguno(declaracionId: number, clave: string): Observable<unknown> {
     return this.http.put(`${this.url(declaracionId, clave)}/ninguno`, {});
   }
 
-  municipios(entidadId: number): Observable<OpcionCatalogo[]> {
-    const params = new HttpParams().set('entidad', entidadId);
-    return this.http.get<OpcionCatalogo[]>(`${environment.apiUrl}/catalogos/municipios`, {
-      params,
-    });
+  /** Catálogo dependiente de otro campo (municipios por entidad, etc.): GET /catalogos/:nombre?padre=ID. */
+  catalogoDependiente(nombre: string, padreId: number): Observable<OpcionCatalogo[]> {
+    const params = new HttpParams().set('padre', padreId);
+    return this.http.get<OpcionCatalogo[]>(
+      `${environment.apiUrl}/catalogos/${encodeURIComponent(nombre)}`,
+      { params },
+    );
   }
 }

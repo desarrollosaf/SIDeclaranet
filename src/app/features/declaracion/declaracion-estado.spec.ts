@@ -68,6 +68,18 @@ describe('DeclaracionEstado', () => {
     expect(estado.siguiente('zzz')).toBeNull();
   });
 
+  it('la sección anterior salta las no visibles y las no disponibles', () => {
+    const estado = crear([
+      sec('a'),
+      sec('b', { visible: false }),
+      sec('c', { disponible: false }),
+      sec('d'),
+    ]);
+    expect(estado.anterior('d')?.clave).toBe('a');
+    expect(estado.anterior('a')).toBeNull();
+    expect(estado.anterior('zzz')).toBeNull();
+  });
+
   it('la primera pendiente cae a la primera disponible si todo está atendido', () => {
     const estado = crear([sec('a', { estado: 'capturada' }), sec('b', { estado: 'capturada' })]);
     expect(estado.primeraPendiente()?.clave).toBe('a');

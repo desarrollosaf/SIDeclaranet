@@ -92,8 +92,90 @@ export class SeccionesController {
     @Param('id', ParseIntPipe) id: number,
     @Param('clave') clave: string,
     @Param('registroId', ParseIntPipe) registroId: number,
+    @Body() body: unknown,
     @Req() req: Request,
   ) {
-    return this.secciones.baja(id, this.usuario(req), clave, registroId);
+    // Body opcional: { motivoBajaId?, motivoBaja? } (obligatorio si el registro ya se envió).
+    return this.secciones.baja(id, this.usuario(req), clave, registroId, body);
+  }
+
+  // ----- Listas anidadas dentro de un registro (empleos de la pareja, etc.) -----
+
+  @Get(':clave/:registroId/:sub')
+  detalleSub(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('clave') clave: string,
+    @Param('registroId', ParseIntPipe) registroId: number,
+    @Param('sub') sub: string,
+    @Req() req: Request,
+  ) {
+    return this.secciones.detalleSub(
+      id,
+      this.usuario(req),
+      clave,
+      registroId,
+      sub,
+    );
+  }
+
+  @Post(':clave/:registroId/:sub')
+  crearSub(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('clave') clave: string,
+    @Param('registroId', ParseIntPipe) registroId: number,
+    @Param('sub') sub: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return this.secciones.crearSub(
+      id,
+      this.usuario(req),
+      clave,
+      registroId,
+      sub,
+      body,
+    );
+  }
+
+  @Put(':clave/:registroId/:sub/:subId')
+  actualizarSub(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('clave') clave: string,
+    @Param('registroId', ParseIntPipe) registroId: number,
+    @Param('sub') sub: string,
+    @Param('subId', ParseIntPipe) subId: number,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return this.secciones.actualizarSub(
+      id,
+      this.usuario(req),
+      clave,
+      registroId,
+      sub,
+      subId,
+      body,
+    );
+  }
+
+  @Delete(':clave/:registroId/:sub/:subId')
+  bajaSub(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('clave') clave: string,
+    @Param('registroId', ParseIntPipe) registroId: number,
+    @Param('sub') sub: string,
+    @Param('subId', ParseIntPipe) subId: number,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return this.secciones.bajaSub(
+      id,
+      this.usuario(req),
+      clave,
+      registroId,
+      sub,
+      subId,
+      body,
+    );
   }
 }

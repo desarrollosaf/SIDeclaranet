@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -10,37 +9,32 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { distinctUntilChanged, map } from 'rxjs';
+import { map } from 'rxjs';
 import {
   DatosSeccion,
-  OpcionCatalogo,
+  MotivoBajaPeticion,
   RegistroSeccion,
   SeccionesService,
 } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
-import { EstadoVisual } from '../../../shared/ag-grid/estado-celda';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { Icono } from '../../../shared/icono/icono';
-import { Mayusculas } from '../../../shared/mayusculas/mayusculas';
 import { Modal } from '../../../shared/modal/modal';
 import { mensajeDeError } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
-import { CONFIG_SECCIONES, CampoSeccion, ConfigSeccion } from '../secciones';
-import { crearGrupo, sincronizarVisibilidad, valoresParaEnviar } from './formulario-seccion';
-
-const TIPOS_OPERACION: Record<number, EstadoVisual> = {
-  1: { texto: 'Agregar', tono: 'ok' },
-  2: { texto: 'Modificar', tono: 'info' },
-  3: { texto: 'Sin cambios', tono: 'neutro' },
-  4: { texto: 'Baja', tono: 'error' },
-};
-const TIPO_BAJA = 4;
+import { CONFIG_SECCIONES, ConfigSeccion, textoPorTipo, todosLosCampos } from '../secciones';
+import { CamposFormulario } from './campos-formulario';
+import { FormularioDinamico } from './formulario-dinamico';
+import { textoCelda } from './formulario-seccion';
+import { ModalBaja } from './modal-baja';
+import { SubLista } from './sub-lista';
+import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
 
 /** Sección genérica de la declaración: formulario único o lista de registros según la config. */
 @Component({
@@ -50,16 +44,17 @@ const TIPO_BAJA = 4;
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    NgTemplateOutlet,
     Ayuda,
+    CamposFormulario,
     ChipEstatus,
     Icono,
-    Mayusculas,
     Modal,
+    ModalBaja,
+    SubLista,
     TablaSkeleton,
   ],
   templateUrl: './seccion.html',
-  styleUrl: './seccion.scss',
+  styleUrls: ['./seccion.scss'],
 })
 export class Seccion {
   protected readonly estado = inject(DeclaracionEstado);
@@ -93,12 +88,11 @@ export class Seccion {
   protected readonly errorCarga = signal(false);
   protected readonly guardando = signal(false);
   protected readonly erroresServidor = signal<string[]>([]);
-  protected readonly form = signal<FormGroup>(new FormGroup({}));
-  protected readonly ocultos = signal<ReadonlySet<string>>(new Set());
-  protected readonly opcionesDependientes = signal<Record<string, OpcionCatalogo[]>>({});
 
   protected readonly modalAbierto = signal(false);
   protected readonly registroEnEdicion = signal<RegistroSeccion | null>(null);
+  /** Registro enviado cuya baja espera el motivo (modal). */
+  protected readonly bajaPendiente = signal<RegistroSeccion | null>(null);
 
   protected readonly soloLectura = computed(
     () => !(this.datos()?.editable ?? false) || this.estado.resumen()?.editable === false,
@@ -106,14 +100,34 @@ export class Seccion {
   protected readonly tipoMovimientoId = computed(
     () => this.estado.resumen()?.tipoMovimientoId ?? null,
   );
-  protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
-  protected readonly camposVisibles = computed(() =>
-    (this.config()?.campos ?? []).filter((c) => !this.ocultos().has(c.nombre)),
-  );
-  protected readonly registrosVigentes = computed(() => this.datos()?.registros ?? []);
 
-  private rellenando = false;
-  private suscripcionForm?: { unsubscribe(): void };
+  // Formulario dirigido por la config: campos, grupos, visibilidad, dependientes y calculados.
+  protected readonly formulario = new FormularioDinamico(
+    {
+      config: () => this.config(),
+      tipoMovimientoId: () => this.tipoMovimientoId(),
+      soloLectura: () => this.soloLectura(),
+      opcionesDe: (catalogo, padreId) => this.api.catalogoDependiente(catalogo, padreId),
+      alFallarOpciones: () => this.toast.errorHttp(null, 'No se pudieron cargar las opciones.'),
+    },
+    this.destroyRef,
+  );
+  protected readonly form = this.formulario.form;
+
+  protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
+  protected readonly anterior = computed(() => this.estado.anterior(this.clave()));
+  protected readonly registrosVigentes = computed(() => this.datos()?.registros ?? []);
+  protected readonly motivos = computed(() => this.datos()?.catalogos['motivosBaja'] ?? []);
+  protected readonly subtitulo = computed(() => {
+    const c = this.config();
+    return c ? textoPorTipo(c.subtituloPorTipo, c.subtitulo, this.tipoMovimientoId()) : undefined;
+  });
+  protected readonly instrucciones = computed(() => {
+    const c = this.config();
+    return c
+      ? textoPorTipo(c.instruccionesPorTipo, c.instrucciones, this.tipoMovimientoId())
+      : undefined;
+  });
 
   constructor() {
     effect(() => {
@@ -132,115 +146,14 @@ export class Seccion {
       next: (datos) => {
         this.datos.set(datos);
         this.cargando.set(false);
-        this.prepararFormulario(datos);
+        // En secciones únicas el formulario se rellena con el registro existente.
+        this.formulario.preparar(this.multiple() ? null : datos.registros[0]);
       },
       error: () => {
         this.cargando.set(false);
         this.errorCarga.set(true);
       },
     });
-  }
-
-  /** Construye el formulario; en secciones únicas lo rellena con el registro existente. */
-  private prepararFormulario(datos: DatosSeccion): void {
-    const config = this.config();
-    if (!config) return;
-    const grupo = crearGrupo(config.campos);
-    this.form.set(grupo);
-    this.opcionesDependientes.set({});
-    this.suscripcionForm?.unsubscribe();
-
-    this.enlazarDependientes(grupo, config.campos);
-    if (!this.multiple() && datos.registros[0]) this.rellenar(datos.registros[0]);
-    this.sincronizar();
-    this.suscripcionForm = grupo.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.sincronizar());
-    if (this.soloLectura()) grupo.disable({ emitEvent: false });
-  }
-
-  private sincronizar(): void {
-    const config = this.config();
-    if (!config) return;
-    this.ocultos.set(
-      sincronizarVisibilidad(
-        this.form(),
-        config.campos,
-        this.tipoMovimientoId(),
-        this.soloLectura(),
-      ),
-    );
-  }
-
-  /** Recarga los selects dependientes (municipios) al cambiar el campo padre y limpia su valor. */
-  private enlazarDependientes(grupo: FormGroup, campos: CampoSeccion[]): void {
-    for (const campo of campos.filter((c) => c.dependiente)) {
-      const padre = grupo.controls[campo.dependiente!.campo];
-      const hijo = grupo.controls[campo.nombre];
-      if (!padre || !hijo) continue;
-      padre.valueChanges
-        .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-        .subscribe((valor) => {
-          if (this.rellenando) return;
-          hijo.setValue(null);
-          this.opcionesDependientes.update((o) => ({ ...o, [campo.nombre]: [] }));
-          if (valor) this.cargarOpciones(campo, Number(valor));
-        });
-    }
-  }
-
-  /** Rellena el formulario con un registro sin limpiar los selects dependientes. */
-  private rellenar(registro: RegistroSeccion): void {
-    const config = this.config();
-    const grupo = this.form();
-    this.rellenando = true;
-    grupo.patchValue(registro);
-    this.rellenando = false;
-    for (const campo of config?.campos.filter((c) => c.dependiente) ?? []) {
-      const padre = grupo.controls[campo.dependiente!.campo]?.value;
-      if (padre) this.cargarOpciones(campo, Number(padre));
-    }
-  }
-
-  private cargarOpciones(campo: CampoSeccion, padreId: number): void {
-    this.api.municipios(padreId).subscribe({
-      next: (opciones) =>
-        this.opcionesDependientes.update((o) => ({ ...o, [campo.nombre]: opciones })),
-      error: () => this.toast.errorHttp(null, 'No se pudieron cargar las opciones.'),
-    });
-  }
-
-  protected opciones(campo: CampoSeccion): OpcionCatalogo[] {
-    if (campo.dependiente) return this.opcionesDependientes()[campo.nombre] ?? [];
-    return this.datos()?.catalogos[campo.catalogo ?? campo.nombre] ?? [];
-  }
-
-  protected valorFijo(campo: CampoSeccion): string {
-    return this.datos()?.fijos?.[campo.fijo ?? campo.nombre] ?? '';
-  }
-
-  protected invalido(nombre: string): boolean {
-    const c = this.form().controls[nombre];
-    return !!c && c.invalid && (c.touched || c.dirty);
-  }
-
-  protected mensajeError(campo: CampoSeccion): string {
-    const errores = this.form().controls[campo.nombre]?.errors;
-    if (!errores) return '';
-    if (errores['required']) return 'Este campo es obligatorio.';
-    if (errores['email']) return 'Captura un correo válido, por ejemplo nombre@dominio.com.';
-    if (errores['pattern']) return campo.mensajePatron ?? 'El formato no es válido.';
-    if (errores['maxlength']) return `Máximo ${campo.maxLength} caracteres.`;
-    if (errores['sinEtiquetas']) return String(errores['sinEtiquetas']);
-    return 'El valor no es válido.';
-  }
-
-  protected anchoClase(campo: CampoSeccion): string {
-    return campo.ancho && campo.ancho !== 'normal' ? `campo--${campo.ancho}` : '';
-  }
-
-  protected mayusculas(campo: CampoSeccion): boolean {
-    return campo.mayusculas ?? (campo.tipo === 'texto' || campo.tipo === 'textarea');
   }
 
   // ----- Guardado ---------------------------------------------------------------
@@ -255,8 +168,7 @@ export class Seccion {
     }
     this.guardando.set(true);
     this.erroresServidor.set([]);
-    const valores = valoresParaEnviar(this.form(), config.campos, this.ocultos() as Set<string>);
-    this.api.guardarUnico(id, config.clave, valores).subscribe({
+    this.api.guardarUnico(id, config.clave, this.formulario.valores()).subscribe({
       next: () => {
         this.guardando.set(false);
         this.toast.success('Sección guardada.');
@@ -278,7 +190,7 @@ export class Seccion {
     }
     this.guardando.set(true);
     this.erroresServidor.set([]);
-    const valores = valoresParaEnviar(this.form(), config.campos, this.ocultos() as Set<string>);
+    const valores = this.formulario.valores();
     const editando = this.registroEnEdicion();
     const peticion = editando?.id
       ? this.api.actualizar(id, config.clave, editando.id, valores)
@@ -307,22 +219,19 @@ export class Seccion {
   // ----- Secciones múltiples ---------------------------------------------------
 
   protected agregar(): void {
-    const config = this.config();
-    if (!config) return;
+    if (!this.config()) return;
     this.registroEnEdicion.set(null);
     this.erroresServidor.set([]);
-    this.form().reset();
-    this.opcionesDependientes.set({});
-    this.sincronizar();
+    this.formulario.vaciar();
     this.modalAbierto.set(true);
   }
 
   protected editar(registro: RegistroSeccion): void {
     this.registroEnEdicion.set(registro);
     this.erroresServidor.set([]);
-    this.form().reset();
-    this.rellenar(registro);
-    this.sincronizar();
+    this.formulario.vaciar();
+    this.formulario.rellenar(registro);
+    this.formulario.sincronizar();
     this.modalAbierto.set(true);
   }
 
@@ -334,6 +243,12 @@ export class Seccion {
     const id = this.estado.declaracionId();
     const config = this.config();
     if (id === null || !config || !registro.id) return;
+    // Registro ya enviado (y sección con catálogo de motivos): pide el motivo en un modal.
+    if (registro.enviado && this.motivos().length > 0) {
+      this.erroresServidor.set([]);
+      this.bajaPendiente.set(registro);
+      return;
+    }
     const registroId = registro.id;
     try {
       const confirmado = await this.confirmacion.confirmar({
@@ -355,6 +270,30 @@ export class Seccion {
     } catch (error) {
       this.toast.errorHttp(error, 'No se pudo dar de baja el registro.');
     }
+  }
+
+  /** Confirma la baja de un registro enviado con su motivo. */
+  protected confirmarBaja(motivo: MotivoBajaPeticion): void {
+    const id = this.estado.declaracionId();
+    const config = this.config();
+    const registro = this.bajaPendiente();
+    if (id === null || !config || !registro?.id || this.guardando()) return;
+    this.guardando.set(true);
+    this.erroresServidor.set([]);
+    this.api.baja(id, config.clave, registro.id, motivo).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.bajaPendiente.set(null);
+        this.toast.success('Registro dado de baja.');
+        this.estado.recargarSecciones();
+        this.cargar(id, config.clave);
+      },
+      error: (err: HttpErrorResponse) => this.alFallar(err, 'No se pudo dar de baja el registro.'),
+    });
+  }
+
+  protected cerrarBaja(): void {
+    if (!this.guardando()) this.bajaPendiente.set(null);
   }
 
   protected async marcarNinguno(): Promise<void> {
@@ -382,22 +321,22 @@ export class Seccion {
     }
   }
 
-  protected tipoOperacion(registro: RegistroSeccion): EstadoVisual {
-    return TIPOS_OPERACION[registro.tipoOperacionId ?? 0] ?? { texto: '—', tono: 'neutro' };
-  }
+  protected tipoOperacion = estadoOperacion;
 
   protected esBaja(registro: RegistroSeccion): boolean {
     return registro.tipoOperacionId === TIPO_BAJA;
   }
 
-  /** Texto de una celda: para los select se muestra el nombre del catálogo. */
+  /** Texto de una celda: para los select y radio se muestra el nombre de la opción. */
   protected celda(registro: RegistroSeccion, campo: string): string {
-    const definicion = this.config()?.campos.find((c) => c.nombre === campo);
-    const valor = registro[campo];
-    if (valor === null || valor === undefined || valor === '') return '—';
-    if (definicion?.tipo === 'select') {
-      return this.opciones(definicion).find((o) => o.id === Number(valor))?.nombre ?? String(valor);
-    }
-    return String(valor);
+    const config = this.config();
+    const definicion = config ? todosLosCampos(config).find((c) => c.nombre === campo) : undefined;
+    return textoCelda(
+      registro,
+      definicion,
+      campo,
+      this.datos()?.catalogos,
+      this.formulario.dependientes(),
+    );
   }
 }

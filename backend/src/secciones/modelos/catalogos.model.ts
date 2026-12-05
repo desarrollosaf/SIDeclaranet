@@ -88,3 +88,18 @@ export class Municipio extends Model {
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare entidadId: number;
 }
+
+// Catálogo de motivos de baja de un registro ya enviado (id 4 = "otro", pide especificar).
+@Table({
+  tableName: 'motivo_bajas',
+  underscored: true,
+  timestamps: true,
+  paranoid: true,
+})
+export class MotivoBaja extends Model {
+  @Column({ type: DataType.BIGINT.UNSIGNED, primaryKey: true })
+  declare id: number;
+
+  @Column({ type: DataType.STRING })
+  declare valor: string;
+}

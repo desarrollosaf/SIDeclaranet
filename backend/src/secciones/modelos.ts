@@ -3,6 +3,7 @@ import { Domicilio } from './modelos/domicilio.model';
 import { SeccionNinguno } from './modelos/seccion-ninguno.model';
 import {
   Entidad,
+  MotivoBaja,
   Municipio,
   Nacionalidad,
   Pais,
@@ -23,4 +24,5 @@ export const MODELOS_SECCIONES = [
   Respuesta,
   Entidad,
   Municipio,
+  MotivoBaja,
 ];

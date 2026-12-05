@@ -8,4 +8,20 @@ export const CONFIG_SECCIONES: Record<string, ConfigSeccion> = {
   [DOMICILIO.clave]: DOMICILIO,
 };
 
-export type { CampoSeccion, ColumnaSeccion, ConfigSeccion, TipoCampo } from './tipos';
+export {
+  AVISO_NO_PUBLICO,
+  SUBTITULO_PATRIMONIAL,
+  condiciones,
+  textoPorTipo,
+  todosLosCampos,
+} from './tipos';
+export type {
+  CampoSeccion,
+  ColumnaSeccion,
+  CondicionVisible,
+  ConfigSeccion,
+  GrupoCampos,
+  OpcionFija,
+  SubListaSeccion,
+  TipoCampo,
+} from './tipos';

@@ -45,7 +45,7 @@ export const DOMICILIO: ConfigSeccion = {
       tipo: 'select',
       requerido: true,
       catalogo: 'municipios',
-      dependiente: { campo: 'entidadId', url: 'municipios' },
+      dependiente: { campo: 'entidadId', catalogo: 'municipios' },
     },
     {
       nombre: 'colonia',

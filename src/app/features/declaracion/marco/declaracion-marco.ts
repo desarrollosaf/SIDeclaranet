@@ -4,14 +4,18 @@ import {
   computed,
   effect,
   inject,
+  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { DeclaracionesService } from '../../../core/services/declaraciones.service';
 import { SeccionMenu } from '../../../core/services/secciones.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
 import { TonoEstado } from '../../../shared/ag-grid/estado-celda';
 import { Icono } from '../../../shared/icono/icono';
+import { abrirPdf } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
 
 const GRUPOS = [
@@ -31,12 +35,19 @@ const GRUPOS = [
 })
 export class DeclaracionMarco {
   protected readonly estado = inject(DeclaracionEstado);
+  private readonly declaraciones = inject(DeclaracionesService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });
 
   protected readonly id = computed(() => Number(this.params().get('id')));
+  protected readonly abriendoPdf = signal(false);
+  protected readonly puedeEnviar = computed(() => this.estado.resumen()?.editable === true);
+  protected readonly hayAclaracion = computed(
+    () => this.estado.resumen()?.aclaracion === 'disponible',
+  );
 
   protected readonly grupos = computed(() =>
     GRUPOS.map((g) => ({
@@ -62,6 +73,22 @@ export class DeclaracionMarco {
     effect(() => {
       const id = this.id();
       if (Number.isFinite(id) && id > 0) untracked(() => this.estado.iniciar(id));
+    });
+  }
+
+  /** Abre el PDF de la declaración en otra pestaña. */
+  protected verDeclaracion(): void {
+    if (this.abriendoPdf()) return;
+    this.abriendoPdf.set(true);
+    this.declaraciones.pdf(this.id()).subscribe({
+      next: (blob) => {
+        this.abriendoPdf.set(false);
+        abrirPdf(blob);
+      },
+      error: (err) => {
+        this.abriendoPdf.set(false);
+        this.toast.errorHttp(err, 'No se pudo abrir la declaración.');
+      },
     });
   }
 

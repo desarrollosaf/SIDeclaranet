@@ -1,5 +1,45 @@
 <section class="resumen">
-  <h2 class="resumen__titulo">Resumen de la declaración</h2>
+  <h2 class="resumen__titulo">Antes de comenzar</h2>
+  <h3 class="resumen__criterios">{{ encabezado() }}</h3>
+
+  <div class="resumen__tarjeta">
+    @if (documentacion(); as doc) {
+      <p class="resumen__subtitulo">
+        <strong>{{ doc.titulo }}</strong>
+      </p>
+      <p class="resumen__texto">{{ doc.intro }}</p>
+      <ol class="resumen__lista">
+        @for (item of doc.items; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ol>
+    } @else {
+      <p class="resumen__texto resumen__texto--justificado">{{ textoAclaracion }}</p>
+      <p class="resumen__aviso" role="note">{{ avisoAclaracion }}</p>
+    }
+  </div>
+
+  @if (criterios().length) {
+    <div class="resumen__tarjeta">
+      @for (bloque of criterios(); track bloque.titulo) {
+        <p class="resumen__subtitulo">
+          <strong>{{ bloque.titulo }}</strong>
+        </p>
+        @if (bloque.intro) {
+          <p class="resumen__texto resumen__texto--justificado">{{ bloque.intro }}</p>
+        }
+        @if (bloque.items) {
+          <ol class="resumen__lista">
+            @for (item of bloque.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ol>
+        }
+      }
+    </div>
+  }
+
+  <h3 class="resumen__titulo resumen__titulo--menor">Avance</h3>
   <p class="resumen__texto">
     Has atendido {{ estado.avance().hechas }} de {{ estado.avance().total }} secciones.
   </p>

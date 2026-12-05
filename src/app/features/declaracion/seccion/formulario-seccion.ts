@@ -1,16 +1,42 @@
-import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { sinEtiquetas } from '../../../shared/utils/validadores';
-import { CampoSeccion } from '../secciones';
+import { OpcionCatalogo, RegistroSeccion } from '../../../core/services/secciones.service';
+import { CampoSeccion, condiciones } from '../secciones';
 
-/** Campos que se capturan (los `fijo` solo se muestran). */
+const MONEDA = /^\d+(\.\d{1,2})?$/;
+
+/** Monto en pesos: vacío vale; si no, número ≥ 0 con hasta 2 decimales. */
+export const monedaValida: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
+  const v = c.value;
+  if (v === null || v === undefined || v === '') return null;
+  return MONEDA.test(String(v).trim()) ? null : { moneda: true };
+};
+
+/** Campos que tienen control en el formulario (los `fijo` y los encabezados no). */
+export function camposConControl(campos: CampoSeccion[]): CampoSeccion[] {
+  return campos.filter((c) => !c.fijo && c.tipo !== 'seccionTitulo');
+}
+
+/** Campos que se capturan y se envían (los calculados los recalcula el servidor). */
 export function camposEditables(campos: CampoSeccion[]): CampoSeccion[] {
-  return campos.filter((c) => !c.fijo);
+  return camposConControl(campos).filter((c) => c.tipo !== 'calculado');
 }
 
 /** Arma el FormGroup de una sección con los validadores de cada campo. */
 export function crearGrupo(campos: CampoSeccion[]): FormGroup {
   const controles: Record<string, FormControl> = {};
-  for (const campo of camposEditables(campos)) {
+  for (const campo of camposConControl(campos)) {
+    if (campo.tipo === 'calculado') {
+      controles[campo.nombre] = new FormControl<unknown>({ value: null, disabled: true });
+      continue;
+    }
     const validadores: ValidatorFn[] = [];
     if (campo.requerido) validadores.push(Validators.required);
     if (campo.tipo === 'correo') validadores.push(Validators.email);
@@ -20,6 +46,7 @@ export function crearGrupo(campos: CampoSeccion[]): FormGroup {
     }
     if (campo.tipo === 'telefono' && !campo.patron)
       validadores.push(Validators.pattern(/^\d{10}$/));
+    if (campo.tipo === 'moneda') validadores.push(monedaValida);
     if (campo.patron) validadores.push(Validators.pattern(campo.patron));
     controles[campo.nombre] = new FormControl<unknown>(null, validadores);
   }
@@ -36,12 +63,15 @@ export function camposOcultos(
   const actuales = { ...valores };
   for (const campo of campos) {
     let oculto = false;
-    if (campo.ocultoEnTipos && tipoMovimientoId !== null) {
-      oculto = campo.ocultoEnTipos.includes(tipoMovimientoId);
+    if (tipoMovimientoId !== null) {
+      if (campo.ocultoEnTipos?.includes(tipoMovimientoId)) oculto = true;
+      if (campo.soloEnTipos && !campo.soloEnTipos.includes(tipoMovimientoId)) oculto = true;
     }
-    if (!oculto && campo.visibleSi) {
-      const padre = actuales[campo.visibleSi.campo];
-      oculto = !campo.visibleSi.valores.some((v) => String(v) === String(padre ?? ''));
+    // Todas las condiciones deben cumplirse.
+    if (!oculto) {
+      oculto = !condiciones(campo.visibleSi).every((cond) =>
+        cond.valores.some((v) => String(v) === String(actuales[cond.campo] ?? '')),
+      );
     }
     if (oculto) {
       ocultos.add(campo.nombre);
@@ -51,9 +81,51 @@ export function camposOcultos(
   return ocultos;
 }
 
+/** Valor numérico de un monto/número del formulario (vacío o inválido = 0). */
+function numero(valor: unknown): number {
+  if (valor === null || valor === undefined || valor === '') return 0;
+  const n = Number(String(valor).replace(/,/g, ''));
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Valores del formulario con los montos y calculados como número, para las fórmulas. */
+function valoresNumericos(
+  campos: CampoSeccion[],
+  crudo: Record<string, unknown>,
+): Record<string, unknown> {
+  const salida = { ...crudo };
+  for (const c of campos) {
+    if (c.tipo === 'moneda' || c.tipo === 'numero' || c.tipo === 'calculado') {
+      salida[c.nombre] = numero(crudo[c.nombre]);
+    }
+  }
+  return salida;
+}
+
+/** Recalcula los campos `calculado` en orden (una fórmula puede usar a las anteriores). */
+export function recalcularCalculados(
+  grupo: FormGroup,
+  campos: CampoSeccion[],
+  ocultos: Set<string>,
+): void {
+  for (const campo of campos.filter((c) => c.tipo === 'calculado' && c.formula)) {
+    const control = grupo.controls[campo.nombre];
+    if (!control) continue;
+    let valor: number | null = null;
+    if (!ocultos.has(campo.nombre)) {
+      const resultado = campo.formula!(
+        valoresNumericos(campos, grupo.getRawValue() as Record<string, unknown>),
+      );
+      valor = Number.isFinite(resultado) ? Math.round(resultado * 100) / 100 : null;
+    }
+    if (control.value !== valor) control.setValue(valor, { emitEvent: false });
+  }
+}
+
 /**
  * Deshabilita y limpia los campos ocultos y vuelve a habilitar los que reaparecen
- * (como el JS del Declaranet anterior). Devuelve el conjunto de ocultos.
+ * (como el JS del Declaranet anterior); recalcula los campos calculados.
+ * Devuelve el conjunto de ocultos.
  */
 export function sincronizarVisibilidad(
   grupo: FormGroup,
@@ -71,10 +143,11 @@ export function sincronizarVisibilidad(
       control.enable({ emitEvent: false });
     }
   }
+  recalcularCalculados(grupo, campos, ocultos);
   return ocultos;
 }
 
-/** Valores a enviar: los ocultos y los vacíos van como null; el texto se recorta. */
+/** Valores a enviar: los ocultos y los vacíos van como null; el texto se recorta y los montos son número. */
 export function valoresParaEnviar(
   grupo: FormGroup,
   campos: CampoSeccion[],
@@ -86,7 +159,40 @@ export function valoresParaEnviar(
     let valor = ocultos.has(campo.nombre) ? null : crudo[campo.nombre];
     if (typeof valor === 'string') valor = valor.trim() === '' ? null : valor.trim();
     if (valor === '') valor = null;
+    if (valor !== null && (campo.tipo === 'moneda' || campo.tipo === 'numero')) {
+      valor = numero(valor);
+    }
     salida[campo.nombre] = valor;
   }
   return salida;
+}
+
+/** Opciones de un select/radio: fijas, del catálogo dependiente cargado o del catálogo de la sección. */
+export function opcionesDeCampo(
+  campo: CampoSeccion,
+  catalogos: Record<string, OpcionCatalogo[]> | undefined,
+  dependientes: Record<string, OpcionCatalogo[]>,
+): { id: number | string; nombre: string }[] {
+  if (campo.opciones) return campo.opciones;
+  if (campo.dependiente) return dependientes[campo.nombre] ?? [];
+  return catalogos?.[campo.catalogo ?? campo.nombre] ?? [];
+}
+
+/** Texto de una celda de la lista: select y radio muestran el nombre de la opción. */
+export function textoCelda(
+  registro: RegistroSeccion,
+  campo: CampoSeccion | undefined,
+  nombre: string,
+  catalogos: Record<string, OpcionCatalogo[]> | undefined,
+  dependientes: Record<string, OpcionCatalogo[]>,
+): string {
+  const valor = registro[nombre];
+  if (valor === null || valor === undefined || valor === '') return '—';
+  if (campo && (campo.tipo === 'select' || campo.tipo === 'radio')) {
+    return (
+      opcionesDeCampo(campo, catalogos, dependientes).find((o) => String(o.id) === String(valor))
+        ?.nombre ?? String(valor)
+    );
+  }
+  return String(valor);
 }
