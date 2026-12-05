@@ -46,6 +46,11 @@ describe('encabezado y pie', () => {
     expect(html).toContain('margin:10mm 0 0 267mm;width:30mm');
   });
 
+  it('la vista previa lleva la marca BORRADOR y la definitiva no', () => {
+    expect(documentoHtml('<p>x</p>', 2026, true)).toContain('BORRADOR');
+    expect(documentoHtml('<p>x</p>', 2026)).not.toContain('BORRADOR');
+  });
+
   it('el documento lleva el título con el año', () => {
     expect(documentoHtml('<p>x</p>', 2026)).toContain(
       '<title>Declaracion patrimonial e intereses 2026</title>',

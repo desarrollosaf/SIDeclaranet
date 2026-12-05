@@ -70,6 +70,16 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       claveDestino: 'id',
     },
   ],
+  // Motivo de la baja de un vehículo (Vehiculo::tipoBaja del Declaranet, fila "Estado: Baja").
+  Vehiculo: [
+    {
+      nombre: 'tipoBaja',
+      tipo: 'belongsTo',
+      destino: 'motivoBaja',
+      claveLocal: 'motivo_bajas_id',
+      claveDestino: 'id',
+    },
+  ],
   Representacion: [
     {
       nombre: 'titular',

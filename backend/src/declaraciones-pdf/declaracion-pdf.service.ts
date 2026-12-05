@@ -47,8 +47,18 @@ export function pieHtml(): string {
   return `<div style="margin:10mm 0 0 267mm;width:30mm;height:10mm;line-height:10mm;white-space:nowrap;text-align:center;font-family:${FUENTE};font-size:8pt;font-weight:normal;padding:0;">Página <span class="pageNumber"></span>/<span class="totalPages"></span></div>`;
 }
 
-export function documentoHtml(cuerpo: string, anio: number): string {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(`Declaracion patrimonial e intereses ${anio}`)}</title></head><body>${cuerpo}</body></html>`;
+/**
+ * Marca de agua de la vista previa (declaración sin enviar): `position: fixed` hace que
+ * Chromium la repita en cada página del PDF.
+ */
+export const MARCA_BORRADOR = `<div aria-hidden="true" style="position:fixed;top:45%;left:0;width:100%;text-align:center;transform:rotate(-30deg);font-family:${FUENTE};font-size:110pt;font-weight:bold;color:rgba(150,0,72,0.12);z-index:1000;pointer-events:none;">BORRADOR</div>`;
+
+export function documentoHtml(
+  cuerpo: string,
+  anio: number,
+  borrador = false,
+): string {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(`Declaracion patrimonial e intereses ${anio}`)}</title></head><body>${borrador ? MARCA_BORRADOR : ''}${cuerpo}</body></html>`;
 }
 
 @Injectable()
@@ -66,11 +76,19 @@ export class DeclaracionPdfService {
     @InjectConnection() private readonly principal: Sequelize,
   ) {}
 
-  /** PDF de la declaración del servidor (el dueño ya se verificó en el controlador). */
-  async generar(servidorId: number, declaracionId: number): Promise<Buffer> {
+  /**
+   * PDF de la declaración del servidor (el dueño ya se verificó en el controlador).
+   * `borrador`: vista previa de una declaración sin enviar, con marca de agua.
+   */
+  async generar(
+    servidorId: number,
+    declaracionId: number,
+    borrador = false,
+  ): Promise<Buffer> {
     const { html, intereses } = await this.generarHtml(
       servidorId,
       declaracionId,
+      borrador,
     );
     const imagen = this.plantillas.imagenBase64(
       intereses ? 'encabezadoInteresesD.jpg' : 'encabezado.jpg',
@@ -89,6 +107,7 @@ export class DeclaracionPdfService {
   async generarHtml(
     servidorId: number,
     declaracionId: number,
+    borrador = false,
   ): Promise<{ html: string; vista: VistaDeclaracion; intereses: boolean }> {
     // El nivel del cargo está en la declaración: se necesita antes de elegir la vista.
     const filas = await this.declaranet.query<{ nivel_cargo: string | null }>(
@@ -148,7 +167,7 @@ export class DeclaracionPdfService {
       sesion: { intereses },
     });
     return {
-      html: documentoHtml(html, new Date().getFullYear()),
+      html: documentoHtml(html, new Date().getFullYear(), borrador),
       vista,
       intereses,
     };
