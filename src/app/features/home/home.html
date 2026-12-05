@@ -1,4 +1,72 @@
-<section class="home">
-  <h1>Bienvenido{{ user()?.nombre ? ', ' + user()?.nombre : '' }}</h1>
-  <p>Declaranet · Sistema de Declaraciones del Congreso del Estado de México.</p>
+<section class="reportes-page">
+  <div class="bienvenida">
+    <h1>Bienvenido{{ user()?.nombre ? ', ' + user()?.nombre : '' }}</h1>
+    <p>Declaranet · Sistema de Declaraciones del Congreso del Estado de México.</p>
+  </div>
+
+  <div class="card">
+    <app-barra-acciones
+      titulo="Mis declaraciones"
+      subtitulo="Declaraciones pendientes y las enviadas en los últimos 60 días"
+    >
+      @if (yaCargo()) {
+        <span barra-acciones class="chip-total">{{ filas().length }} registros</span>
+      }
+      <app-ayuda barra-acciones titulo="Ayuda: mis declaraciones">
+        <p>Aquí aparecen tus declaraciones pendientes y las que enviaste en los últimos 60 días.</p>
+        <ol>
+          <li>Pulsa «Continuar» en el menú de la fila para seguir capturando una declaración.</li>
+          <li>Cuando la declaración ya fue enviada, «Ver PDF» la abre en otra pestaña.</li>
+          <li>
+            «Aclaraciones» aparece solo durante el periodo en que se pueden aclarar apartados.
+          </li>
+        </ol>
+      </app-ayuda>
+    </app-barra-acciones>
+
+    <div class="cuerpo">
+      @if (conError()) {
+        <app-estado-error
+          titulo="No se pudieron consultar tus declaraciones"
+          (reintentar)="cargar()"
+        />
+      } @else if (cargando()) {
+        <app-tabla-skeleton etiqueta="Consultando mis declaraciones" />
+      } @else if (filas().length === 0) {
+        <app-estado-vacio
+          titulo="Sin declaraciones"
+          mensaje="No tienes declaraciones pendientes ni enviadas recientemente. Consulta con tu administrador."
+        />
+      } @else if (esMovil()) {
+        <app-lista-tarjetas
+          etiqueta="Mis declaraciones"
+          [filas]="filas()"
+          [id]="idTarjeta"
+          [titulo]="tituloTarjeta"
+          [iniciales]="inicialesTarjeta"
+          [subtitulo]="subtituloTarjeta"
+          [estatus]="estatusTarjeta"
+          [acciones]="acciones"
+        />
+      } @else {
+        <ag-grid-angular
+          class="grid"
+          [theme]="gridTheme"
+          [defaultColDef]="columnaBase"
+          [localeText]="localeText"
+          [rowData]="filas()"
+          [columnDefs]="columnas"
+          [getRowId]="obtenerIdFila"
+          [rowHeight]="68"
+          [domLayout]="'autoHeight'"
+          [enableCellTextSelection]="true"
+          [ensureDomOrder]="true"
+          [suppressMovableColumns]="true"
+          [suppressDragLeaveHidesColumns]="true"
+          [suppressMultiSort]="true"
+          (gridReady)="alIniciarGrid($event)"
+        />
+      }
+    </div>
+  </div>
 </section>

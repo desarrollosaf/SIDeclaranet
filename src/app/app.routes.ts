@@ -26,6 +26,11 @@ export const routes: Routes = [
         path: 'home',
         loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
       },
+      {
+        path: 'declaraciones/:id',
+        loadChildren: () =>
+          import('./features/declaracion/declaracion.routes').then((m) => m.DECLARACION_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
