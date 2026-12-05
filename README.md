@@ -27,6 +27,8 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `JWT_EXPIRES_IN_SECONDS` | Vigencia del token en segundos |
 | `TRUST_PROXY_SALTOS`, `CORS_ORIGENES` | Proxy confiable y CORS |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_MINUTOS` | Límite de intentos de login |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Solo desarrollo local (`true` si MySQL lo exige sin TLS) |
+| `ARCHIVOS_DIR`, `ARCHIVOS_MAX_MB` | Carpeta y tamaño máximo de los archivos fiscales y de aclaraciones |
 
 ## Pruebas y migraciones
 
