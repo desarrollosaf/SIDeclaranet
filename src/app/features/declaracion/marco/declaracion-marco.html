@@ -1,0 +1,89 @@
+<section class="marco">
+  <header class="marco__encabezado">
+    <div class="marco__titulos">
+      <h1 class="marco__titulo">
+        Declaración
+        @if (estado.resumen(); as r) {
+          de {{ r.tipoMovimiento }}
+        }
+      </h1>
+      @if (estado.resumen(); as r) {
+        <p class="marco__meta">
+          <span>Versión {{ r.version === 'completa' ? 'completa' : 'reducida' }}</span>
+          <app-chip-estatus [texto]="r.estatus" [tono]="tonoEstatus()" />
+        </p>
+      }
+    </div>
+    <a class="btn btn--outline" routerLink="/home">Volver a mis declaraciones</a>
+  </header>
+
+  @if (estado.resumen(); as r) {
+    @if (!r.editable) {
+      <div class="marco__solo-lectura" role="status">
+        Esta declaración es de solo lectura: ya no se puede modificar.
+      </div>
+    }
+  }
+
+  @if (estado.error()) {
+    <div class="marco__error" role="alert">
+      No se pudo cargar la declaración. Verifica que exista y que tengas acceso a ella.
+    </div>
+  } @else {
+    <div class="marco__cuerpo">
+      <nav class="menu" aria-label="Secciones de la declaración">
+        <div class="avance" role="group" aria-label="Avance de la declaración">
+          <p class="avance__texto">
+            {{ estado.avance().hechas }} de {{ estado.avance().total }} secciones
+          </p>
+          <div
+            class="avance__barra"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="porcentaje()"
+          >
+            <span class="avance__relleno" [style.width.%]="porcentaje()"></span>
+          </div>
+        </div>
+
+        <a
+          class="menu__resumen"
+          [routerLink]="['/declaraciones', id()]"
+          routerLinkActive="menu__item--activa"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Resumen
+        </a>
+
+        @for (grupo of grupos(); track grupo.titulo) {
+          <h2 class="menu__grupo">{{ grupo.titulo }}</h2>
+          <ul class="menu__lista">
+            @for (s of grupo.secciones; track s.clave) {
+              <li>
+                <a
+                  class="menu__item"
+                  [routerLink]="rutaSeccion(s)"
+                  routerLinkActive="menu__item--activa"
+                  [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
+                >
+                  <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
+                    @if (s.disponible && s.estado === 'capturada') {
+                      <app-icono nombre="check" />
+                    } @else if (s.disponible && s.estado === 'ninguno') {
+                      <span class="menu__guion">—</span>
+                    }
+                  </span>
+                  <span class="menu__nombre">{{ s.nombre }}</span>
+                  <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </nav>
+
+      <div class="marco__contenido"><router-outlet /></div>
+    </div>
+  }
+</section>

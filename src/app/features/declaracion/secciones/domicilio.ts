@@ -1,0 +1,75 @@
+import { ConfigSeccion } from './tipos';
+
+export const DOMICILIO: ConfigSeccion = {
+  clave: 'domicilio',
+  titulo: 'Domicilio del declarante',
+  ayuda: [
+    'Deberá proporcionar los datos relativos al lugar en el que reside actualmente.',
+    'Ingresar los siguientes datos: calle, número exterior, número interior/piso (si aplica), colonia/localidad, municipio o alcaldía, entidad federativa y código postal.',
+    'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+  ],
+  campos: [
+    {
+      nombre: 'calle',
+      etiqueta: 'Calle: *',
+      tipo: 'texto',
+      requerido: true,
+      maxLength: 150,
+      placeholder: 'P. EJ. AV. INDEPENDENCIA',
+    },
+    {
+      nombre: 'numExt',
+      etiqueta: 'Número exterior: *',
+      tipo: 'texto',
+      requerido: true,
+      maxLength: 20,
+      placeholder: 'P. EJ. 102',
+    },
+    {
+      nombre: 'numInt',
+      etiqueta: 'Número interior / Piso:',
+      tipo: 'texto',
+      maxLength: 20,
+      placeholder: 'P. EJ. 5',
+    },
+    {
+      nombre: 'entidadId',
+      etiqueta: 'Entidad federativa: *',
+      tipo: 'select',
+      requerido: true,
+      catalogo: 'entidades',
+    },
+    {
+      nombre: 'municipioId',
+      etiqueta: 'Municipio / Alcaldía: *',
+      tipo: 'select',
+      requerido: true,
+      catalogo: 'municipios',
+      dependiente: { campo: 'entidadId', url: 'municipios' },
+    },
+    {
+      nombre: 'colonia',
+      etiqueta: 'Colonia / Localidad: *',
+      tipo: 'texto',
+      requerido: true,
+      maxLength: 150,
+      placeholder: 'P. EJ. CENTRO',
+    },
+    {
+      nombre: 'codigoPostal',
+      etiqueta: 'Código postal:',
+      tipo: 'texto',
+      maxLength: 5,
+      patron: '^[0-9]{5}$',
+      mensajePatron: 'Captura el código postal a 5 dígitos.',
+      placeholder: 'P. EJ. 50000',
+    },
+    {
+      nombre: 'observaciones',
+      etiqueta: 'Aclaraciones / Observaciones:',
+      tipo: 'textarea',
+      maxLength: 255,
+      ancho: 'completo',
+    },
+  ],
+};

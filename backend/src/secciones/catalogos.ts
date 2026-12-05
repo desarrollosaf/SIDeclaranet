@@ -1,0 +1,36 @@
+import { Model, ModelStatic, WhereOptions } from 'sequelize';
+
+export interface ItemCatalogo {
+  id: number;
+  nombre: string;
+}
+
+export type Catalogos = Record<string, ItemCatalogo[]>;
+
+/** Lee un catálogo { id, texto } y lo devuelve como { id, nombre }, ordenado por id o por nombre. */
+export async function listarCatalogo<M extends Model>(
+  modelo: ModelStatic<M>,
+  atributo: string,
+  orden: 'id' | 'nombre' = 'id',
+  where: Record<string, unknown> = {},
+): Promise<ItemCatalogo[]> {
+  const filas = await modelo.findAll({
+    attributes: ['id', atributo],
+    where: where as WhereOptions,
+    order: [[orden === 'id' ? 'id' : atributo, 'ASC']],
+  });
+  return filas.map((f) => ({
+    id: Number(f.get('id')),
+    nombre: String(f.get(atributo) ?? ''),
+  }));
+}
+
+/** true si el id existe en el catálogo. */
+export async function existeEnCatalogo<M extends Model>(
+  modelo: ModelStatic<M>,
+  id: number | null | undefined,
+  where: Record<string, unknown> = {},
+): Promise<boolean> {
+  if (id == null) return false;
+  return (await modelo.count({ where: { ...where, id } as WhereOptions })) > 0;
+}

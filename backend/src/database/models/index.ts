@@ -27,3 +27,5 @@ export const MODELOS_DECLARANET = [
   TipoMovimiento,
   SolicitudDeclaracionReporte,
 ];
+
+export { MODELOS_SECCIONES } from '../../secciones/modelos';

@@ -1,0 +1,14 @@
+// Ids fijos de catálogos y valores que usan las secciones (tablas viejas de Declaranet).
+
+// situaciones_personales.id con pareja: 2 casado(a), 5 concubinato, 6 sociedad de convivencia.
+export const SITUACIONES_CON_PAREJA: readonly number[] = [2, 5, 6];
+
+// regimen_matrimoniales.id "otro" (pide especificar).
+export const REGIMEN_OTRO = 3;
+
+// Valor de domicilios.domiciliable_type: la cadena PHP de la clase del sistema viejo.
+export const DOMICILIABLE_DECLARACION = 'App\\Declaracion';
+
+export const MENSAJE_SECCION_NO_ENCONTRADA = 'Sección no encontrada';
+export const MENSAJE_SECCION_NO_DISPONIBLE = 'Sección no disponible todavía';
+export const MENSAJE_REGISTRO_NO_ENCONTRADO = 'Registro no encontrado';

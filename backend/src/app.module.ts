@@ -7,6 +7,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { RegistroModule } from './registro/registro.module';
 import { SolicitudModule } from './solicitud/solicitud.module';
+import { SeccionesModule } from './secciones/secciones.module';
 
 interface MysqlConnectionConfig {
   host: string;
@@ -66,6 +67,7 @@ function dialectOptions(config: ConfigService) {
     AuthModule,
     RegistroModule,
     SolicitudModule,
+    SeccionesModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,11 @@
+import { DATOS_GENERALES } from './datos-generales';
+import { DOMICILIO } from './domicilio';
+import { ConfigSeccion } from './tipos';
+
+/** Configuración por clave de sección; las que no estén aquí muestran «disponible pronto». */
+export const CONFIG_SECCIONES: Record<string, ConfigSeccion> = {
+  [DATOS_GENERALES.clave]: DATOS_GENERALES,
+  [DOMICILIO.clave]: DOMICILIO,
+};
+
+export type { CampoSeccion, ColumnaSeccion, ConfigSeccion, TipoCampo } from './tipos';

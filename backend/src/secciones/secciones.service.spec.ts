@@ -1,0 +1,269 @@
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { TIPO_MOVIMIENTO } from '../declaracion/constantes';
+import { SECCIONES } from '../declaracion/secciones.catalogo';
+import { esVisible, SeccionesService } from './secciones.service';
+
+const seccion = (clave: string) => SECCIONES.find((s) => s.clave === clave)!;
+const ctx = (extra = {}) => ({
+  tipoMovimientoId: TIPO_MOVIMIENTO.INICIAL as number | null,
+  version: 'completa' as const,
+  situacionPersonalId: 1 as number | null,
+  ...extra,
+});
+
+describe('esVisible', () => {
+  it('oculta el grupo patrimonial en intereses (tipo 5)', () => {
+    const c = ctx({ tipoMovimientoId: TIPO_MOVIMIENTO.INTERESES });
+    expect(esVisible(seccion('domicilio'), c)).toBe(false);
+    expect(esVisible(seccion('viajes'), c)).toBe(true);
+  });
+
+  it('oculta las secciones solo completas en la versión reducida', () => {
+    expect(
+      esVisible(seccion('bienes-inmuebles'), ctx({ version: 'reducida' })),
+    ).toBe(false);
+    expect(esVisible(seccion('bienes-inmuebles'), ctx())).toBe(true);
+  });
+
+  it('respeta excluirEnTipos', () => {
+    const c = ctx({ tipoMovimientoId: TIPO_MOVIMIENTO.MODIFICACION });
+    expect(esVisible(seccion('fue-servidor-publico'), c)).toBe(false);
+  });
+
+  it('pareja solo con situación casado, concubinato o sociedad de convivencia', () => {
+    for (const id of [2, 5, 6]) {
+      expect(
+        esVisible(seccion('pareja'), ctx({ situacionPersonalId: id })),
+      ).toBe(true);
+    }
+    for (const id of [1, 3, 4, null]) {
+      expect(
+        esVisible(seccion('pareja'), ctx({ situacionPersonalId: id })),
+      ).toBe(false);
+    }
+  });
+});
+
+describe('SeccionesService', () => {
+  const declaracion = {
+    id: 9,
+    servidorPublicoId: 3,
+    tipoMovimientoId: TIPO_MOVIMIENTO.INICIAL,
+    nivelCargo: '30',
+    fechaEnvio: null,
+    estatusDeclaracionId: 1,
+  };
+  const acceso = { obtenerPropia: jest.fn(), obtenerEditable: jest.fn() };
+  const servidorModel = { findByPk: jest.fn() };
+  const datosModel = { findByPk: jest.fn() };
+  const ningunoModel = {
+    findAll: jest.fn(),
+    count: jest.fn(),
+    destroy: jest.fn(),
+    findOrCreate: jest.fn(),
+  };
+  const datosGenerales = {
+    clave: 'datos-generales',
+    obtener: jest.fn(),
+    guardar: jest.fn(),
+    tieneDatos: jest.fn(),
+  };
+  // Manejador de prueba para una sección múltiple (aún no hay reales).
+  const estudios = {
+    clave: 'datos-curriculares',
+    obtener: jest.fn(),
+    crear: jest.fn(),
+    actualizar: jest.fn(),
+    baja: jest.fn(),
+    tieneDatos: jest.fn(),
+  };
+  let service: SeccionesService;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    service = new SeccionesService(
+      acceso as never,
+      [datosGenerales, estudios] as never,
+      servidorModel as never,
+      datosModel as never,
+      ningunoModel as never,
+    );
+    acceso.obtenerPropia.mockResolvedValue(declaracion);
+    acceso.obtenerEditable.mockResolvedValue(declaracion);
+    datosModel.findByPk.mockResolvedValue({ situacionPersonalId: 1 });
+    ningunoModel.findAll.mockResolvedValue([]);
+    ningunoModel.count.mockResolvedValue(0);
+    datosGenerales.tieneDatos.mockResolvedValue(false);
+    estudios.tieneDatos.mockResolvedValue(false);
+    datosGenerales.obtener.mockResolvedValue({ registros: [], catalogos: {} });
+    estudios.obtener.mockResolvedValue({ registros: [], catalogos: {} });
+  });
+
+  describe('menu', () => {
+    it('devuelve las 27 secciones en orden con estado, visibilidad y disponibilidad', async () => {
+      datosGenerales.tieneDatos.mockResolvedValue(true);
+      ningunoModel.findAll.mockResolvedValue([
+        { seccion: 'datos-curriculares' },
+      ]);
+      const menu = await service.menu(9, 1);
+      expect(menu.map((m) => m.clave)).toEqual(SECCIONES.map((s) => s.clave));
+      const porClave = Object.fromEntries(menu.map((m) => [m.clave, m]));
+      expect(porClave['datos-generales']).toMatchObject({
+        estado: 'capturada',
+        visible: true,
+        disponible: true,
+      });
+      expect(porClave['datos-curriculares'].estado).toBe('ninguno');
+      expect(porClave['domicilio']).toMatchObject({
+        estado: 'pendiente',
+        disponible: false,
+      });
+      expect(porClave['declaracion-fiscal'].estado).toBe('pendiente');
+      // situación 1 (soltero): sin pareja
+      expect(porClave['pareja'].visible).toBe(false);
+    });
+
+    it('en tipo 5 oculta lo patrimonial y en reducida lo solo completo', async () => {
+      acceso.obtenerPropia.mockResolvedValue({
+        ...declaracion,
+        tipoMovimientoId: TIPO_MOVIMIENTO.INTERESES,
+        nivelCargo: '10',
+      });
+      const menu = await service.menu(9, 1);
+      expect(
+        menu.filter((m) => m.grupo === 'patrimonial').every((m) => !m.visible),
+      ).toBe(true);
+      expect(menu.find((m) => m.clave === 'viajes')!.visible).toBe(true);
+    });
+
+    it('usa el nivel del padrón si la declaración no tiene', async () => {
+      acceso.obtenerPropia.mockResolvedValue({
+        ...declaracion,
+        nivelCargo: null,
+      });
+      servidorModel.findByPk.mockResolvedValue({ nivelCargo: '5' });
+      const menu = await service.menu(9, 1);
+      expect(menu.find((m) => m.clave === 'bienes-inmuebles')!.visible).toBe(
+        false,
+      );
+    });
+
+    it('propaga el 404 de otro dueño', async () => {
+      acceso.obtenerPropia.mockRejectedValue(new NotFoundException());
+      await expect(service.menu(9, 2)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('detalle', () => {
+    it('devuelve editable y ninguno', async () => {
+      ningunoModel.count.mockResolvedValue(1);
+      const d = await service.detalle(9, 1, 'datos-curriculares');
+      expect(d).toMatchObject({
+        clave: 'datos-curriculares',
+        editable: true,
+        ninguno: true,
+        registros: [],
+      });
+    });
+
+    it('404 si la clave no existe, no es visible o no hay manejador', async () => {
+      await expect(service.detalle(9, 1, 'nada')).rejects.toThrow(
+        'Sección no encontrada',
+      );
+      await expect(service.detalle(9, 1, 'pareja')).rejects.toThrow(
+        'Sección no encontrada',
+      );
+      await expect(service.detalle(9, 1, 'domicilio')).rejects.toThrow(
+        'Sección no disponible todavía',
+      );
+    });
+
+    it('propaga el 404 de otro dueño', async () => {
+      acceso.obtenerPropia.mockRejectedValue(new NotFoundException());
+      await expect(
+        service.detalle(9, 2, 'datos-generales'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('escrituras', () => {
+    it('409 si la declaración ya se envió', async () => {
+      acceso.obtenerEditable.mockRejectedValue(new ConflictException());
+      await expect(
+        service.guardar(9, 1, 'datos-generales', {}),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(datosGenerales.guardar).not.toHaveBeenCalled();
+    });
+
+    it('guarda una sección única y devuelve el detalle', async () => {
+      const d = await service.guardar(9, 1, 'datos-generales', { a: 1 });
+      expect(datosGenerales.guardar).toHaveBeenCalledWith(declaracion, {
+        a: 1,
+      });
+      expect(d.clave).toBe('datos-generales');
+    });
+
+    it('rechaza crear en única y guardar en múltiple', async () => {
+      await expect(
+        service.crear(9, 1, 'datos-generales', {}),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.guardar(9, 1, 'datos-curriculares', {}),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('al crear un registro múltiple borra la marca ninguno', async () => {
+      await service.crear(9, 1, 'datos-curriculares', { x: 1 });
+      expect(estudios.crear).toHaveBeenCalled();
+      expect(ningunoModel.destroy).toHaveBeenCalledWith({
+        where: { declaracionId: 9, seccion: 'datos-curriculares' },
+      });
+    });
+
+    it('actualiza y da de baja por id de registro', async () => {
+      await service.actualizar(9, 1, 'datos-curriculares', 4, { x: 1 });
+      expect(estudios.actualizar).toHaveBeenCalledWith(declaracion, 4, {
+        x: 1,
+      });
+      await service.baja(9, 1, 'datos-curriculares', 4);
+      expect(estudios.baja).toHaveBeenCalledWith(declaracion, 4);
+    });
+  });
+
+  describe('marcarNinguno', () => {
+    it('guarda la marca en una sección múltiple sin registros', async () => {
+      await service.marcarNinguno(9, 1, 'datos-curriculares');
+      expect(ningunoModel.findOrCreate).toHaveBeenCalledWith({
+        where: { declaracionId: 9, seccion: 'datos-curriculares' },
+      });
+    });
+
+    it('422 si ya tiene registros vigentes', async () => {
+      estudios.tieneDatos.mockResolvedValue(true);
+      await expect(
+        service.marcarNinguno(9, 1, 'datos-curriculares'),
+      ).rejects.toBeInstanceOf(UnprocessableEntityException);
+      expect(ningunoModel.findOrCreate).not.toHaveBeenCalled();
+    });
+
+    it('no aplica a secciones únicas', async () => {
+      await expect(
+        service.marcarNinguno(9, 1, 'datos-generales'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('409 si ya se envió', async () => {
+      acceso.obtenerEditable.mockRejectedValue(new ConflictException());
+      await expect(
+        service.marcarNinguno(9, 1, 'datos-curriculares'),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+  });
+});

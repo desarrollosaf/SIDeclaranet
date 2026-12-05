@@ -1,0 +1,32 @@
+<section class="resumen">
+  <h2 class="resumen__titulo">Resumen de la declaración</h2>
+  <p class="resumen__texto">
+    Has atendido {{ estado.avance().hechas }} de {{ estado.avance().total }} secciones.
+  </p>
+
+  @if (estado.obligatoriasPendientes().length) {
+    <p class="resumen__subtitulo">Secciones obligatorias pendientes:</p>
+    <ul class="resumen__lista">
+      @for (s of estado.obligatoriasPendientes(); track s.clave) {
+        <li>
+          @if (s.disponible) {
+            <a [routerLink]="['/declaraciones', estado.declaracionId(), s.clave]">{{ s.nombre }}</a>
+          } @else {
+            {{ s.nombre }}
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!estado.cargando()) {
+    <p class="resumen__ok">No hay secciones obligatorias pendientes.</p>
+  }
+
+  @if (estado.primeraPendiente(); as primera) {
+    <a
+      class="btn btn--primary"
+      [routerLink]="['/declaraciones', estado.declaracionId(), primera.clave]"
+    >
+      Continuar
+    </a>
+  }
+</section>

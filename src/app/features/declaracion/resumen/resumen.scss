@@ -1,0 +1,31 @@
+.resumen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  &__titulo {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+  }
+
+  &__texto,
+  &__subtitulo,
+  &__ok {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--brand-ink);
+  }
+
+  &__ok {
+    color: var(--success-ink);
+  }
+
+  &__lista {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+  }
+}

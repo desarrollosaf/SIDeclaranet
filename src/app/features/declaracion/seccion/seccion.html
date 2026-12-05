@@ -1,0 +1,253 @@
+<ng-template #camposTpl>
+  <div class="rejilla">
+    @for (campo of camposVisibles(); track campo.nombre) {
+      <div class="campo" [class]="anchoClase(campo)" [class.campo--privado]="campo.privado">
+        <label [for]="'campo-' + campo.nombre">{{ campo.etiqueta }}</label>
+        @if (campo.fijo) {
+          <input
+            type="text"
+            readonly
+            [id]="'campo-' + campo.nombre"
+            [value]="valorFijo(campo)"
+            [attr.aria-readonly]="true"
+          />
+        } @else {
+          @switch (campo.tipo) {
+            @case ('select') {
+              <select
+                [id]="'campo-' + campo.nombre"
+                [formControlName]="campo.nombre"
+                [attr.aria-invalid]="invalido(campo.nombre)"
+              >
+                <option [ngValue]="null">SELECCIONE UNA OPCIÓN</option>
+                @for (o of opciones(campo); track o.id) {
+                  <option [ngValue]="o.id">{{ o.nombre }}</option>
+                }
+              </select>
+            }
+            @case ('textarea') {
+              <textarea
+                [id]="'campo-' + campo.nombre"
+                [formControlName]="campo.nombre"
+                rows="3"
+                [attr.maxlength]="campo.maxLength"
+                [attr.placeholder]="campo.placeholder"
+                [attr.aria-invalid]="invalido(campo.nombre)"
+                [class.sin-mayusculas]="!mayusculas(campo)"
+                appMayusculas
+              ></textarea>
+            }
+            @default {
+              @if (mayusculas(campo)) {
+                <input
+                  type="text"
+                  [id]="'campo-' + campo.nombre"
+                  [formControlName]="campo.nombre"
+                  [attr.maxlength]="campo.maxLength"
+                  [attr.placeholder]="campo.placeholder"
+                  [attr.aria-invalid]="invalido(campo.nombre)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  appMayusculas
+                />
+              } @else {
+                <input
+                  [id]="'campo-' + campo.nombre"
+                  [type]="
+                    campo.tipo === 'fecha' ? 'date' : campo.tipo === 'correo' ? 'email' : 'text'
+                  "
+                  [formControlName]="campo.nombre"
+                  [attr.inputmode]="
+                    campo.tipo === 'telefono' || campo.tipo === 'numero' ? 'numeric' : null
+                  "
+                  [attr.maxlength]="campo.maxLength"
+                  [attr.placeholder]="campo.placeholder"
+                  [attr.aria-invalid]="invalido(campo.nombre)"
+                  class="sin-mayusculas"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              }
+            }
+          }
+          @if (invalido(campo.nombre)) {
+            <small class="error" role="alert">{{ mensajeError(campo) }}</small>
+          }
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (config(); as cfg) {
+  @if (noDisponible()) {
+    <p class="hint">Esta sección estará disponible pronto.</p>
+  } @else {
+    <header class="seccion__encabezado">
+      <h2 class="seccion__titulo">{{ cfg.titulo }}</h2>
+      <app-ayuda [titulo]="cfg.titulo">
+        <ol class="seccion__ayuda">
+          @for (texto of cfg.ayuda; track $index) {
+            <li>{{ texto }}</li>
+          }
+        </ol>
+      </app-ayuda>
+    </header>
+
+    <!-- <app-aclaracion-seccion [declaracionId]="estado.declaracionId()" [clave]="cfg.clave" /> (fase 5; solo si resumen().aclaracion === 'disponible') -->
+
+    @if (cfg.aviso) {
+      <div class="aviso" role="note">{{ cfg.aviso }}</div>
+    }
+
+    @if (cargando()) {
+      <app-tabla-skeleton etiqueta="Cargando la sección" [filas]="5" [encabezado]="false" />
+    } @else if (errorCarga()) {
+      <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
+    } @else if (datos()) {
+      @if (erroresServidor().length) {
+        <div class="aviso aviso--error" role="alert">
+          <ul>
+            @for (e of erroresServidor(); track $index) {
+              <li>{{ e }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (!multiple()) {
+        <form [formGroup]="form()" (ngSubmit)="guardarUnico()" novalidate>
+          <ng-container *ngTemplateOutlet="camposTpl" />
+          <p class="hint">Los campos marcados con * son obligatorios.</p>
+          @if (!soloLectura()) {
+            <div class="acciones">
+              <button type="submit" class="btn btn--primary" [disabled]="guardando()">
+                @if (guardando()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Guardando…</span>
+                } @else {
+                  <span>Guardar e ir a la siguiente sección</span>
+                }
+              </button>
+            </div>
+          } @else if (siguiente(); as sig) {
+            <div class="acciones">
+              <a
+                class="btn btn--outline"
+                [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+              >
+                Ir a la siguiente sección
+              </a>
+            </div>
+          }
+        </form>
+      } @else {
+        <div class="barra">
+          @if (datos()?.ninguno) {
+            <span class="ninguno">Marcada como «Ninguno».</span>
+          }
+          @if (!soloLectura()) {
+            <button type="button" class="btn btn--primary" (click)="agregar()">
+              <app-icono nombre="agregar" />
+              <span>Agregar</span>
+            </button>
+            @if (!registrosVigentes().length && !datos()?.ninguno) {
+              <button type="button" class="btn btn--outline" (click)="marcarNinguno()">
+                Ninguno
+              </button>
+            }
+          }
+        </div>
+
+        @if (registrosVigentes().length) {
+          <div class="tabla-contenedor">
+            <table class="tabla-registros">
+              <thead>
+                <tr>
+                  @for (col of cfg.columnas ?? []; track col.campo) {
+                    <th scope="col">{{ col.titulo }}</th>
+                  }
+                  <th scope="col">Operación</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of registrosVigentes(); track r.id) {
+                  <tr>
+                    @for (col of cfg.columnas ?? []; track col.campo) {
+                      <td [attr.data-etiqueta]="col.titulo">{{ celda(r, col.campo) }}</td>
+                    }
+                    <td data-etiqueta="Operación">
+                      <app-chip-estatus
+                        [texto]="tipoOperacion(r).texto"
+                        [tono]="tipoOperacion(r).tono"
+                      />
+                    </td>
+                    <td class="acciones-fila">
+                      @if (!soloLectura() && !esBaja(r)) {
+                        <button type="button" class="btn btn--outline" (click)="editar(r)">
+                          Editar
+                        </button>
+                        <button type="button" class="btn btn--outline" (click)="darDeBaja(r)">
+                          Baja
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!datos()?.ninguno) {
+          <p class="hint">Aún no hay registros capturados.</p>
+        }
+
+        @if (siguiente(); as sig) {
+          <div class="acciones">
+            <a
+              class="btn btn--primary"
+              [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+            >
+              Ir a la siguiente sección
+            </a>
+          </div>
+        }
+
+        @if (modalAbierto()) {
+          <app-modal
+            tamano="lg"
+            [titulo]="registroEnEdicion() ? 'Editar registro' : 'Nuevo registro'"
+            [subtitulo]="cfg.titulo"
+            [bloqueado]="guardando()"
+            (cerrar)="cerrarModal()"
+          >
+            <form id="seccion-form" [formGroup]="form()" (ngSubmit)="guardarRegistro()" novalidate>
+              <ng-container *ngTemplateOutlet="camposTpl" />
+              <p class="hint">Los campos marcados con * son obligatorios.</p>
+            </form>
+            <div modal-pie class="acciones">
+              <button
+                type="button"
+                class="btn btn--outline"
+                [disabled]="guardando()"
+                (click)="cerrarModal()"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                form="seccion-form"
+                class="btn btn--primary"
+                [disabled]="guardando()"
+              >
+                Guardar
+              </button>
+            </div>
+          </app-modal>
+        }
+      }
+    }
+  }
+} @else if (estado.secciones().length) {
+  <p class="hint">Esta sección estará disponible pronto.</p>
+}

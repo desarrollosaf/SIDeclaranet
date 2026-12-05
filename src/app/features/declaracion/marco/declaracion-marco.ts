@@ -1,0 +1,78 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SeccionMenu } from '../../../core/services/secciones.service';
+import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
+import { TonoEstado } from '../../../shared/ag-grid/estado-celda';
+import { Icono } from '../../../shared/icono/icono';
+import { DeclaracionEstado } from '../declaracion-estado';
+
+const GRUPOS = [
+  { clave: 'patrimonial', titulo: 'Declaración de situación patrimonial' },
+  { clave: 'intereses', titulo: 'Declaración de intereses' },
+] as const;
+
+/** Marco de una declaración: encabezado, menú de secciones, avance y la sección activa. */
+@Component({
+  selector: 'app-declaracion-marco',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ChipEstatus, Icono],
+  providers: [DeclaracionEstado],
+  templateUrl: './declaracion-marco.html',
+  styleUrl: './declaracion-marco.scss',
+})
+export class DeclaracionMarco {
+  protected readonly estado = inject(DeclaracionEstado);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap,
+  });
+
+  protected readonly id = computed(() => Number(this.params().get('id')));
+
+  protected readonly grupos = computed(() =>
+    GRUPOS.map((g) => ({
+      titulo: g.titulo,
+      secciones: this.estado.visibles().filter((s) => s.grupo === g.clave),
+    })).filter((g) => g.secciones.length > 0),
+  );
+
+  protected readonly porcentaje = computed(() => {
+    const { hechas, total } = this.estado.avance();
+    return total ? Math.round((hechas / total) * 100) : 0;
+  });
+
+  protected readonly tonoEstatus = computed<TonoEstado>(() => {
+    const texto = this.estado.resumen()?.estatus ?? '';
+    if (/enviad|conclu|complet/i.test(texto)) return 'ok';
+    if (/proces|captur|borrador|pendiente/i.test(texto)) return 'aviso';
+    return 'neutro';
+  });
+
+  constructor() {
+    // Reacciona a cambios del id en la ruta (misma vista, otra declaración).
+    effect(() => {
+      const id = this.id();
+      if (Number.isFinite(id) && id > 0) untracked(() => this.estado.iniciar(id));
+    });
+  }
+
+  protected rutaSeccion(s: SeccionMenu): string[] {
+    return ['/declaraciones', String(this.id()), s.clave];
+  }
+
+  protected etiquetaEstado(s: SeccionMenu): string {
+    if (!s.disponible) return 'Disponible pronto';
+    if (s.estado === 'capturada') return 'Capturada';
+    if (s.estado === 'ninguno') return 'Ninguno';
+    return 'Pendiente';
+  }
+}
