@@ -4,7 +4,7 @@ import { SolicitudController } from './solicitud.controller';
 import { SolicitudService } from './solicitud.service';
 
 describe('SolicitudController', () => {
-  const servicio = { solicitar: jest.fn(), detalle: jest.fn() };
+  const servicio = { solicitar: jest.fn(), detalle: jest.fn(), pdf: jest.fn() };
   const limite = { verificar: jest.fn(), registrarFallo: jest.fn() };
   const dto = { email: 'ana@correo.com' };
   const req = { ip: '10.0.0.1' } as Request;
@@ -56,5 +56,13 @@ describe('SolicitudController', () => {
     servicio.detalle.mockReturnValue('detalle');
     expect(controlador.detalle('tok')).toBe('detalle');
     expect(servicio.detalle).toHaveBeenCalledWith('tok');
+  });
+
+  it('devuelve el PDF del enlace como archivo en línea', async () => {
+    servicio.pdf.mockResolvedValue(Buffer.from('%PDF-1.4'));
+    const archivo = await controlador.pdf('tok');
+    expect(servicio.pdf).toHaveBeenCalledWith('tok');
+    expect(archivo.getHeaders().type).toBe('application/pdf');
+    expect(archivo.getHeaders().disposition).toContain('inline');
   });
 });

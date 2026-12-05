@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { LimiteIntentosService } from '../auth/limite-intentos.service';
+import { NOMBRE_PDF } from '../declaraciones-pdf/declaracion-pdf.service';
+import { respuestaPdf } from '../documentos/respuestas';
 import { SolicitudDto } from './dto/solicitud.dto';
 import { SolicitudService } from './solicitud.service';
 import { LIMITE_SOLICITUD } from './solicitud.tokens';
@@ -37,6 +39,12 @@ export class SolicitudController {
       if (estado === 404) this.limite.registrarFallo(ip, dto.email);
       throw error;
     }
+  }
+
+  /** PDF de la declaración del enlace (se muestra dentro de la página). */
+  @Get(':token/pdf')
+  async pdf(@Param('token') token: string) {
+    return respuestaPdf(await this.solicitudService.pdf(token), NOMBRE_PDF);
   }
 
   @Get(':token')

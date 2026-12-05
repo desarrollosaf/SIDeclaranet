@@ -5,8 +5,11 @@ import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { SolicitudDeclaracionReporte } from '../database/models/solicitud-declaracion-reporte.model';
 import { TipoMovimiento } from '../database/models/tipo-movimiento.model';
+import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
+import { CorreoService } from '../documentos/correo.service';
 import { AlmacenTokensService } from './almacen-tokens.service';
 import {
+  ASUNTO_SOLICITUD,
   MENSAJE_ENLACE_CADUCADO,
   MENSAJE_ENLACE_ENVIADO,
   MENSAJE_SIN_DECLARACION,
@@ -23,6 +26,8 @@ describe('SolicitudService', () => {
   const tipoModel = { findByPk: jest.fn() };
   const reporteModel = { create: jest.fn() };
   const tokens = { crear: jest.fn(), obtener: jest.fn() };
+  const correo = { enviar: jest.fn() };
+  const declaracionPdf = { generar: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -43,11 +48,19 @@ describe('SolicitudService', () => {
           useValue: reporteModel,
         },
         { provide: AlmacenTokensService, useValue: tokens },
+        { provide: CorreoService, useValue: correo },
+        { provide: DeclaracionPdfService, useValue: declaracionPdf },
       ],
     }).compile();
     service = modulo.get(SolicitudService);
     modulo.useLogger(false);
-    servidorModel.findOne.mockResolvedValue({ id: 5 });
+    servidorModel.findOne.mockResolvedValue({
+      id: 5,
+      nombre: 'ANA',
+      primerApellido: 'LOPEZ',
+      segundoApellido: null,
+    });
+    correo.enviar.mockResolvedValue({ simulado: true });
     declaracionModel.findOne.mockResolvedValue({ id: 77 });
     tokens.crear.mockReturnValue('tok123');
     reporteModel.create.mockResolvedValue({});
@@ -88,6 +101,23 @@ describe('SolicitudService', () => {
       expect(reporteModel.create).toHaveBeenCalledWith({ declaracionId: 77 });
       expect(respuesta.mensaje).toBe(MENSAJE_ENLACE_ENVIADO);
       expect(respuesta.enlaceDesarrollo).toMatch(/\/solicitud\/tok123$/);
+    });
+
+    it('manda el enlace por correo al correo personal', async () => {
+      await service.solicitar('ana@correo.com');
+      expect(correo.enviar).toHaveBeenCalledTimes(1);
+      const mensaje = correo.enviar.mock.calls[0][0];
+      expect(mensaje.para).toBe('ana@correo.com');
+      expect(mensaje.asunto).toBe(ASUNTO_SOLICITUD);
+      expect(mensaje.html).toContain('ANA LOPEZ');
+      expect(mensaje.html).toMatch(/\/solicitud\/tok123/);
+      expect(mensaje.html).toContain('Ver declaración');
+    });
+
+    it('no manda correo si no hay declaración enviada', async () => {
+      declaracionModel.findOne.mockResolvedValue(null);
+      await expect(service.solicitar('ana@correo.com')).rejects.toThrow();
+      expect(correo.enviar).not.toHaveBeenCalled();
     });
 
     it('no devuelve el enlace en producción', async () => {
@@ -154,6 +184,25 @@ describe('SolicitudService', () => {
         expect(detalle.tipoMovimiento).toBe(2);
         expect(detalle.fechaDeclaracion).toBeNull();
       });
+    });
+  });
+
+  describe('pdf', () => {
+    it('lanza 410 si el token no existe o caducó', async () => {
+      tokens.obtener.mockReturnValue(undefined);
+      await expect(service.pdf('malo')).rejects.toBeInstanceOf(GoneException);
+      expect(declaracionPdf.generar).not.toHaveBeenCalled();
+    });
+
+    it('genera el PDF del servidor y la declaración del token', async () => {
+      tokens.obtener.mockReturnValue({
+        declaracionId: 77,
+        servidorPublicoId: 5,
+      });
+      const buffer = Buffer.from('%PDF');
+      declaracionPdf.generar.mockResolvedValue(buffer);
+      await expect(service.pdf('ok')).resolves.toBe(buffer);
+      expect(declaracionPdf.generar).toHaveBeenCalledWith(5, 77);
     });
   });
 });

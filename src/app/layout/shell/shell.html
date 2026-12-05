@@ -40,6 +40,9 @@
               <span class="tm-et">Tema oscuro</span>
               <span class="sw" aria-hidden="true"></span>
             </button>
+            <a routerLink="/cambiar-contrasena" (click)="usuarioAbierto.set(false)"
+              >Cambiar contraseña</a
+            >
             <a href="#" (click)="$event.preventDefault(); logout()">Cerrar sesión</a>
           </div>
         </div>

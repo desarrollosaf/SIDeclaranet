@@ -26,6 +26,13 @@ export class SolicitudService {
     return this.http.post<RespuestaSolicitud>(this.url, { email });
   }
 
+  /** PDF de la declaración del enlace. */
+  pdf(token: string): Observable<Blob> {
+    return this.http.get(`${this.url}/${encodeURIComponent(token)}/pdf`, {
+      responseType: 'blob',
+    });
+  }
+
   detalle(token: string): Observable<DetalleSolicitud> {
     return this.http.get<DetalleSolicitud>(`${this.url}/${encodeURIComponent(token)}`);
   }

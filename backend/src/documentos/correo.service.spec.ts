@@ -30,7 +30,11 @@ describe('CorreoService', () => {
       const servicio = new CorreoService(
         configCon({ ENVIOS_HABILITADOS: 'true', MAIL_HOST: 'smtp.local' }),
       );
-      const r = await servicio.enviar({ para: 'a@b.mx', asunto: 'x', html: 'x' });
+      const r = await servicio.enviar({
+        para: 'a@b.mx',
+        asunto: 'x',
+        html: 'x',
+      });
       expect(r).toEqual({ simulado: true, capturado: false });
       expect(sendMail).not.toHaveBeenCalled();
     } finally {

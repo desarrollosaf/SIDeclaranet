@@ -13,6 +13,7 @@ import { DeclaracionesPdfModule } from './declaraciones-pdf/declaraciones-pdf.mo
 import { FiscalModule } from './fiscal/fiscal.module';
 import { AclaracionesModule } from './aclaraciones/aclaraciones.module';
 import { InteresesModule } from './intereses/intereses.module';
+import { ContrasenaModule } from './contrasena/contrasena.module';
 
 interface MysqlConnectionConfig {
   host: string;
@@ -77,6 +78,7 @@ function dialectOptions(config: ConfigService) {
     FiscalModule,
     AclaracionesModule,
     InteresesModule,
+    ContrasenaModule,
   ],
 })
 export class AppModule {}

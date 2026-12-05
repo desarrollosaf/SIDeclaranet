@@ -102,7 +102,8 @@ export class CorreoService {
       if (captura) {
         // Buzón local de pruebas (Mailpit): el correo se ve en su web y nunca sale a internet.
         await captura.sendMail({
-          from: this.config.get<string>('MAIL_FROM') || 'declaranet@pruebas.local',
+          from:
+            this.config.get<string>('MAIL_FROM') || 'declaranet@pruebas.local',
           to: mensaje.para,
           subject: mensaje.asunto,
           html: mensaje.html,

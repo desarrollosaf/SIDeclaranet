@@ -1,0 +1,96 @@
+<app-acceso-layout activa="acceso">
+  <header class="hero">
+    <h1 class="hero__titulo">Cambia tu contraseña</h1>
+  </header>
+
+  <div class="acceso" role="region" aria-label="Cambiar contraseña">
+    @if (cargando()) {
+      <div class="estado"><span class="spinner" aria-hidden="true"></span> Validando enlace…</div>
+    } @else if (errorEnlace()) {
+      <div class="auth-error" role="alert">{{ errorEnlace() }}</div>
+      <a class="submit submit--enlace" routerLink="/recuperar-contrasena">Solicitar un nuevo enlace</a>
+    } @else {
+      <p class="cuenta">Cuenta: <strong>{{ email() }}</strong></p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span class="field__label">Contraseña (mínimo 8 caracteres)</span>
+          <span class="field__control" [class.field__control--error]="invalido('password')">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="••••••••"
+              [attr.aria-invalid]="invalido('password')"
+            />
+            <button
+              type="button"
+              class="field__toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.5 3.4M7.4 7.5C5.3 8.9 3.7 10.9 3 12c1.6 2.9 5 7 9 7 1.5 0 2.9-.4 4.1-1.1M16.8 16.9C18.7 15.5 20.2 13.6 21 12c-1.7-3-5-7-9-7-.9 0-1.7.1-2.5.4"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 12c1.7-3 5-7 9-7s7.3 4 9 7c-1.7 3-5 7-9 7s-7.3-4-9-7Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              }
+            </button>
+          </span>
+          @if (error('password'); as mensaje) {
+            <span class="field__error" role="alert">{{ mensaje }}</span>
+          }
+        </label>
+
+        <label class="field">
+          <span class="field__label">Confirmar contraseña</span>
+          <span
+            class="field__control"
+            [class.field__control--error]="invalido('confirmarPassword')"
+          >
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="confirmarPassword"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="••••••••"
+              [attr.aria-invalid]="invalido('confirmarPassword')"
+            />
+          </span>
+          @if (error('confirmarPassword'); as mensaje) {
+            <span class="field__error" role="alert">{{ mensaje }}</span>
+          }
+        </label>
+
+        @if (authMessage()) {
+          <div class="auth-error" role="alert">{{ authMessage() }}</div>
+        }
+
+        <button type="submit" class="submit" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Guardando…</span>
+          } @else {
+            <span>Restablecer contraseña</span>
+          }
+        </button>
+
+        <a class="volver" routerLink="/login">Volver a iniciar sesión</a>
+      </form>
+    }
+  </div>
+</app-acceso-layout>
