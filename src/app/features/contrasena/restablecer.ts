@@ -55,8 +55,7 @@ export class Restablecer {
           this.contrasenaService.verificar(token).pipe(
             catchError((err: HttpErrorResponse) => {
               this.errorEnlace.set(
-                mensajeDeError(err) ??
-                  'No se pudo validar el enlace. Intenta de nuevo más tarde.',
+                mensajeDeError(err) ?? 'No se pudo validar el enlace. Intenta de nuevo más tarde.',
               );
               return of(null);
             }),
@@ -79,9 +78,7 @@ export class Restablecer {
     const c = this.form.controls[campo];
     if (!c.errors || !(c.touched || c.dirty)) return '';
     if (c.hasError('required'))
-      return campo === 'password'
-        ? 'La contraseña es obligatoria.'
-        : 'Confirma la contraseña.';
+      return campo === 'password' ? 'La contraseña es obligatoria.' : 'Confirma la contraseña.';
     if (c.hasError('minlength')) return 'La contraseña debe tener al menos 8 caracteres.';
     if (c.hasError('maxlength')) return 'La contraseña es demasiado larga.';
     return 'Las contraseñas no coinciden.';

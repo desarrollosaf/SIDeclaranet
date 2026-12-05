@@ -20,9 +20,7 @@ export class ContrasenaService {
   }
 
   verificar(token: string): Observable<{ email: string }> {
-    return this.http.get<{ email: string }>(
-      `${this.url}/restablecer/${encodeURIComponent(token)}`,
-    );
+    return this.http.get<{ email: string }>(`${this.url}/restablecer/${encodeURIComponent(token)}`);
   }
 
   restablecer(

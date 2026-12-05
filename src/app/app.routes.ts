@@ -51,7 +51,9 @@ export const routes: Routes = [
       {
         path: 'cambiar-contrasena',
         loadChildren: () =>
-          import('./features/contrasena/contrasena.routes').then((m) => m.CAMBIAR_CONTRASENA_ROUTES),
+          import('./features/contrasena/contrasena.routes').then(
+            (m) => m.CAMBIAR_CONTRASENA_ROUTES,
+          ),
       },
     ],
   },

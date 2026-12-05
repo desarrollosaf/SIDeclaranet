@@ -8,9 +8,13 @@
       <div class="estado"><span class="spinner" aria-hidden="true"></span> Validando enlace…</div>
     } @else if (errorEnlace()) {
       <div class="auth-error" role="alert">{{ errorEnlace() }}</div>
-      <a class="submit submit--enlace" routerLink="/recuperar-contrasena">Solicitar un nuevo enlace</a>
+      <a class="submit submit--enlace" routerLink="/recuperar-contrasena"
+        >Solicitar un nuevo enlace</a
+      >
     } @else {
-      <p class="cuenta">Cuenta: <strong>{{ email() }}</strong></p>
+      <p class="cuenta">
+        Cuenta: <strong>{{ email() }}</strong>
+      </p>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <label class="field">
           <span class="field__label">Contraseña (mínimo 8 caracteres)</span>

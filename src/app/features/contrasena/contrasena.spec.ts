@@ -47,7 +47,10 @@ describe('Olvide', () => {
 
   it('envía el correo y muestra el mensaje y el enlace de desarrollo', () => {
     servicio.olvide.mockReturnValue(
-      of({ mensaje: 'Si el correo está registrado…', enlaceDesarrollo: 'http://x/restablecer-contrasena/abc' }),
+      of({
+        mensaje: 'Si el correo está registrado…',
+        enlaceDesarrollo: 'http://x/restablecer-contrasena/abc',
+      }),
     );
     const fixture = TestBed.createComponent(Olvide);
     fixture.detectChanges();

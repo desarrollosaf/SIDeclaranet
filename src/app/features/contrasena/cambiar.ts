@@ -53,7 +53,9 @@ export class CambiarContrasena {
     if (!c.errors || !(c.touched || c.dirty)) return '';
     if (c.hasError('required')) {
       if (campo === 'actual') return 'La contraseña actual es obligatoria.';
-      return campo === 'password' ? 'La contraseña nueva es obligatoria.' : 'Confirma la contraseña.';
+      return campo === 'password'
+        ? 'La contraseña nueva es obligatoria.'
+        : 'Confirma la contraseña.';
     }
     if (c.hasError('minlength')) return 'La contraseña debe tener al menos 8 caracteres.';
     if (c.hasError('maxlength')) return 'La contraseña es demasiado larga.';

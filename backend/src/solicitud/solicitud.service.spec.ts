@@ -6,7 +6,10 @@ import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { SolicitudDeclaracionReporte } from '../database/models/solicitud-declaracion-reporte.model';
 import { TipoMovimiento } from '../database/models/tipo-movimiento.model';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
-import { CorreoService } from '../documentos/correo.service';
+import {
+  CorreoService,
+  type MensajeCorreo,
+} from '../documentos/correo.service';
 import { AlmacenTokensService } from './almacen-tokens.service';
 import {
   ASUNTO_SOLICITUD,
@@ -106,7 +109,9 @@ describe('SolicitudService', () => {
     it('manda el enlace por correo al correo personal', async () => {
       await service.solicitar('ana@correo.com');
       expect(correo.enviar).toHaveBeenCalledTimes(1);
-      const mensaje = correo.enviar.mock.calls[0][0];
+      const mensaje = (
+        correo.enviar.mock.calls as unknown[][]
+      )[0][0] as MensajeCorreo;
       expect(mensaje.para).toBe('ana@correo.com');
       expect(mensaje.asunto).toBe(ASUNTO_SOLICITUD);
       expect(mensaje.html).toContain('ANA LOPEZ');

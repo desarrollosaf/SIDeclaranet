@@ -49,9 +49,7 @@ describe('SolicitudDetalle', () => {
     servicio.detalle.mockReturnValue(
       of({ declaracionId: 1, fechaDeclaracion: null, tipoMovimiento: 'INICIAL', nombre: 'ANA' }),
     );
-    servicio.pdf.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 500 })),
-    );
+    servicio.pdf.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
     const el = await crear();
     expect(el.querySelector('.auth-error')?.textContent).toContain('No se pudo generar el PDF');
     expect(el.querySelector('iframe')).toBeNull();

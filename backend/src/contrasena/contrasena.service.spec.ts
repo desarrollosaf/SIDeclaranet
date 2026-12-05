@@ -18,6 +18,11 @@ import {
   MENSAJE_OLVIDE,
   MENSAJE_RESTABLECIDA,
 } from './contrasena.service';
+import type { MensajeCorreo } from '../documentos/correo.service';
+
+/** Primer argumento de la llamada `i` de un mock, con tipo. */
+const argumento = <T>(fn: jest.Mock, i = 0): T =>
+  (fn.mock.calls as unknown[][])[i][0] as T;
 
 describe('ContrasenaService', () => {
   const entorno = process.env.NODE_ENV;
@@ -86,12 +91,16 @@ describe('ContrasenaService', () => {
         { usadoEn: ahora },
         { where: { userId: 9, usadoEn: null } },
       );
-      const creado = restablecimientoModel.create.mock.calls[0][0];
+      const creado = argumento<{
+        userId: number;
+        tokenHash: string;
+        expiraEn: Date;
+      }>(restablecimientoModel.create);
       expect(creado.userId).toBe(9);
       expect(creado.tokenHash).toBe(hashToken(token));
       expect(creado.tokenHash).not.toContain(token);
       expect(creado.expiraEn).toEqual(new Date(ahora.getTime() + 60 * 60_000));
-      const mensaje = correo.enviar.mock.calls[0][0];
+      const mensaje = argumento<MensajeCorreo>(correo.enviar);
       expect(mensaje.para).toBe('ana@correo.com');
       expect(mensaje.asunto).toBe(ASUNTO_RESTABLECER);
       expect(mensaje.html).toContain('ANA LOPEZ');
@@ -108,9 +117,9 @@ describe('ContrasenaService', () => {
       });
       const r = await servicio.solicitar('a@b.mx', ahora);
       expect(r).toEqual({ mensaje: MENSAJE_OLVIDE });
-      expect(restablecimientoModel.create.mock.calls[0][0].expiraEn).toEqual(
-        new Date(ahora.getTime() + 15 * 60_000),
-      );
+      expect(
+        argumento<{ expiraEn: Date }>(restablecimientoModel.create).expiraEn,
+      ).toEqual(new Date(ahora.getTime() + 15 * 60_000));
     });
   });
 
@@ -128,7 +137,9 @@ describe('ContrasenaService', () => {
       await expect(servicio.verificar('tok', ahora)).resolves.toEqual({
         email: 'a***@correo.com',
       });
-      const where = restablecimientoModel.findOne.mock.calls[0][0].where;
+      const { where } = argumento<{
+        where: { tokenHash: string; usadoEn: unknown };
+      }>(restablecimientoModel.findOne);
       expect(where.tokenHash).toBe(hashToken('tok'));
       expect(where.usadoEn).toBeNull();
     });
@@ -172,7 +183,9 @@ describe('ContrasenaService', () => {
         { usadoEn: ahora },
         { where: { id: 1, usadoEn: null } },
       );
-      const [{ password }, { where }] = userModel.update.mock.calls[0];
+      const [{ password }, { where }] = (
+        userModel.update.mock.calls as unknown[][]
+      )[0] as [{ password: string }, { where: unknown }];
       expect(where).toEqual({ id: 9 });
       expect(password).not.toBe('nueva1234');
       await expect(bcrypt.compare('nueva1234', password)).resolves.toBe(true);
@@ -221,12 +234,15 @@ describe('ContrasenaService', () => {
       await expect(
         servicio.cambiar(9, 'actual123', 'nueva1234'),
       ).resolves.toEqual({ mensaje: MENSAJE_CAMBIADA });
-      const [{ password }] = userModel.update.mock.calls[0];
+      const [{ password }] = (
+        userModel.update.mock.calls as unknown[][]
+      )[0] as [{ password: string }];
       await expect(bcrypt.compare('nueva1234', password)).resolves.toBe(true);
-      expect(restablecimientoModel.update).toHaveBeenCalledWith(
-        { usadoEn: expect.any(Date) },
-        { where: { userId: 9, usadoEn: null } },
-      );
+      const [valores, opciones] = (
+        restablecimientoModel.update.mock.calls as unknown[][]
+      )[0] as [{ usadoEn: unknown }, unknown];
+      expect(valores.usadoEn).toBeInstanceOf(Date);
+      expect(opciones).toEqual({ where: { userId: 9, usadoEn: null } });
     });
   });
 
