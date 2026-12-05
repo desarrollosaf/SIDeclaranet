@@ -16,6 +16,10 @@ import {
 import { TABLAS_ENVIO } from './envio.tablas';
 
 type Fila = Record<string, unknown>;
+interface OpcionesConsulta {
+  replacements?: Record<string, unknown>;
+  transaction?: unknown;
+}
 
 describe('EnvioService', () => {
   let service: EnvioService;
@@ -24,7 +28,10 @@ describe('EnvioService', () => {
   const acceso = { obtenerPropia: jest.fn(), obtenerEditable: jest.fn() };
   const servidorModel = { findByPk: jest.fn() };
   const transaccion = { commit: jest.fn(), rollback: jest.fn() };
-  const conexion = { query: jest.fn(), transaction: jest.fn() };
+  const conexion = {
+    query: jest.fn<Promise<unknown>, [string, OpcionesConsulta?]>(),
+    transaction: jest.fn(),
+  };
 
   // Respuestas de las consultas SELECT según la tabla consultada.
   let general: Fila[];
@@ -46,7 +53,7 @@ describe('EnvioService', () => {
     ...extra,
   });
 
-  const sqls = () => conexion.query.mock.calls.map((c) => c[0] as string);
+  const sqls = () => conexion.query.mock.calls.map((c) => c[0]);
   const updates = () => sqls().filter((s) => s.trim().startsWith('UPDATE'));
 
   beforeEach(async () => {
@@ -119,6 +126,7 @@ describe('EnvioService', () => {
         enviada: true,
         fechaEnvio: '2026-05-02',
         horaEnvio: '10:20:30',
+        disponibleDesde: null,
         faltantes: [],
       });
       expect(conexion.query).not.toHaveBeenCalled();
@@ -294,17 +302,17 @@ describe('EnvioService', () => {
       const candado =
         conexion.query.mock.calls[
           conexion.query.mock.calls.findIndex((c) =>
-            (c[0] as string).includes('UPDATE declaraciones'),
+            c[0].includes('UPDATE declaraciones'),
           )
         ];
       expect(candado[0]).toContain('fecha_envio IS NULL');
-      expect(candado[1].replacements).toMatchObject({
+      expect(candado[1]?.replacements).toMatchObject({
         id: 10,
         enviada: 3,
         fecha: r.fechaEnvio,
         hora: r.horaEnvio,
       });
-      expect(candado[1].transaction).toBe(transaccion);
+      expect(candado[1]?.transaction).toBe(transaccion);
     });
 
     it('0 filas afectadas por el candado: 409 y rollback sin marcar tablas', async () => {
@@ -353,13 +361,13 @@ describe('EnvioService', () => {
       await service.enviar(10, 1);
       const marcados = conexion.query.mock.calls.slice(
         conexion.query.mock.calls.findIndex((c) =>
-          (c[0] as string).includes('UPDATE declaraciones'),
+          c[0].includes('UPDATE declaraciones'),
         ) + 1,
       );
       const [a, b] = marcados;
       expect(a[0]).toContain('SET tipo_operacion_id = :sinCambios');
       expect(a[0]).toContain('enviado = 1 AND tipo_operacion_id = :agregar');
-      expect(a[1].replacements).toMatchObject({ sinCambios: 3, agregar: 1 });
+      expect(a[1]?.replacements).toMatchObject({ sinCambios: 3, agregar: 1 });
       expect(b[0]).toContain('SET enviado = 1');
       expect(b[0]).not.toContain('tipo_operacion_id');
       // Tablas con borrado lógico solo marcan filas vigentes.

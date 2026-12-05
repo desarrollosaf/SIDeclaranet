@@ -73,6 +73,9 @@ export interface RespuestaEnvio {
 
 type Fila = Record<string, unknown>;
 
+const tieneTexto = (valor: unknown): boolean =>
+  typeof valor === 'string' && valor.trim() !== '';
+
 @Injectable()
 export class EnvioService {
   private readonly logger = new Logger(EnvioService.name);
@@ -135,7 +138,7 @@ export class EnvioService {
     const transaccion = await this.sequelize.transaction();
     try {
       // Las tablas son MyISAM: la transacción no protege, el candado es el UPDATE condicionado.
-      const afectadas = (await this.sequelize.query(
+      const afectadas = await this.sequelize.query(
         `UPDATE declaraciones
             SET estatus_declaracion_id = :enviada, fecha_envio = :fecha,
                 hora_envio = :hora, updated_at = NOW()
@@ -152,7 +155,7 @@ export class EnvioService {
           type: QueryTypes.BULKUPDATE,
           transaction: transaccion,
         },
-      )) as unknown as number;
+      );
       if (afectadas !== 1) {
         throw new ConflictException(MENSAJE_DECLARACION_ENVIADA);
       }
@@ -241,7 +244,7 @@ export class EnvioService {
       claves.add('declaracion-fiscal');
     } else if (
       Number(fiscal[0]['requiere_cargar_evidencia']) === 1 &&
-      String(fiscal[0]['ruta'] ?? '').trim() === ''
+      !tieneTexto(fiscal[0]['ruta'])
     ) {
       claves.add('declaracion-fiscal');
     }
@@ -342,9 +345,9 @@ export class EnvioService {
     sql: string,
     replacements: Record<string, unknown>,
   ): Promise<Fila[]> {
-    return this.sequelize.query(sql, {
+    return this.sequelize.query<Fila>(sql, {
       replacements,
       type: QueryTypes.SELECT,
-    }) as Promise<Fila[]>;
+    });
   }
 }
