@@ -15,7 +15,20 @@ export type TipoCampo =
 export interface CondicionVisible {
   campo: string;
   /** Se cumple si el valor del campo (comparado como texto) está en la lista. */
-  valores: (number | string | boolean)[];
+  valores?: (number | string | boolean)[];
+  /** Se cumple si el valor del campo (comparado como texto) NO está en la lista (vacío cuenta como distinto). */
+  distintoDe?: (number | string | boolean)[];
+  /** Se cumple si el campo tiene valor (no vacío ni solo espacios). */
+  noVacio?: boolean;
+}
+
+/** Evalúa una condición contra los valores actuales; si lleva varios criterios, todos deben cumplirse. */
+export function cumpleCondicion(cond: CondicionVisible, valores: Record<string, unknown>): boolean {
+  const actual = String(valores[cond.campo] ?? '').trim();
+  if (cond.valores && !cond.valores.some((v) => String(v) === actual)) return false;
+  if (cond.distintoDe && cond.distintoDe.some((v) => String(v) === actual)) return false;
+  if (cond.noVacio && actual === '') return false;
+  return true;
 }
 
 export interface OpcionFija {
@@ -52,8 +65,14 @@ export interface CampoSeccion {
   soloEnTipos?: number[];
   /** Valor de solo lectura tomado de `fijos`. */
   fijo?: string;
-  /** Dato no público (se resalta). */
+  /** Dato no público (se resalta siempre). */
   privado?: boolean;
+  /** Dato no público solo si se cumplen las condiciones (p. ej. titular distinto del declarante). */
+  privadoSi?: CondicionVisible | CondicionVisible[];
+  /** Valor inicial en altas (no al editar un registro ni al consultar). */
+  valorInicial?: string | number;
+  /** Etiqueta según el tipo de movimiento; si no hay una para el tipo, se usa `etiqueta`. */
+  etiquetaPorTipo?: Partial<Record<number, string>>;
   /** Fecha: permite elegir días futuros (por omisión solo hasta hoy). */
   permitirFuturos?: boolean;
   /** Para `calculado`: valor de solo lectura a partir de los demás valores. El servidor lo recalcula. */
@@ -93,6 +112,8 @@ export interface ConfigSeccion {
   instruccionesPorTipo?: Partial<Record<number, string>>;
   ayuda: string[];
   aviso?: string;
+  /** Resalta como no públicos todos los campos de la sección cuando se cumplen las condiciones (los que traen su propio `privadoSi` usan el suyo). */
+  privadoSi?: CondicionVisible | CondicionVisible[];
   /** Campos sueltos (primero) y luego los `grupos`. Pueden usarse ambos. */
   campos: CampoSeccion[];
   grupos?: GrupoCampos[];
@@ -147,4 +168,20 @@ export function textoPorTipo(
   tipo: number | null,
 ): string | undefined {
   return (tipo !== null ? porTipo?.[tipo] : undefined) ?? porDefecto;
+}
+
+/** Etiqueta del campo para el tipo de movimiento (la específica del tipo o, si no hay, la general). */
+export function etiquetaDeCampo(campo: CampoSeccion, tipo: number | null): string {
+  return textoPorTipo(campo.etiquetaPorTipo, campo.etiqueta, tipo) ?? campo.etiqueta;
+}
+
+/** Si el campo se resalta como no público con los valores actuales del formulario. */
+export function esPrivado(
+  campo: CampoSeccion,
+  config: ConfigSeccion,
+  valores: Record<string, unknown>,
+): boolean {
+  if (campo.privado) return true;
+  const conds = condiciones(campo.privadoSi ?? config.privadoSi);
+  return conds.length > 0 && conds.every((c) => cumpleCondicion(c, valores));
 }

@@ -4,6 +4,8 @@ import { ConfigSeccion } from './tipos';
 export const TOMA_DECISIONES: ConfigSeccion = {
   clave: 'toma-decisiones',
   titulo: '¿PARTICIPA EN LA TOMA DE DECISIONES DE ALGUNA DE ESTAS INSTITUCIONES?',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'tipoRelacionesId', noVacio: true, distintoDe: [1] },
   subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
   instrucciones:
     'Refiere a la condición de pertenencia formal del declarante a alguna institución y que cuente con poder de decisión en ella. Deberá reportar hasta los últimos dos años. Instituciones: organizaciones de la sociedad civil, organizaciones benéficas, partidos políticos, gremios / sindicatos, otro (especifique).',

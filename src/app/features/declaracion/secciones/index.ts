@@ -26,6 +26,9 @@ export {
   AVISO_NO_PUBLICO,
   SUBTITULO_PATRIMONIAL,
   condiciones,
+  cumpleCondicion,
+  esPrivado,
+  etiquetaDeCampo,
   textoPorTipo,
   todosLosCampos,
 } from './tipos';

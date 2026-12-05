@@ -2,7 +2,13 @@ import { DestroyRef, computed, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Observable, Subscription, distinctUntilChanged } from 'rxjs';
 import { OpcionCatalogo, RegistroSeccion } from '../../../core/services/secciones.service';
-import { CampoSeccion, ConfigSeccion, todosLosCampos } from '../secciones';
+import {
+  CampoSeccion,
+  ConfigSeccion,
+  esPrivado,
+  etiquetaDeCampo,
+  todosLosCampos,
+} from '../secciones';
 import { crearGrupo, sincronizarVisibilidad, valoresParaEnviar } from './formulario-seccion';
 
 /** Conjunto de campos visibles que se pintan juntos (con encabezado opcional). */
@@ -27,6 +33,8 @@ export interface ContextoFormulario {
 export class FormularioDinamico {
   readonly form = signal<FormGroup>(new FormGroup({}));
   readonly ocultos = signal<ReadonlySet<string>>(new Set());
+  /** Campos resaltados como no públicos según el valor actual (privadoSi). */
+  readonly privados = signal<ReadonlySet<string>>(new Set());
   readonly dependientes = signal<Record<string, OpcionCatalogo[]>>({});
 
   /** Todos los campos (sueltos y de grupos, con la visibilidad del grupo ya sumada). */
@@ -39,10 +47,19 @@ export class FormularioDinamico {
   readonly bloques = computed<BloqueCampos[]>(() => {
     const config = this.ctx.config();
     const ocultos = this.ocultos();
+    const privados = this.privados();
+    const tipo = this.ctx.tipoMovimientoId();
     if (!config) return [];
     const bloques: BloqueCampos[] = [];
     const agregar = (titulo: string | undefined, campos: CampoSeccion[]) => {
-      const visibles = campos.filter((c) => !ocultos.has(c.nombre));
+      // Se resuelven aquí la etiqueta por tipo de movimiento y el resaltado de privados.
+      const visibles = campos
+        .filter((c) => !ocultos.has(c.nombre))
+        .map((c) => ({
+          ...c,
+          etiqueta: etiquetaDeCampo(c, tipo),
+          privado: c.privado || privados.has(c.nombre),
+        }));
       if (visibles.length) bloques.push({ titulo, campos: visibles });
     };
     agregar(undefined, config.campos);
@@ -80,14 +97,27 @@ export class FormularioDinamico {
   }
 
   sincronizar(): void {
+    const grupo = this.form();
     this.ocultos.set(
       sincronizarVisibilidad(
-        this.form(),
+        grupo,
         this.campos(),
         this.ctx.tipoMovimientoId(),
         this.ctx.soloLectura(),
       ),
     );
+    const config = this.ctx.config();
+    if (!config) return;
+    const valores = grupo.getRawValue() as Record<string, unknown>;
+    const nuevos = new Set(
+      this.campos()
+        .filter((c) => esPrivado(c, config, valores))
+        .map((c) => c.nombre),
+    );
+    const previos = this.privados();
+    if (nuevos.size !== previos.size || [...nuevos].some((n) => !previos.has(n))) {
+      this.privados.set(nuevos);
+    }
   }
 
   /** Rellena con un registro sin limpiar los selects dependientes. */
@@ -102,9 +132,17 @@ export class FormularioDinamico {
     }
   }
 
-  /** Deja el formulario vacío (alta de un registro nuevo). */
-  vaciar(): void {
-    this.form().reset();
+  /** Deja el formulario vacío; en una alta (`alta`) pone los `valorInicial` de los campos. */
+  vaciar(alta = false): void {
+    const grupo = this.form();
+    grupo.reset();
+    if (alta) {
+      for (const campo of this.campos()) {
+        if (campo.valorInicial !== undefined) {
+          grupo.controls[campo.nombre]?.setValue(campo.valorInicial, { emitEvent: false });
+        }
+      }
+    }
     this.dependientes.set({});
     this.sincronizar();
   }

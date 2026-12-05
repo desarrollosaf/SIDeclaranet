@@ -2,9 +2,9 @@
   <header class="marco__encabezado">
     <div class="marco__titulos">
       <h1 class="marco__titulo">
-        Declaración
+        {{ titulo() }}
         @if (estado.resumen(); as r) {
-          de {{ r.tipoMovimiento }}
+          <strong>{{ r.tipoMovimiento }}</strong>
         }
       </h1>
       @if (estado.resumen(); as r) {

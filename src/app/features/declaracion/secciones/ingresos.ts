@@ -95,17 +95,21 @@ export const INGRESOS: ConfigSeccion = {
     },
     {
       nombre: 'nombreRazonSocial',
-      etiqueta: 'Nombre o razón social:',
+      etiqueta: 'Nombre o razón social: *',
       tipo: 'texto',
+      requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. DESARROLLO S.A DE C.V.',
+      visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
     },
     {
       nombre: 'tipoDeNegocio',
-      etiqueta: 'Tipo de negocio:',
+      etiqueta: 'Tipo de negocio: *',
       tipo: 'texto',
+      requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. DESARROLLO Y COMERCIALIZACIÓN DE SISTEMAS',
+      visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
     },
     {
       nombre: 'titulo22',
@@ -120,17 +124,23 @@ export const INGRESOS: ConfigSeccion = {
     },
     {
       nombre: 'tipoDeInstrumento',
-      etiqueta: 'Tipo de instrumento que generó el rendimiento o ganancia:',
+      etiqueta: 'Tipo de instrumento que generó el rendimiento o ganancia: *',
       tipo: 'select',
+      requerido: true,
       catalogo: 'tiposInstrumento',
+      visibleSi: { campo: 'ingresoPorActividadFinanciera', noVacio: true },
     },
     {
       nombre: 'especifiqueInstrumento',
-      etiqueta: 'Especifique:',
+      etiqueta: 'Especifique: *',
       tipo: 'texto',
+      requerido: true,
       maxLength: 255,
       placeholder: 'EJ. MONEDAS DIGITALES',
-      visibleSi: { campo: 'tipoDeInstrumento', valores: [7] },
+      visibleSi: [
+        { campo: 'ingresoPorActividadFinanciera', noVacio: true },
+        { campo: 'tipoDeInstrumento', valores: [7] },
+      ],
     },
     {
       nombre: 'titulo23',
@@ -148,8 +158,10 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'tipoDeServicio',
       etiqueta: 'Tipo de servicio prestado: *',
       tipo: 'texto',
+      requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. HORAS CLASE',
+      visibleSi: { campo: 'ingresoPorServiciosProfesionales', noVacio: true },
     },
     // La enajenación no existe en la declaración inicial.
     {
@@ -169,8 +181,10 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'tipoBienEnajenadoId',
       etiqueta: 'Tipo de bien enajenado: *',
       tipo: 'select',
+      requerido: true,
       catalogo: 'tiposBienEnajenado',
       ocultoEnTipos: [1],
+      visibleSi: { campo: 'ingresoEnajenacion', noVacio: true },
     },
     {
       nombre: 'tituloOtros4',
@@ -190,8 +204,10 @@ export const INGRESOS: ConfigSeccion = {
       etiqueta:
         'Especificar tipo de ingreso (Arrendamiento, regalía, sorteos, concursos, donaciones, seguros de vida, etc.): *',
       tipo: 'texto',
+      requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. HORAS CLASE',
+      visibleSi: { campo: 'ingresoOtros', noVacio: true },
     },
     {
       nombre: 'ingresoMensualSuma',

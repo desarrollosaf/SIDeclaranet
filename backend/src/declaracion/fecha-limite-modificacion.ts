@@ -35,3 +35,17 @@ export function textoFechaLimite(fecha: string): string {
   const [anio, mes, dia] = fecha.split('-').map(Number);
   return `${dia} de ${MESES[mes - 1]} de ${anio}`;
 }
+
+/**
+ * Fecha límite (YYYY-MM-DD) si es una modificación y hoy todavía es anterior; null si ya se
+ * puede enviar o ver. La comparten el envío y el PDF; la fecha viene de `modificacion.fechaLimite`.
+ */
+export function fechaLimitePendiente(
+  tipoMovimientoId: number | null | undefined,
+  fechaLimite: string | null | undefined,
+  hoy: string = hoyMexico(),
+): string | null {
+  return antesDeFechaLimite(tipoMovimientoId, fechaLimite, hoy)
+    ? (fechaLimite ?? null)
+    : null;
+}

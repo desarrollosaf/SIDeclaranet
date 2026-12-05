@@ -3,6 +3,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -10,7 +11,6 @@ import { DeclaracionAccesoService } from '../declaracion/declaracion-acceso.serv
 import {
   MENSAJE_ENVIO_EXITOSO,
   mensajeAntesDeFechaLimite,
-  VARIABLE_FECHA_LIMITE_MODIFICACION,
   EnvioService,
 } from './envio.service';
 import { TABLAS_ENVIO } from './envio.tablas';
@@ -23,7 +23,13 @@ interface OpcionesConsulta {
 
 describe('EnvioService', () => {
   let service: EnvioService;
-  const entorno = process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
+  // Fecha límite que devuelve el ConfigService simulado ('modificacion.fechaLimite').
+  let fechaLimite: string | null;
+  const config = {
+    get: jest.fn((clave: string) =>
+      clave === 'modificacion.fechaLimite' ? fechaLimite : undefined,
+    ),
+  };
 
   const acceso = { obtenerPropia: jest.fn(), obtenerEditable: jest.fn() };
   const servidorModel = { findByPk: jest.fn() };
@@ -58,7 +64,7 @@ describe('EnvioService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    delete process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
+    fechaLimite = null;
     general = [{ situacion_personal_id: 1 }];
     parejas = [{ id: 1 }];
     domicilio = [{ id: 1 }];
@@ -92,6 +98,7 @@ describe('EnvioService', () => {
         { provide: getConnectionToken('declaranet'), useValue: conexion },
         { provide: getModelToken(ServidorPublico), useValue: servidorModel },
         { provide: DeclaracionAccesoService, useValue: acceso },
+        { provide: ConfigService, useValue: config },
       ],
     }).compile();
     modulo.useLogger(false);
@@ -100,11 +107,6 @@ describe('EnvioService', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-    if (entorno === undefined) {
-      delete process.env[VARIABLE_FECHA_LIMITE_MODIFICACION];
-    } else {
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = entorno;
-    }
   });
 
   describe('estado', () => {
@@ -378,7 +380,7 @@ describe('EnvioService', () => {
       acceso.obtenerEditable.mockResolvedValue(
         declaracion({ tipoMovimientoId: 3 }),
       );
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      fechaLimite = '2999-05-01';
       const error = await service.enviar(10, 1).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(UnprocessableEntityException);
       expect(
@@ -386,7 +388,16 @@ describe('EnvioService', () => {
       ).toMatchObject({
         message: mensajeAntesDeFechaLimite('2999-05-01'),
         faltantes: [],
+        disponibleDesde: '2999-05-01',
       });
+      // La fecha va en texto, como el viejo.
+      expect(
+        (error as UnprocessableEntityException).getResponse(),
+      ).toMatchObject({
+        message:
+          'Podrá enviar su declaración de modificación a partir del 1 de mayo de 2999',
+      });
+      expect(config.get).toHaveBeenCalledWith('modificacion.fechaLimite');
       expect(updates()).toHaveLength(0);
     });
 
@@ -394,16 +405,16 @@ describe('EnvioService', () => {
       acceso.obtenerEditable.mockResolvedValue(
         declaracion({ tipoMovimientoId: 3 }),
       );
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2000-01-01';
+      fechaLimite = '2000-01-01';
       await expect(service.enviar(10, 1)).resolves.toMatchObject({
         mensaje: MENSAJE_ENVIO_EXITOSO,
       });
 
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '';
+      fechaLimite = null;
       await expect(service.enviar(10, 1)).resolves.toBeDefined();
 
       acceso.obtenerEditable.mockResolvedValue(declaracion());
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      fechaLimite = '2999-05-01';
       await expect(service.enviar(10, 1)).resolves.toBeDefined();
     });
 
@@ -411,7 +422,7 @@ describe('EnvioService', () => {
       acceso.obtenerPropia.mockResolvedValue(
         declaracion({ tipoMovimientoId: 3 }),
       );
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] = '2999-05-01';
+      fechaLimite = '2999-05-01';
       expect((await service.estado(10, 1)).disponibleDesde).toBe('2999-05-01');
     });
   });

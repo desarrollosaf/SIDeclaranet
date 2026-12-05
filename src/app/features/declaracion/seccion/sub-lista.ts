@@ -123,7 +123,7 @@ export class SubLista {
   protected agregar(): void {
     this.enEdicion.set(null);
     this.errores.set([]);
-    this.formulario.vaciar();
+    this.formulario.vaciar(true);
     this.modalAbierto.set(true);
   }
 

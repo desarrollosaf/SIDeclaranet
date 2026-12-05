@@ -1,5 +1,9 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
 
+// Como en el sistema viejo: primaria, secundaria y bachillerato no piden carrera; «cursando» no tiene documento.
+const NIVELES_SIN_CARRERA = [1, 2, 3];
+const ESTATUS_CURSANDO = 1;
+
 export const DATOS_CURRICULARES: ConfigSeccion = {
   clave: 'datos-curriculares',
   titulo: 'Datos curriculares del declarante',
@@ -48,7 +52,7 @@ export const DATOS_CURRICULARES: ConfigSeccion = {
       requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. LICENCIATURA EN DERECHO',
-      visibleSi: { campo: 'nivelId', valores: [4, 5, 6, 7, 8] },
+      visibleSi: { campo: 'nivelId', distintoDe: NIVELES_SIN_CARRERA },
     },
     {
       nombre: 'estatusId',
@@ -64,14 +68,14 @@ export const DATOS_CURRICULARES: ConfigSeccion = {
       tipo: 'select',
       requerido: true,
       catalogo: 'documentos',
-      visibleSi: { campo: 'estatusId', valores: [2, 3] },
+      visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
     },
     {
       nombre: 'fechaDocumento',
       etiqueta: 'Fecha de obtención del documento: *',
       tipo: 'fecha',
       requerido: true,
-      visibleSi: { campo: 'estatusId', valores: [2, 3] },
+      visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
     },
     {
       nombre: 'lugarUbicacionId',

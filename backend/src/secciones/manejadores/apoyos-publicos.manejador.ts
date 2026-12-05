@@ -26,7 +26,8 @@ import {
 } from './intereses-a.comun';
 import { ManejadorTabla } from './manejador-tabla.base';
 
-// «Titular del apoyo» no ofrece el id 19 (como el formulario viejo).
+// Decisión P5: titular del apoyo = parentesco_relaciones (formulario, index y PDF viejos; beneficiarios_programas no se usa).
+// No ofrece el id 19 (como el formulario viejo).
 const TITULAR_EXCLUIDO = [19];
 
 // Apoyos o beneficios públicos (múltiple), tabla apoyo_beneficio.

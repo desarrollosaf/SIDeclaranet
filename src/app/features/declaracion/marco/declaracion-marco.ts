@@ -56,6 +56,13 @@ export class DeclaracionMarco {
     })).filter((g) => g.secciones.length > 0),
   );
 
+  /** Como el encabezado del sistema viejo: el tipo 5 es solo de intereses. */
+  protected readonly titulo = computed(() =>
+    this.estado.resumen()?.tipoMovimientoId === 5
+      ? 'Declaración de Intereses'
+      : 'Declaración de Situación Patrimonial y de Intereses',
+  );
+
   protected readonly porcentaje = computed(() => {
     const { hechas, total } = this.estado.avance();
     return total ? Math.round((hechas / total) * 100) : 0;

@@ -231,7 +231,7 @@ export class Seccion {
     if (!this.config()) return;
     this.registroEnEdicion.set(null);
     this.erroresServidor.set([]);
-    this.formulario.vaciar();
+    this.formulario.vaciar(true);
     this.modalAbierto.set(true);
   }
 

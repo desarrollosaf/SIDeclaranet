@@ -1,5 +1,5 @@
 import {
-  ADQUISICION_CON_PAGO,
+  ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
   MSG_RFC_10_13,
   MSG_RFC_FISICA,
@@ -18,12 +18,14 @@ import {
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
 // tipo_inmuebles: 8 terreno (no tiene construcción) y 9 «otros (especifique)».
-const INMUEBLES_CON_CONSTRUCCION = [1, 2, 3, 4, 5, 6, 7, 9];
+const INMUEBLE_TERRENO = 8;
 const INMUEBLE_OTRO = 9;
 
 export const BIENES_INMUEBLES: ConfigSeccion = {
   clave: 'bienes-inmuebles',
   titulo: 'Bienes inmuebles',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   aviso: avisoBienes('bienes'),
   instruccionesPorTipo: {
@@ -183,7 +185,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           placeholder: 'P. EJ. 30',
-          visibleSi: { campo: 'tipoInmuebleId', valores: INMUEBLES_CON_CONSTRUCCION },
+          visibleSi: { campo: 'tipoInmuebleId', distintoDe: [INMUEBLE_TERRENO] },
         },
         {
           nombre: 'unidadMedidaConstruccionId',
@@ -191,7 +193,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'unidadesMedida',
-          visibleSi: { campo: 'tipoInmuebleId', valores: INMUEBLES_CON_CONSTRUCCION },
+          visibleSi: { campo: 'tipoInmuebleId', distintoDe: [INMUEBLE_TERRENO] },
         },
         {
           nombre: 'formaAdquisicionId',
@@ -206,7 +208,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'formasPago',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
       ],
     },
@@ -281,7 +283,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'moneda',
           requerido: true,
           placeholder: 'P. EJ. 100000.00 MXN',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'valorConformeId',
@@ -296,7 +298,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'monedas',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'fechaAdquisicion',

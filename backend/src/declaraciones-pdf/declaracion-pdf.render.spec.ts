@@ -663,6 +663,35 @@ describe('correcciones de errores del sistema anterior', () => {
     );
   });
 
+  it('P5. la institución de la participación sale de tipo_instituciones, el catálogo que guarda el formulario', () => {
+    expect(
+      CATALOGO['ParticipacionDeclaracion'].relaciones['institucion'],
+    ).toMatchObject({
+      destino: 'tipoInstitucion',
+      claveLocal: 'institucion_participacion_id',
+    });
+    expect(CATALOGO['tipoInstitucion'].tabla).toBe('tipo_instituciones');
+    const participacion = modelo(
+      'ParticipacionDeclaracion',
+      { frecuencia_anual: 3 },
+      {
+        participacion_economica: cat('TITULAR'),
+        institucion: modelo('tipoInstitucion', {
+          valor: 'asociaciones civiles',
+        }),
+      },
+    );
+    for (const vista of ['index', 'indexc'] as const) {
+      const t = texto(
+        render(
+          vista,
+          declaracion(1, { participaciones: lista(participacion) }),
+        ),
+      );
+      expect(t).toContain('ASOCIACIONES CIVILES');
+    }
+  });
+
   it('2. toma la aclaración del primer registro que la tenga, no solo del primero', () => {
     const a = armarAclaraciones(
       base({

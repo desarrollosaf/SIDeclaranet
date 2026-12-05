@@ -8,7 +8,7 @@ import {
 } from '@angular/forms';
 import { sinEtiquetas } from '../../../shared/utils/validadores';
 import { OpcionCatalogo, RegistroSeccion } from '../../../core/services/secciones.service';
-import { CampoSeccion, condiciones } from '../secciones';
+import { CampoSeccion, condiciones, cumpleCondicion } from '../secciones';
 
 const MONEDA = /^\d+(\.\d{1,2})?$/;
 
@@ -69,9 +69,7 @@ export function camposOcultos(
     }
     // Todas las condiciones deben cumplirse.
     if (!oculto) {
-      oculto = !condiciones(campo.visibleSi).every((cond) =>
-        cond.valores.some((v) => String(v) === String(actuales[cond.campo] ?? '')),
-      );
+      oculto = !condiciones(campo.visibleSi).every((cond) => cumpleCondicion(cond, actuales));
     }
     if (oculto) {
       ocultos.add(campo.nombre);

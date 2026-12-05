@@ -24,8 +24,8 @@ export const TIPO_PERSONA_FISICA = 1;
 export const TIPO_PERSONA_MORAL = 2;
 /** relacion_transmisores: «otro (especifique)». */
 export const RELACION_OTRO = 20;
-/** forma_adquisiciones con pago (las 3 donación, 4 herencia y 5 permuta no piden pago, valor ni moneda). */
-export const ADQUISICION_CON_PAGO = [1, 2, 6, 7];
+/** forma_adquisiciones sin pago: 3 donación, 4 herencia y 5 permuta no piden forma de pago, valor ni moneda. */
+export const ADQUISICION_SIN_PAGO = [3, 4, 5];
 /** titular_bienes: copropiedad con terceros. */
 export const TITULAR_TERCERO = 6;
 /** titular_inversiones: copropiedad con terceros. */

@@ -1,5 +1,5 @@
 import {
-  ADQUISICION_CON_PAGO,
+  ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
   MSG_RFC_10_13,
   MSG_RFC_FISICA,
@@ -17,13 +17,17 @@ import {
 } from './bienes-comun';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
+// tipo_monedas.id del peso mexicano (101).
+const MONEDA_MXN = 101;
+
 // tipo_bien_bienes_muebles: 6 «otros (especifique)» (pide «Especifique» en lugar de la descripción).
 const MUEBLE_OTRO = 6;
-const MUEBLES_CON_DESCRIPCION = [1, 2, 3, 4, 5];
 
 export const BIENES_MUEBLES: ConfigSeccion = {
   clave: 'bienes-muebles',
   titulo: 'Bienes muebles',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularBienId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   aviso: avisoBienes('bienes'),
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los bienes muebles', 'los de su pareja'),
@@ -211,7 +215,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           requerido: true,
           ancho: 'completo',
           placeholder: 'P. EJ. DESCRIPCIÓN',
-          visibleSi: { campo: 'tipoBienId', valores: MUEBLES_CON_DESCRIPCION },
+          visibleSi: { campo: 'tipoBienId', distintoDe: [MUEBLE_OTRO] },
         },
         {
           nombre: 'formaAdquisicionId',
@@ -226,7 +230,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'formasPago',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'valorAdquisicion',
@@ -234,7 +238,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'moneda',
           requerido: true,
           placeholder: 'P. EJ. 100000.00 MXN',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'tipoMonedaId',
@@ -242,7 +246,9 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'monedas',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
+          // MXN, como el viejo (solo en altas).
+          valorInicial: MONEDA_MXN,
         },
         {
           nombre: 'fechaAdquisicion',

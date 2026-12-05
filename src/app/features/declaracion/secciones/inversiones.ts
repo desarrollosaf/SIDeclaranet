@@ -13,15 +13,6 @@ import {
 } from './bienes-comun';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
-// El saldo se llama distinto según el movimiento (a la fecha de ingreso, al 31 de diciembre del año
-// anterior o a la fecha de conclusión); la etiqueta del campo es una sola y el texto va en las instrucciones.
-const NOTA_SALDO: Record<number, string> = {
-  1: 'Saldo a la fecha de ingreso.',
-  2: 'Saldo a la fecha de ingreso.',
-  3: 'Saldo al 31 de diciembre del año anterior.',
-  4: 'Saldo a la fecha de conclusión.',
-  5: 'Saldo a la fecha de conclusión.',
-};
 const BASE = instruccionesBienes(
   'CADA UNA de las inversiones, cuentas bancarias y otro tipo de valores',
   'las de su pareja',
@@ -30,11 +21,11 @@ const BASE = instruccionesBienes(
 export const INVERSIONES: ConfigSeccion = {
   clave: 'inversiones',
   titulo: 'Inversiones, cuentas bancarias y otro tipo de valores / activos',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularInversionId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   aviso: avisoBienes('inversiones'),
-  instruccionesPorTipo: Object.fromEntries(
-    Object.entries(BASE).map(([tipo, texto]) => [tipo, `${texto} ${NOTA_SALDO[Number(tipo)]}`]),
-  ),
+  instruccionesPorTipo: BASE,
   ayuda: [
     'El declarante reportará toda la información relacionada con sus inversiones, cuentas bancarias o algún otro tipo de valor que forme parte de sus activos.',
     'Tipo de inversión / activo. Elegir del catálogo la inversión, la cuenta o el valor a reportar, dependiendo la elección deberá señalar número de cuenta, número de contrato o número de póliza.',
@@ -203,7 +194,13 @@ export const INVERSIONES: ConfigSeccion = {
         },
         {
           nombre: 'saldoALaFecha',
-          etiqueta: 'Saldo: *',
+          etiqueta: 'Saldo a la fecha de conclusión: *',
+          // Como el viejo: el nombre del saldo cambia según el tipo de movimiento.
+          etiquetaPorTipo: {
+            1: 'Saldo a la fecha de ingreso: *',
+            2: 'Saldo a la fecha de ingreso: *',
+            3: 'Saldo al 31 de diciembre del año anterior: *',
+          },
           tipo: 'moneda',
           requerido: true,
           placeholder: 'P. EJ. $50000 MXN',

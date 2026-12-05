@@ -74,4 +74,18 @@ describe('DeclaracionMarco', () => {
     expect(pdf).toHaveBeenCalledWith(5);
     expect(abrir).toHaveBeenCalledWith('blob:x', '_blank');
   });
+
+  it('el título es el del sistema viejo: patrimonial y de intereses, con el tipo (y de intereses solo en el tipo 5)', () => {
+    const el = crear({ tipoMovimientoId: 3, tipoMovimiento: 'Modificación', estatus: 'Pendiente' });
+    const h1 = el.querySelector('h1')!;
+    expect(h1.textContent).toContain('Declaración de Situación Patrimonial y de Intereses');
+    expect(h1.querySelector('strong')?.textContent).toBe('Modificación');
+    expect(el.querySelector('.marco__meta')?.textContent).toContain('Pendiente');
+  });
+
+  it('el tipo 5 se titula Declaración de Intereses', () => {
+    const el = crear({ tipoMovimientoId: 5, tipoMovimiento: 'Intereses', estatus: 'Pendiente' });
+    expect(el.querySelector('h1')?.textContent).toContain('Declaración de Intereses');
+    expect(el.querySelector('h1')?.textContent).not.toContain('Patrimonial');
+  });
 });

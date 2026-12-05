@@ -1,5 +1,8 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
 
+// tipo_monedas.id del peso mexicano (101).
+const MONEDA_MXN = 101;
+
 // Donativos (donativos/*): intereses, múltiple. Todo el formulario viejo va resaltado.
 export const DONATIVOS: ConfigSeccion = {
   clave: 'donativos',
@@ -110,6 +113,8 @@ export const DONATIVOS: ConfigSeccion = {
       requerido: true,
       catalogo: 'monedas',
       privado: true,
+      // MXN, como el viejo (solo en altas).
+      valorInicial: MONEDA_MXN,
     },
     {
       nombre: 'observaciones',

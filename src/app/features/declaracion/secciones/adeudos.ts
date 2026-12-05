@@ -10,6 +10,8 @@ const INSTRUCCION = (cuando: string) =>
 export const ADEUDOS: ConfigSeccion = {
   clave: 'adeudos',
   titulo: 'Adeudos / Pasivos',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularAdeudoId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   instruccionesPorTipo: {
     1: INSTRUCCION('a la fecha DE INGRESO'),
@@ -107,11 +109,14 @@ export const ADEUDOS: ConfigSeccion = {
       catalogo: 'monedas',
     },
     {
-      // El viejo cambiaba la etiqueta según el tipo de movimiento ("a la fecha de ingreso",
-      // "al 31 de diciembre del año inmediato anterior", "a la fecha de conclusión"): aquí va
-      // en las instrucciones de la sección.
+      // Como el viejo: el nombre del saldo cambia según el tipo de movimiento.
       nombre: 'saldoInsoluto',
-      etiqueta: 'Saldo insoluto: *',
+      etiqueta: 'Saldo insoluto (a la fecha de conclusión): *',
+      etiquetaPorTipo: {
+        1: 'Saldo insoluto (a la fecha de ingreso): *',
+        2: 'Saldo insoluto (a la fecha de ingreso): *',
+        3: 'Saldo insoluto (al 31 de diciembre del año inmediato anterior): *',
+      },
       tipo: 'numero',
       requerido: true,
       maxLength: 9,

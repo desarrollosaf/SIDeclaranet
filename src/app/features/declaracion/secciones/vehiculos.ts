@@ -1,5 +1,5 @@
 import {
-  ADQUISICION_CON_PAGO,
+  ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
   MSG_RFC_10_13,
   MSG_RFC_FISICA,
@@ -23,6 +23,8 @@ const VEHICULO_OTRO = 4;
 export const VEHICULOS: ConfigSeccion = {
   clave: 'vehiculos',
   titulo: 'Vehículos',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   aviso: avisoBienes('vehículos'),
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los vehículos', 'las de su pareja'),
@@ -281,7 +283,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'formasPago',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'valor',
@@ -289,7 +291,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'moneda',
           requerido: true,
           placeholder: 'P. EJ. 100000.00 MXN',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'monedaId',
@@ -297,7 +299,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'select',
           requerido: true,
           catalogo: 'monedas',
-          visibleSi: { campo: 'formaAdquisicionId', valores: ADQUISICION_CON_PAGO },
+          visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
           nombre: 'fecha',

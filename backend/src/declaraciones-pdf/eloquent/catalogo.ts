@@ -80,6 +80,17 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       claveDestino: 'id',
     },
   ],
+  // El formulario guarda ids de tipo_instituciones (no de instituciones_participaciones, que usaba
+  // la relación vieja y mostraba otro texto): el PDF lee el mismo catálogo que el formulario.
+  ParticipacionDeclaracion: [
+    {
+      nombre: 'institucion',
+      tipo: 'belongsTo',
+      destino: 'tipoInstitucion',
+      claveLocal: 'institucion_participacion_id',
+      claveDestino: 'id',
+    },
+  ],
   Representacion: [
     {
       nombre: 'titular',

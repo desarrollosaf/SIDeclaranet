@@ -105,8 +105,8 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. CHEQUE',
-      // La forma de recepción es monetario (1) o en especie (2).
-      visibleSi: { campo: 'formaRecepcionId', valores: [2] },
+      // Como el viejo: cualquier forma de recepción distinta de monetario (1) es en especie.
+      visibleSi: { campo: 'formaRecepcionId', noVacio: true, distintoDe: [1] },
     },
     {
       nombre: 'montoMensual',

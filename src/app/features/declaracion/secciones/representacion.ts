@@ -5,6 +5,8 @@ import { ConfigSeccion } from './tipos';
 export const REPRESENTACION: ConfigSeccion = {
   clave: 'representacion',
   titulo: 'REPRESENTACIÓN',
+  // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
+  privadoSi: { campo: 'titularId', noVacio: true, distintoDe: [1] },
   subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
   instrucciones:
     'Es cuando el declarante actúa a nombre de otra persona física o moral (representante) o cuando una persona actúa a nombre del declarante (representado). Deberá reportar hasta los últimos dos años.',
@@ -153,7 +155,7 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'select',
       requerido: true,
       catalogo: 'paises',
-      visibleSi: { campo: 'lugarUbicaId', valores: [2] },
+      visibleSi: { campo: 'lugarUbicaId', noVacio: true, distintoDe: [1] },
     },
     {
       nombre: 'observaciones',

@@ -19,8 +19,8 @@ import { ManejadorTabla } from './manejador-tabla.base';
 
 // Participación en asociaciones (múltiple): tabla participacion_declaraciones. Esa tabla no
 // tiene deleted_at (el sistema viejo borra de verdad un registro no enviado).
-// Nota: el select «Institución en la que participa» del formulario viejo lista tipo_instituciones
-// aunque la FK actual apunta a instituciones_participaciones; aquí se sigue el formulario.
+// Decisión P5: el select «Institución en la que participa» lista tipo_instituciones (como el formulario
+// viejo, cuyos registros ya guardan esos ids); el PDF nuevo lee ese mismo catálogo (eloquent/catalogo.ts).
 @Injectable()
 export class ParticipacionAsociacionesManejador extends ManejadorTabla<ParticipacionAsociacion> {
   readonly clave: SeccionClave = 'participacion-asociaciones';

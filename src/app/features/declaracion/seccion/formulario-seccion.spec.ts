@@ -1,5 +1,5 @@
 import { DATOS_GENERALES } from '../secciones/datos-generales';
-import { CampoSeccion } from '../secciones';
+import { CampoSeccion, ConfigSeccion } from '../secciones';
 import { todosLosCampos } from '../secciones/tipos';
 import { DOMICILIO } from '../secciones/domicilio';
 import {
@@ -153,6 +153,106 @@ describe('formulario de sección', () => {
       });
       expect(camposOcultos(compuesta, { tipo: 1 }, 1).has('razon')).toBe(true);
       expect(camposOcultos(compuesta, { tipo: 2 }, 1).has('razon')).toBe(false);
+    });
+  });
+  describe('condiciones distintoDe y noVacio', () => {
+    const campos: CampoSeccion[] = [
+      { nombre: 'forma', etiqueta: 'Forma', tipo: 'select' },
+      { nombre: 'monto', etiqueta: 'Monto', tipo: 'moneda' },
+      {
+        nombre: 'pago',
+        etiqueta: 'Pago',
+        tipo: 'select',
+        visibleSi: { campo: 'forma', distintoDe: [3, 4, 5] },
+      },
+      {
+        nombre: 'detalle',
+        etiqueta: 'Detalle',
+        tipo: 'texto',
+        visibleSi: { campo: 'monto', noVacio: true },
+      },
+      {
+        nombre: 'ambos',
+        etiqueta: 'Ambos',
+        tipo: 'texto',
+        visibleSi: { campo: 'forma', noVacio: true, distintoDe: [1] },
+      },
+      {
+        nombre: 'lista',
+        etiqueta: 'Lista',
+        tipo: 'texto',
+        visibleSi: [
+          { campo: 'monto', noVacio: true },
+          { campo: 'forma', distintoDe: [2] },
+        ],
+      },
+    ];
+
+    it('distintoDe muestra el campo salvo con los valores listados (vacío cuenta como distinto)', () => {
+      expect(camposOcultos(campos, { forma: 3 }, null).has('pago')).toBe(true);
+      expect(camposOcultos(campos, { forma: '5' }, null).has('pago')).toBe(true);
+      expect(camposOcultos(campos, { forma: 1 }, null).has('pago')).toBe(false);
+      expect(camposOcultos(campos, { forma: null }, null).has('pago')).toBe(false);
+    });
+
+    it('noVacio exige un valor (el 0 cuenta como valor; espacios no)', () => {
+      expect(camposOcultos(campos, {}, null).has('detalle')).toBe(true);
+      expect(camposOcultos(campos, { monto: '' }, null).has('detalle')).toBe(true);
+      expect(camposOcultos(campos, { monto: '   ' }, null).has('detalle')).toBe(true);
+      expect(camposOcultos(campos, { monto: 0 }, null).has('detalle')).toBe(false);
+      expect(camposOcultos(campos, { monto: '10.50' }, null).has('detalle')).toBe(false);
+    });
+
+    it('noVacio y distintoDe juntos en una condición deben cumplirse los dos', () => {
+      expect(camposOcultos(campos, {}, null).has('ambos')).toBe(true);
+      expect(camposOcultos(campos, { forma: 1 }, null).has('ambos')).toBe(true);
+      expect(camposOcultos(campos, { forma: 2 }, null).has('ambos')).toBe(false);
+    });
+
+    it('combinadas en una lista de condiciones deben cumplirse todas', () => {
+      expect(camposOcultos(campos, { monto: 5, forma: 2 }, null).has('lista')).toBe(true);
+      expect(camposOcultos(campos, { monto: 5, forma: 1 }, null).has('lista')).toBe(false);
+      expect(camposOcultos(campos, { forma: 1 }, null).has('lista')).toBe(true);
+    });
+
+    it('limpia y deshabilita el campo cuando deja de cumplirse', () => {
+      const grupo = crearGrupo(campos);
+      grupo.patchValue({ monto: '100', detalle: 'X' });
+      sincronizarVisibilidad(grupo, campos, null, false);
+      expect(grupo.controls['detalle'].enabled).toBe(true);
+      grupo.patchValue({ monto: '' });
+      sincronizarVisibilidad(grupo, campos, null, false);
+      expect(grupo.controls['detalle'].disabled).toBe(true);
+      expect(grupo.controls['detalle'].value).toBeNull();
+    });
+
+    it('en un grupo, su condición se suma a la del campo (distintoDe + noVacio)', () => {
+      const config: ConfigSeccion = {
+        clave: 'x',
+        titulo: 'X',
+        ayuda: [],
+        campos: [
+          { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select' },
+          { nombre: 'monto', etiqueta: 'Monto', tipo: 'moneda' },
+        ],
+        grupos: [
+          {
+            visibleSi: { campo: 'tipo', distintoDe: [8] },
+            campos: [
+              {
+                nombre: 'extra',
+                etiqueta: 'Extra',
+                tipo: 'texto',
+                visibleSi: { campo: 'monto', noVacio: true },
+              },
+            ],
+          },
+        ],
+      };
+      const todos = todosLosCampos(config);
+      expect(camposOcultos(todos, { tipo: 8, monto: 1 }, null).has('extra')).toBe(true);
+      expect(camposOcultos(todos, { tipo: 1, monto: '' }, null).has('extra')).toBe(true);
+      expect(camposOcultos(todos, { tipo: 1, monto: 1 }, null).has('extra')).toBe(false);
     });
   });
 });

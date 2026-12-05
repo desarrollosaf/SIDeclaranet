@@ -1,11 +1,6 @@
+import { IsIn, IsString, Matches, MaxLength } from 'class-validator';
 import {
-  IsIn,
-  IsNotEmpty,
-  IsString,
-  Matches,
-  MaxLength,
-} from 'class-validator';
-import {
+  AMBITO_NO_DISPONIBLE,
   AMBITO_OTRO,
   AMBITO_PRIVADO,
   AMBITO_PUBLICO,
@@ -26,7 +21,10 @@ const MSG_AMBITO = 'El ámbito / sector es obligatorio';
 // Experiencia laboral: campos alternos según el ámbito / sector en el que laboró.
 export class ExperienciaLaboralDto {
   @IdCatalogo(MSG_AMBITO)
-  @IsIn([AMBITO_PUBLICO, AMBITO_PRIVADO, AMBITO_OTRO], { message: MSG_AMBITO })
+  // El ámbito 4 («no disponible») no se ofrece en la lista, pero un registro con él conserva fechas y lugar.
+  @IsIn([AMBITO_PUBLICO, AMBITO_PRIVADO, AMBITO_OTRO, AMBITO_NO_DISPONIBLE], {
+    message: MSG_AMBITO,
+  })
   ambitoSectorId!: number;
 
   // ----- Sector público -----
@@ -102,11 +100,16 @@ export class ExperienciaLaboralDto {
 
   // ----- Todos los ámbitos -----
 
+  // Con el ámbito 4 no se pide función principal (como el viejo: solo fechas y lugar).
   @TextoMayusculas()
+  @RequeridoSi(
+    (o: ExperienciaLaboralDto) =>
+      Number(o.ambitoSectorId) !== AMBITO_NO_DISPONIBLE,
+    'La función principal es obligatoria',
+  )
   @IsString({ message: 'La función principal es obligatoria' })
-  @IsNotEmpty({ message: 'La función principal es obligatoria' })
   @MaxLength(1000)
-  funcionPrincipal!: string;
+  funcionPrincipal?: string | null;
 
   @RequeridoSi(() => true, 'La fecha de ingreso al puesto es obligatoria')
   @FechaHasta('La fecha de ingreso no es válida o es futura')

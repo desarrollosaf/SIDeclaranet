@@ -1,5 +1,7 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
 
+// ambitos_sectores.id 4: no se ofrece en la lista, pero conserva fechas y lugar (sin función principal).
+const AMBITO_NO_DISPONIBLE = 4;
 const RFC = '^[A-Za-zÑñ&]{3,4}[0-9]{6}[A-Za-z0-9]{3}$';
 
 export const EXPERIENCIA_LABORAL: ConfigSeccion = {
@@ -155,7 +157,8 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
       ],
     },
     {
-      visibleSi: { campo: 'ambitoSectorId', valores: [1, 2, 3] },
+      // Como el viejo: fechas y lugar salen con cualquier ámbito elegido (también el 4); la función principal, solo en 1-3.
+      visibleSi: { campo: 'ambitoSectorId', noVacio: true },
       campos: [
         {
           nombre: 'funcionPrincipal',
@@ -165,6 +168,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           maxLength: 1000,
           ancho: 'completo',
           placeholder: 'P. EJ. DESARROLLO DE SISTEMAS DE INFORMACIÓN',
+          visibleSi: { campo: 'ambitoSectorId', distintoDe: [AMBITO_NO_DISPONIBLE] },
         },
         {
           nombre: 'fechaIngreso',

@@ -1,5 +1,8 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
 
+// tipo_monedas.id del peso mexicano (101).
+const MONEDA_MXN = 101;
+
 const NOMBRE = "^[a-zA-ZÀ-ÿĀ-žŒœ∂ð ,.'-]{2,48}$";
 const MENSAJE_NOMBRE = 'Solo letras, de 2 a 48 caracteres';
 
@@ -275,6 +278,8 @@ export const VIAJES: ConfigSeccion = {
       requerido: true,
       catalogo: 'monedas',
       privado: true,
+      // MXN, como el viejo (solo en altas).
+      valorInicial: MONEDA_MXN,
     },
     {
       nombre: 'observacionesViajes',

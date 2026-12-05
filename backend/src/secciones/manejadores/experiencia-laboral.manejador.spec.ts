@@ -148,7 +148,35 @@ describe('ExperienciaLaboralManejador', () => {
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
-      manejador.crear(declaracion, { ...publico, ambitoSectorId: 4 }),
+      manejador.crear(declaracion, { ...publico, ambitoSectorId: 9 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('ámbito 4: solo pide fechas y lugar (sin función principal) y limpia lo demás', async () => {
+    await manejador.crear(declaracion, {
+      ...comun,
+      ambitoSectorId: 4,
+      funcionPrincipal: null,
+      entePublico: 'sobra',
+      nombreEmpresa: 'sobra',
+    });
+    expect(modelo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ambitoSectorId: 4,
+        fechaIngreso: comun.fechaIngreso,
+        lugaresUbicacionId: comun.lugaresUbicacionId,
+        funcionPricipal: null,
+        entePublico: null,
+        nombreEmpresa: null,
+      }),
+    );
+    // Sin fechas no se acepta ni con el ámbito 4.
+    await expect(
+      manejador.crear(declaracion, {
+        ...comun,
+        ambitoSectorId: 4,
+        fechaIngreso: null,
+      }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 

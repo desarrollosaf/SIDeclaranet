@@ -122,7 +122,7 @@ export class ExperienciaLaboralManejador extends ManejadorTabla<ExperienciaLabor
       entePublico: d.entePublico ?? null,
       areaAdscripcion: d.areaAdscripcion ?? null,
       cargoComision: d.cargoComision ?? null,
-      funcionPricipal: d.funcionPrincipal,
+      funcionPricipal: d.funcionPrincipal ?? null,
       fechaIngreso: d.fechaIngreso,
       fechaEgreso: d.fechaEgreso,
       lugaresUbicacionId: d.lugaresUbicacionId,
@@ -142,6 +142,25 @@ export class ExperienciaLaboralManejador extends ManejadorTabla<ExperienciaLabor
         'puesto',
         'sectorId',
         'especifiqueOtroSector',
+      ]) {
+        salida[c] = null;
+      }
+    } else if (Number(valores['ambitoSectorId']) === AMBITO_NO_DISPONIBLE) {
+      // Ámbito 4: solo fechas y lugar.
+      for (const c of [
+        'regimenFiscalId',
+        'nombreEmpresa',
+        'rfc',
+        'area',
+        'puesto',
+        'sectorId',
+        'especifiqueOtroSector',
+        'nivelOrdenGobiernoId',
+        'ambitoPublicoId',
+        'entePublico',
+        'areaAdscripcion',
+        'cargoComision',
+        'funcionPrincipal',
       ]) {
         salida[c] = null;
       }

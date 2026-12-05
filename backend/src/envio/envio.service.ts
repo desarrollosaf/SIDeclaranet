@@ -4,6 +4,7 @@ import {
   Logger,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { QueryTypes, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -23,6 +24,10 @@ import {
   SECCIONES,
   SeccionClave,
 } from '../declaracion/secciones.catalogo';
+import {
+  fechaLimitePendiente,
+  textoFechaLimite,
+} from '../declaracion/fecha-limite-modificacion';
 import { versionDeclaracion } from '../declaracion/version-declaracion';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -42,13 +47,9 @@ export const MENSAJE_ENVIO_EXITOSO =
 // concubinato y sociedad de convivencia.
 export const SITUACIONES_CON_PAREJA: readonly number[] = [2, 5, 6];
 
-// Fecha límite (YYYY-MM-DD) antes de la cual no se puede enviar una modificación (igual que el
-// sistema viejo, que tenía la fecha fija en código). Vacía = sin límite. La comparte el PDF.
-export const VARIABLE_FECHA_LIMITE_MODIFICACION = 'FECHA_LIMITE_MODIFICACION';
-
-/** Mensaje del 422 cuando la modificación se intenta enviar antes de la fecha límite. */
+/** Mensaje del 422 cuando la modificación se intenta enviar antes de la fecha límite (fecha YYYY-MM-DD, en texto). */
 export function mensajeAntesDeFechaLimite(fecha: string): string {
-  return `Podrá enviar su declaración de modificación a partir del ${fecha}`;
+  return `Podrá enviar su declaración de modificación a partir del ${textoFechaLimite(fecha)}`;
 }
 
 export interface FaltanteEnvio {
@@ -85,6 +86,7 @@ export class EnvioService {
     @InjectModel(ServidorPublico)
     private readonly servidorModel: typeof ServidorPublico,
     private readonly acceso: DeclaracionAccesoService,
+    private readonly config: ConfigService,
   ) {}
 
   /** Estado de envío y secciones que faltan (vacío si ya se envió). */
@@ -274,12 +276,10 @@ export class EnvioService {
 
   /** Fecha límite si es una modificación y hoy todavía es anterior; null si ya se puede enviar. */
   private disponibleDesde(tipoMovimientoId: number | null): string | null {
-    if (tipoMovimientoId !== TIPO_MOVIMIENTO.MODIFICACION) return null;
-    const limite = (
-      process.env[VARIABLE_FECHA_LIMITE_MODIFICACION] ?? ''
-    ).trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(limite)) return null;
-    return hoyMexico() < limite ? limite : null;
+    return fechaLimitePendiente(
+      tipoMovimientoId,
+      this.config.get<string | null>('modificacion.fechaLimite'),
+    );
   }
 
   /** MarcarEnviados del sistema viejo: lo ya enviado pasa a «sin cambios» y lo demás a enviado. */
