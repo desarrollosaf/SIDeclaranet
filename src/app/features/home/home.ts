@@ -21,7 +21,6 @@ import { Ayuda } from '../../shared/ayuda/ayuda';
 import { BarraAcciones } from '../../shared/barra/barra-acciones';
 import { EstadoError, EstadoVacio } from '../../shared/estado/estado';
 import { TablaSkeleton } from '../../shared/estado/tabla-skeleton';
-import { Icono } from '../../shared/icono/icono';
 import { esMovil } from '../../shared/tabla/tabla';
 import { abrirPdf } from '../../shared/utils/descarga';
 import { formatearFecha } from '../../shared/utils/fecha';
@@ -61,7 +60,6 @@ export function estatusVisual(d: DeclaracionResumen): EstadoVisual {
     BarraAcciones,
     EstadoError,
     EstadoVacio,
-    Icono,
     ListaTarjetas,
   ],
   templateUrl: './home.html',
