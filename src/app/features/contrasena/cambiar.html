@@ -1,0 +1,76 @@
+<section class="cambiar">
+  <header class="cambiar__encabezado">
+    <h1>Cambiar contraseña</h1>
+    <p>Por seguridad, escribe tu contraseña actual y después la nueva.</p>
+  </header>
+
+  <form class="cambiar__tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <label class="campo">
+      <span class="etiqueta">Contraseña actual</span>
+      <input
+        class="form-control"
+        [class.is-invalid]="invalido('actual')"
+        [type]="mostrar() ? 'text' : 'password'"
+        formControlName="actual"
+        maxlength="128"
+        autocomplete="current-password"
+      />
+      @if (error('actual'); as mensaje) {
+        <span class="invalid-feedback d-block" role="alert">{{ mensaje }}</span>
+      }
+    </label>
+
+    <label class="campo">
+      <span class="etiqueta">Contraseña nueva (mínimo 8 caracteres)</span>
+      <input
+        class="form-control"
+        [class.is-invalid]="invalido('password')"
+        [type]="mostrar() ? 'text' : 'password'"
+        formControlName="password"
+        maxlength="128"
+        autocomplete="new-password"
+      />
+      @if (error('password'); as mensaje) {
+        <span class="invalid-feedback d-block" role="alert">{{ mensaje }}</span>
+      }
+    </label>
+
+    <label class="campo">
+      <span class="etiqueta">Confirmar contraseña nueva</span>
+      <input
+        class="form-control"
+        [class.is-invalid]="invalido('confirmarPassword')"
+        [type]="mostrar() ? 'text' : 'password'"
+        formControlName="confirmarPassword"
+        maxlength="128"
+        autocomplete="new-password"
+      />
+      @if (error('confirmarPassword'); as mensaje) {
+        <span class="invalid-feedback d-block" role="alert">{{ mensaje }}</span>
+      }
+    </label>
+
+    <label class="mostrar">
+      <input type="checkbox" [checked]="mostrar()" (change)="mostrar.set(!mostrar())" />
+      <span>Mostrar contraseñas</span>
+    </label>
+
+    @if (mensajeError()) {
+      <div class="aviso aviso--error" role="alert">{{ mensajeError() }}</div>
+    }
+
+    <div class="acciones">
+      <button type="button" class="btn btn--outline" (click)="cancelar()" [disabled]="guardando()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn--primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Guardando…</span>
+        } @else {
+          <span>Cambiar contraseña</span>
+        }
+      </button>
+    </div>
+  </form>
+</section>

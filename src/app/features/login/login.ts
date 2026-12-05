@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -10,7 +10,7 @@ import { EMAIL } from '../../shared/utils/validadores';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, AccesoLayout],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayout],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

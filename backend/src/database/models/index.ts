@@ -29,3 +29,6 @@ export const MODELOS_DECLARANET = [
   EstatusDeclaracion,
   SolicitudDeclaracionReporte,
 ];
+
+// Modelos de la conexión 'declaranet' del restablecimiento de contraseña.
+export { MODELOS_CONTRASENA } from '../../contrasena/contrasena.modelos';

@@ -17,6 +17,18 @@ export const routes: Routes = [
       import('./features/solicitud/solicitud.routes').then((m) => m.SOLICITUD_ROUTES),
   },
   {
+    path: 'recuperar-contrasena',
+    loadChildren: () =>
+      import('./features/contrasena/contrasena.routes').then((m) => m.RECUPERAR_CONTRASENA_ROUTES),
+  },
+  {
+    path: 'restablecer-contrasena',
+    loadChildren: () =>
+      import('./features/contrasena/contrasena.routes').then(
+        (m) => m.RESTABLECER_CONTRASENA_ROUTES,
+      ),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
@@ -35,6 +47,13 @@ export const routes: Routes = [
         path: 'declaraciones/:id',
         loadChildren: () =>
           import('./features/declaracion/declaracion.routes').then((m) => m.DECLARACION_ROUTES),
+      },
+      {
+        path: 'cambiar-contrasena',
+        loadChildren: () =>
+          import('./features/contrasena/contrasena.routes').then(
+            (m) => m.CAMBIAR_CONTRASENA_ROUTES,
+          ),
       },
     ],
   },

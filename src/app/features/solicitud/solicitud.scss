@@ -99,7 +99,7 @@
   }
 }
 
-.pdf-pendiente {
+.pdf-estado {
   display: grid;
   place-items: center;
   min-height: 220px;
@@ -110,6 +110,16 @@
   color: rgba(255, 255, 255, 0.8);
   font-size: 0.85rem;
   text-align: center;
+}
+
+// Visor del PDF (horizontal, como la declaración impresa).
+.pdf-visor {
+  display: block;
+  width: 100%;
+  height: min(70vh, 620px);
+  border: 1px solid rgba(217, 185, 121, 0.6);
+  border-radius: 10px;
+  background: #fff;
 }
 
 .submit--enlace {
