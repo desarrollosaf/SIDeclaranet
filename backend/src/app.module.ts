@@ -18,6 +18,7 @@ import { AclaracionesModule } from './aclaraciones/aclaraciones.module';
 import { InteresesModule } from './intereses/intereses.module';
 import { ContrasenaModule } from './contrasena/contrasena.module';
 import { ApiExternaModule } from './api-externa/api-externa.module';
+import { EnvioModule } from './envio/envio.module';
 
 interface MysqlConnectionConfig {
   host: string;
@@ -91,6 +92,7 @@ function dialectOptions(config: ConfigService) {
     InteresesModule,
     ContrasenaModule,
     ApiExternaModule,
+    EnvioModule,
   ],
 })
 export class AppModule {}
