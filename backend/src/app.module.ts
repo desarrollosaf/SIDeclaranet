@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { RegistroModule } from './registro/registro.module';
 import { SolicitudModule } from './solicitud/solicitud.module';
+import { DeclaracionModule } from './declaracion/declaracion.module';
 import { DocumentosModule } from './documentos/documentos.module';
 import { DeclaracionesPdfModule } from './declaraciones-pdf/declaraciones-pdf.module';
 import { FiscalModule } from './fiscal/fiscal.module';
@@ -73,6 +74,7 @@ function dialectOptions(config: ConfigService) {
     AuthModule,
     RegistroModule,
     SolicitudModule,
+    DeclaracionModule,
     DocumentosModule,
     DeclaracionesPdfModule,
     FiscalModule,

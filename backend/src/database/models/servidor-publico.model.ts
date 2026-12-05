@@ -53,4 +53,8 @@ export class ServidorPublico extends Model {
 
   @Column({ type: DataType.BOOLEAN })
   declare registro: boolean;
+
+  // Solo lectura: nivel del cargo, respaldo de declaraciones.nivel_cargo.
+  @Column({ type: DataType.STRING })
+  declare nivelCargo: string | null;
 }

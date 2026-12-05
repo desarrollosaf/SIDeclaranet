@@ -1,0 +1,7 @@
+<section>
+  @if (resumen(); as r) {
+    <h1>{{ r.tipoMovimiento }}</h1>
+    <p>Estado: {{ r.estatus }}</p>
+  }
+  <a routerLink="/home">Regresar</a>
+</section>

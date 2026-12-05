@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { Aclaracion } from '../database/models/aclaracion.model';
 import { DocumentoSatAclaracion } from '../database/models/documento-sat-aclaracion.model';
@@ -9,7 +9,7 @@ import { AclaracionesService } from './aclaraciones.service';
 
 @Module({
   imports: [
-    DeclaracionModule,
+    forwardRef(() => DeclaracionModule),
     SequelizeModule.forFeature(
       [Aclaracion, DocumentoSatAclaracion, PeriodoAclaracion],
       'declaranet',
