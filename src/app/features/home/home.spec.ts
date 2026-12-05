@@ -6,7 +6,7 @@ import {
   DeclaracionesService,
 } from '../../core/services/declaraciones.service';
 import { ToastService } from '../../core/services/toast.service';
-import { Home, estadoDeclaracion, estatusVisual, textoAclaracion } from './home';
+import { Home, estadoDeclaracion, avisoPdf, estatusVisual, textoAclaracion } from './home';
 
 const resumen = (extra: Partial<DeclaracionResumen> = {}): DeclaracionResumen => ({
   id: 1,
@@ -20,6 +20,7 @@ const resumen = (extra: Partial<DeclaracionResumen> = {}): DeclaracionResumen =>
   version: 'completa',
   editable: true,
   aclaracion: 'no-disponible',
+  pdfDisponibleDesde: null,
   ...extra,
 });
 
@@ -105,5 +106,14 @@ describe('textoAclaracion', () => {
     expect(textoAclaracion(resumen({ aclaracion: 'enviada' }))).toBe('ACLARACIÓN ENVIADA');
     expect(textoAclaracion(resumen({ aclaracion: 'disponible' }))).toBe('DISPONIBLE');
     expect(textoAclaracion(resumen())).toBe('NO DISPONIBLE');
+  });
+});
+
+describe('avisoPdf', () => {
+  it('avisa desde cuándo se verá el PDF de una modificación', () => {
+    expect(avisoPdf(resumen({ pdfDisponibleDesde: '1 de mayo de 2026' }))).toBe(
+      'Podrá visualizar su declaración a partir del 1 de mayo de 2026',
+    );
+    expect(avisoPdf(resumen())).toBe('');
   });
 });

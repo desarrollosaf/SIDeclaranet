@@ -20,6 +20,7 @@ describe('DeclaracionesService', () => {
   const tipoModel = { findAll: jest.fn() };
   const estatusModel = { findAll: jest.fn() };
   const aclaraciones = { estado: jest.fn() };
+  const config = { get: jest.fn() };
   let servicio: DeclaracionesService;
 
   beforeEach(() => {
@@ -42,6 +43,7 @@ describe('DeclaracionesService', () => {
       tipoModel as never,
       estatusModel as never,
       aclaraciones as never,
+      config as never,
     );
   });
 
@@ -96,6 +98,7 @@ describe('DeclaracionesService', () => {
           version: 'completa',
           editable: true,
           aclaracion: 'no-disponible',
+          pdfDisponibleDesde: null,
         },
         {
           id: 2,
@@ -109,6 +112,7 @@ describe('DeclaracionesService', () => {
           version: 'reducida',
           editable: false,
           aclaracion: 'no-disponible',
+          pdfDisponibleDesde: null,
         },
       ]);
     });
@@ -130,6 +134,7 @@ describe('DeclaracionesService', () => {
         obligado: false,
         editable: true,
         aclaracion: 'no-disponible',
+        pdfDisponibleDesde: null,
         version: 'completa',
       });
     });

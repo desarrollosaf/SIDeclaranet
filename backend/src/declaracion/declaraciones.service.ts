@@ -1,4 +1,5 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import {
@@ -14,6 +15,10 @@ import {
   DeclaracionAccesoService,
   estaEnviada,
 } from './declaracion-acceso.service';
+import {
+  antesDeFechaLimite,
+  textoFechaLimite,
+} from './fecha-limite-modificacion';
 import { VersionDeclaracion, versionDeclaracion } from './version-declaracion';
 
 // Días que una declaración enviada sigue apareciendo en el inicio (como el sistema viejo).
@@ -32,6 +37,8 @@ export interface DeclaracionResumen {
   version: VersionDeclaracion;
   editable: boolean;
   aclaracion: EstadoAclaracion;
+  /** Texto de la fecha desde la que se verá el PDF (modificación antes de la fecha límite). */
+  pdfDisponibleDesde: string | null;
 }
 
 @Injectable()
@@ -48,6 +55,7 @@ export class DeclaracionesService {
     private readonly estatusModel: typeof EstatusDeclaracion,
     @Inject(forwardRef(() => AclaracionesService))
     private readonly aclaraciones: AclaracionesService,
+    private readonly config: ConfigService,
   ) {}
 
   /**
@@ -109,20 +117,28 @@ export class DeclaracionesService {
     const nombreEstatus = new Map(estatus.map((e) => [e.id, e.estatus]));
     return Promise.all(
       declaraciones.map(async (d) => ({
-      id: d.id,
-      tipoMovimientoId: d.tipoMovimientoId ?? 0,
-      tipoMovimiento: nombreTipo.get(d.tipoMovimientoId ?? 0) ?? '',
-      estatusId: d.estatusDeclaracionId ?? 0,
-      estatus: nombreEstatus.get(d.estatusDeclaracionId ?? 0) ?? '',
-      // Como el sistema viejo: solo un 0 explícito es "no obligado".
-      obligado: d.obligado !== false && Number(d.obligado) !== 0,
-      fechaDeclaracion: d.fechaDeclaracion,
-      fechaEnvio: d.fechaEnvio,
-      // Nivel de la declaración y, si no tiene, el del padrón.
-      version: versionDeclaracion(d.nivelCargo ?? servidor?.nivelCargo),
-      editable: !estaEnviada(d),
-      aclaracion: await this.aclaraciones.estado(d),
-    })),
+        id: d.id,
+        tipoMovimientoId: d.tipoMovimientoId ?? 0,
+        tipoMovimiento: nombreTipo.get(d.tipoMovimientoId ?? 0) ?? '',
+        estatusId: d.estatusDeclaracionId ?? 0,
+        estatus: nombreEstatus.get(d.estatusDeclaracionId ?? 0) ?? '',
+        // Como el sistema viejo: solo un 0 explícito es "no obligado".
+        obligado: d.obligado !== false && Number(d.obligado) !== 0,
+        fechaDeclaracion: d.fechaDeclaracion,
+        fechaEnvio: d.fechaEnvio,
+        // Nivel de la declaración y, si no tiene, el del padrón.
+        version: versionDeclaracion(d.nivelCargo ?? servidor?.nivelCargo),
+        editable: !estaEnviada(d),
+        aclaracion: await this.aclaraciones.estado(d),
+        pdfDisponibleDesde: this.pdfDisponibleDesde(d.tipoMovimientoId),
+      })),
     );
+  }
+
+  private pdfDisponibleDesde(tipoMovimientoId: number | null): string | null {
+    const fecha = this.config.get<string | null>('modificacion.fechaLimite');
+    return fecha && antesDeFechaLimite(tipoMovimientoId, fecha)
+      ? textoFechaLimite(fecha)
+      : null;
   }
 }

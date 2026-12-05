@@ -38,6 +38,13 @@ export function textoAclaracion(d: DeclaracionResumen): string {
   return 'NO DISPONIBLE';
 }
 
+/** Aviso del sistema anterior para una modificación antes de la fecha límite. */
+export function avisoPdf(d: DeclaracionResumen): string {
+  return d.pdfDisponibleDesde
+    ? `Podrá visualizar su declaración a partir del ${d.pdfDisponibleDesde}`
+    : '';
+}
+
 /** Color del chip: verde si ya se envió, ámbar si sigue pendiente. */
 export function estatusVisual(d: DeclaracionResumen): EstadoVisual {
   return { texto: estadoDeclaracion(d), tono: d.fechaEnvio ? 'ok' : 'aviso' };
@@ -93,7 +100,7 @@ export class Home {
       etiqueta: 'Ver PDF',
       icono: 'documento',
       ejecutar: (d) => this.verPdf(d),
-      visible: (d) => d.estatusId === 3 && this.abriendo() === null,
+      visible: (d) => d.estatusId === 3 && !d.pdfDisponibleDesde && this.abriendo() === null,
     },
     {
       etiqueta: 'Aclaraciones',
@@ -108,7 +115,7 @@ export class Home {
   protected readonly tituloTarjeta = (d: DeclaracionResumen) =>
     d.tipoMovimiento.toLocaleUpperCase('es-MX');
   protected readonly subtituloTarjeta = (d: DeclaracionResumen) =>
-    formatearFecha(d.fechaDeclaracion);
+    avisoPdf(d) || formatearFecha(d.fechaDeclaracion);
   protected readonly estatusTarjeta = estatusVisual;
   protected readonly inicialesTarjeta = (d: DeclaracionResumen) =>
     d.tipoMovimiento.slice(0, 2).toLocaleUpperCase('es-MX');
@@ -140,6 +147,16 @@ export class Home {
       sortable: false,
       cellRenderer: CeldaEstatus,
       cellRendererParams: { estatus: estatusVisual },
+    },
+    {
+      colId: 'avisoPdf',
+      headerName: 'Observaciones',
+      minWidth: 220,
+      flex: 1.6,
+      sortable: false,
+      wrapText: true,
+      autoHeight: true,
+      valueGetter: (p) => (p.data ? avisoPdf(p.data) : ''),
     },
     {
       colId: 'aclaracion',
