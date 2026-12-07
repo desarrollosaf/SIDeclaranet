@@ -1,3 +1,4 @@
+import { JwtAuthModule } from '../auth/jwt-auth.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { AclaracionesModule } from '../aclaraciones/aclaraciones.module';
@@ -8,6 +9,7 @@ import { DeclaracionesService } from './declaraciones.service';
 
 @Module({
   imports: [
+    JwtAuthModule,
     // Ciclo con aclaraciones: el resumen muestra si la aclaración está disponible.
     forwardRef(() => AclaracionesModule),
     SequelizeModule.forFeature([...MODELOS_ACCESO]),

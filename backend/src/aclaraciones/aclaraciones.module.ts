@@ -1,3 +1,4 @@
+import { JwtAuthModule } from '../auth/jwt-auth.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { Aclaracion } from '../database/models/aclaracion.model';
@@ -9,6 +10,7 @@ import { AclaracionesService } from './aclaraciones.service';
 
 @Module({
   imports: [
+    JwtAuthModule,
     forwardRef(() => DeclaracionModule),
     SequelizeModule.forFeature(
       [Aclaracion, DocumentoSatAclaracion, PeriodoAclaracion],

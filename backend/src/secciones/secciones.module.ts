@@ -1,3 +1,4 @@
+import { JwtAuthModule } from '../auth/jwt-auth.module';
 import { Module } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { getModelToken, SequelizeModule } from '@nestjs/sequelize';
@@ -45,6 +46,7 @@ const MODELOS = [
 
 @Module({
   imports: [
+    JwtAuthModule,
     DeclaracionModule,
     FiscalModule,
     SequelizeModule.forFeature([ServidorPublico]),

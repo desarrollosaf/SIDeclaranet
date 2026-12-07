@@ -1,3 +1,4 @@
+import { JwtAuthModule } from '../auth/jwt-auth.module';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { DocumentoSat } from '../database/models/documento-sat.model';
@@ -7,6 +8,7 @@ import { FiscalService } from './fiscal.service';
 
 @Module({
   imports: [
+    JwtAuthModule,
     DeclaracionModule,
     SequelizeModule.forFeature([DocumentoSat], 'declaranet'),
   ],
