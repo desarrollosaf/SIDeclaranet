@@ -1,4 +1,4 @@
-name: declaranet-nuevo
+name: sideclaranet
 
 services:
   frontend:
@@ -7,7 +7,7 @@ services:
       dockerfile: DockerFile
       args:
         BASE_HREF: ${BASE_HREF:-/}
-    container_name: declaranet-nuevo-frontend
+    container_name: sideclaranet-frontend
     ports:
       - "8095:8080"
     restart: always
@@ -18,7 +18,7 @@ services:
     build:
       context: ./backend
       dockerfile: DockerFile
-    container_name: declaranet-nuevo-backend
+    container_name: sideclaranet-backend
     ports:
       - "3076:3075"
     env_file:

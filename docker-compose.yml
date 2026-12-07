@@ -1,9 +1,9 @@
-name: declaranet-nuevo
+name: sideclaranet
 
 services:
   frontend:
     image: node:26-alpine
-    container_name: declaranet-nuevo-frontend
+    container_name: sideclaranet-frontend
     working_dir: /app
 
     ports:
@@ -36,8 +36,8 @@ services:
       context: ./backend
       dockerfile: DockerFile
       target: desarrollo
-    image: declaranet-nuevo-backend-dev
-    container_name: declaranet-nuevo-backend
+    image: sideclaranet-backend-dev
+    container_name: sideclaranet-backend
     working_dir: /app
 
     ports:
@@ -51,7 +51,7 @@ services:
     env_file:
       - ./backend/.env
 
-    # La base de datos es el MySQL del equipo (Laragon), no un contenedor.
+    # La base de datos es la de SIMCG (contenedor simcg-db, puerto 3310 publicado en el equipo).
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -59,7 +59,7 @@ services:
       NODE_ENV: development
       PORT: 3075
       CHOKIDAR_USEPOLLING: "true"
-      # host.docker.internal también resuelve a IPv6, y MySQL de Laragon solo escucha en IPv4.
+      # host.docker.internal también resuelve a IPv6; se fuerza IPv4 para llegar al puerto publicado.
       NODE_OPTIONS: "--dns-result-order=ipv4first"
 
     command: >
@@ -75,13 +75,13 @@ services:
   # El 8025 lo usa el Mailpit de SIMCG.
   mailpit:
     image: axllent/mailpit:v1.34.1
-    container_name: declaranet-nuevo-mailpit
+    container_name: sideclaranet-mailpit
     ports:
       - "8026:8025"
     restart: unless-stopped
 
 volumes:
   frontend_node_modules:
-    name: declaranet_nuevo_frontend_node_modules
+    name: sideclaranet_frontend_node_modules
   backend_node_modules:
-    name: declaranet_nuevo_backend_node_modules
+    name: sideclaranet_backend_node_modules

@@ -8,7 +8,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "declaranet-nuevo": {
+    "sideclaranet": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -76,10 +76,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "declaranet-nuevo:build:production"
+              "buildTarget": "sideclaranet:build:production"
             },
             "development": {
-              "buildTarget": "declaranet-nuevo:build:development"
+              "buildTarget": "sideclaranet:build:development"
             }
           },
           "defaultConfiguration": "development"
