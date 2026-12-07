@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Declaracion } from '../../database/models/declaracion.model';
 import { ServidorPublico } from '../../database/models/servidor-publico.model';
-import { TIPO_MOVIMIENTO, TIPO_OPERACION } from '../../declaracion/constantes';
+import { TIPO_MOVIMIENTO } from '../../declaracion/constantes';
 import { SeccionClave } from '../../declaracion/secciones.catalogo';
 import { existeEnCatalogo, listarCatalogo } from '../catalogos';
 import { DatosGeneralesDto } from '../dto/datos-generales.dto';
@@ -133,14 +133,7 @@ export class DatosGeneralesManejador implements ManejadorSeccion {
       nacionalidadId: dto.nacionalidadId,
       respuestaId,
       observaciones: dto.observaciones ?? null,
-      tipoOperacionId: this.tipoOperacion(fila),
     });
-  }
-
-  // Sin tipo todavía → agregar; ya enviada → modificar; si no, conserva el tipo.
-  private tipoOperacion(fila: DatosGeneralesDeclaracion): number {
-    if (fila.enviado) return TIPO_OPERACION.MODIFICAR;
-    return fila.tipoOperacionId ?? TIPO_OPERACION.AGREGAR;
   }
 
   private async validarCatalogos(

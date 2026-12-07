@@ -1,8 +1,7 @@
 import { Table, Column, Model, DataType } from 'sequelize-typescript';
 
 // clientes del sistema viejo (sección clientes-principales, modelo App\Clientes).
-// motivo_bajas_id/motivo_baja no están en migraciones pero el controlador viejo los escribe
-// (supuesto: existen). `pais` es texto libre (paises_id no se usa).
+// sin motivo_bajas_id/motivo_baja (no existen en la base real). `pais` es texto libre (paises_id no se usa).
 @Table({
   tableName: 'clientes',
   underscored: true,
@@ -70,12 +69,6 @@ export class Cliente extends Model {
 
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare tipoOperacionId: number | null;
-
-  @Column({ type: DataType.BIGINT.UNSIGNED })
-  declare motivoBajasId: number | null;
-
-  @Column({ type: DataType.TEXT })
-  declare motivoBaja: string | null;
 
   @Column({ type: DataType.BOOLEAN })
   declare enviado: boolean | null;

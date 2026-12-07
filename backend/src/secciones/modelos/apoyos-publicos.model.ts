@@ -1,7 +1,7 @@
 import { Table, Column, Model, DataType } from 'sequelize-typescript';
 
-// apoyo_beneficio del sistema viejo (sección apoyos-publicos). motivo_bajas_id/motivo_baja no están
-// en las migraciones, pero el controlador viejo los escribe en la baja (supuesto: existen).
+// apoyo_beneficio del sistema viejo (sección apoyos-publicos). sin motivo_bajas_id/motivo_baja ni saldo_a_la_fecha
+// (no existen en la base real).
 @Table({
   tableName: 'apoyo_beneficio',
   underscored: true,
@@ -46,9 +46,6 @@ export class ApoyoBeneficio extends Model {
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare tipoDeMonedaId: number | null;
 
-  @Column({ type: DataType.STRING })
-  declare saldoALaFecha: string | null;
-
   @Column({ type: DataType.INTEGER })
   declare montoMensual: number | null;
 
@@ -60,12 +57,6 @@ export class ApoyoBeneficio extends Model {
 
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare tipoOperacionId: number | null;
-
-  @Column({ type: DataType.BIGINT.UNSIGNED })
-  declare motivoBajasId: number | null;
-
-  @Column({ type: DataType.TEXT })
-  declare motivoBaja: string | null;
 
   @Column({ type: DataType.BOOLEAN })
   declare enviado: boolean | null;

@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { TIPO_MOVIMIENTO, TIPO_OPERACION } from '../../declaracion/constantes';
+import { TIPO_MOVIMIENTO } from '../../declaracion/constantes';
 import { DatosGeneralesManejador } from './datos-generales.manejador';
 
 const declaracion = { id: 9, servidorPublicoId: 3 } as never;
@@ -27,7 +27,6 @@ describe('DatosGeneralesManejador', () => {
 
   const fila = (extra = {}) => ({
     tipoMovimientoId: TIPO_MOVIMIENTO.INICIAL,
-    tipoOperacionId: null,
     enviado: false,
     update: jest.fn(),
     ...extra,
@@ -63,7 +62,6 @@ describe('DatosGeneralesManejador', () => {
         regimenMatrimonialId: null,
         regimenEspecificar: null,
         respuestaId: null,
-        tipoOperacionId: TIPO_OPERACION.AGREGAR,
       }),
     );
   });
@@ -108,21 +106,6 @@ describe('DatosGeneralesManejador', () => {
     await manejador.guardar(declaracion, { ...base, respuestaId: 2 });
     expect(f.update).toHaveBeenCalledWith(
       expect.objectContaining({ respuestaId: 2 }),
-    );
-  });
-
-  it('si ya se envió el tipo pasa a MODIFICAR; si no, conserva el existente', async () => {
-    const enviada = fila({ enviado: true });
-    datosModel.findByPk.mockResolvedValue(enviada);
-    await manejador.guardar(declaracion, base);
-    expect(enviada.update).toHaveBeenCalledWith(
-      expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.MODIFICAR }),
-    );
-    const previa = fila({ tipoOperacionId: TIPO_OPERACION.SIN_CAMBIOS });
-    datosModel.findByPk.mockResolvedValue(previa);
-    await manejador.guardar(declaracion, base);
-    expect(previa.update).toHaveBeenCalledWith(
-      expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.SIN_CAMBIOS }),
     );
   });
 

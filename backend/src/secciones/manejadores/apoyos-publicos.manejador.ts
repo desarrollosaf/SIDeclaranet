@@ -10,7 +10,6 @@ import {
   TITULAR_APOYO_OTRO,
 } from '../dto/apoyos-publicos.dto';
 import { ApoyoBeneficio } from '../modelos/apoyos-publicos.model';
-import { MotivoBaja } from '../modelos/catalogos.model';
 import {
   FormaRecepcionIa,
   NivelGobiernoIa,
@@ -39,8 +38,6 @@ export class ApoyosPublicosManejador extends ManejadorTabla<ApoyoBeneficio> {
   constructor(
     @InjectModel(ApoyoBeneficio, 'declaranet')
     protected readonly modelo: typeof ApoyoBeneficio,
-    @InjectModel(MotivoBaja, 'declaranet')
-    protected readonly motivoBajaModel: typeof MotivoBaja,
     @InjectModel(ParentescoRelacionIa, 'declaranet')
     private readonly titularModel: typeof ParentescoRelacionIa,
     @InjectModel(NivelGobiernoIa, 'declaranet')

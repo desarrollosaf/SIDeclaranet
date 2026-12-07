@@ -9,12 +9,7 @@ import {
   RepresentacionDto,
   TIPO_REPRESENTADO,
 } from '../dto/representacion.dto';
-import {
-  Entidad,
-  MotivoBaja,
-  Pais,
-  Respuesta,
-} from '../modelos/catalogos.model';
+import { Entidad, Pais, Respuesta } from '../modelos/catalogos.model';
 import {
   LugarUbicacionIa,
   RegimenFiscalIa,
@@ -40,8 +35,6 @@ export class RepresentacionManejador extends ManejadorTabla<Representacion> {
   constructor(
     @InjectModel(Representacion, 'declaranet')
     protected readonly modelo: typeof Representacion,
-    @InjectModel(MotivoBaja, 'declaranet')
-    protected readonly motivoBajaModel: typeof MotivoBaja,
     @InjectModel(TipoRelacionIa, 'declaranet')
     private readonly titularModel: typeof TipoRelacionIa,
     @InjectModel(TipoRepresentacionIa, 'declaranet')

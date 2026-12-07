@@ -56,9 +56,6 @@ export class DatosGeneralesDeclaracion extends Model {
   @Column({ type: DataType.STRING })
   declare observaciones: string | null;
 
-  @Column({ type: DataType.BIGINT.UNSIGNED })
-  declare tipoOperacionId: number | null;
-
   @Column({ type: DataType.BOOLEAN })
   declare enviado: boolean | null;
 }

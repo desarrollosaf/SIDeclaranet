@@ -26,7 +26,6 @@ describe('ClientesPrincipalesManejador', () => {
     count: jest.fn(),
     create: jest.fn(),
   };
-  const motivoBajaModel = { findAll: jest.fn(), count: jest.fn() };
   // Catálogos en el orden del constructor.
   const catalogos = Array.from({ length: 6 }, () => ({
     findAll: jest.fn(),
@@ -40,13 +39,11 @@ describe('ClientesPrincipalesManejador', () => {
       ClientesPrincipalesManejador as unknown as new (
         ...args: unknown[]
       ) => ClientesPrincipalesManejador
-    )(modelo, motivoBajaModel, ...(catalogos as never[]));
+    )(modelo, ...(catalogos as never[]));
     catalogos.forEach((c) => {
       c.count.mockResolvedValue(1);
       c.findAll.mockResolvedValue([]);
     });
-    motivoBajaModel.count.mockResolvedValue(1);
-    motivoBajaModel.findAll.mockResolvedValue([]);
   });
 
   const fila = (extra = {}) => ({
@@ -93,35 +90,14 @@ describe('ClientesPrincipalesManejador', () => {
     );
   });
 
-  it('baja de registro enviado: tipo BAJA con motivo, sin borrar', async () => {
+  it('baja de registro enviado: tipo BAJA sin motivo (la tabla no lo guarda), sin borrar', async () => {
     const f = fila({ enviado: true });
     modelo.findOne.mockResolvedValue(f);
-    await manejador.baja(declaracion, 4, { motivoBajaId: 1 });
+    await manejador.baja(declaracion, 4);
     expect(f.update).toHaveBeenCalledWith({
       tipoOperacionId: TIPO_OPERACION.BAJA,
-      motivoBajasId: 1,
-      motivoBaja: null,
     });
     expect(f.destroy).not.toHaveBeenCalled();
-  });
-
-  it('baja de registro enviado exige motivo y especificarlo si es "otro"', async () => {
-    modelo.findOne.mockResolvedValue(fila({ enviado: true }));
-    await expect(manejador.baja(declaracion, 4)).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-    await expect(
-      manejador.baja(declaracion, 4, { motivoBajaId: 4 }),
-    ).rejects.toBeInstanceOf(BadRequestException);
-    const f = fila({ enviado: true });
-    modelo.findOne.mockResolvedValue(f);
-    await manejador.baja(declaracion, 4, {
-      motivoBajaId: 4,
-      motivoBaja: 'se vendió',
-    });
-    expect(f.update).toHaveBeenCalledWith(
-      expect.objectContaining({ motivoBajasId: 4, motivoBaja: 'SE VENDIÓ' }),
-    );
   });
 
   it('baja de registro no enviado: borrado lógico', async () => {
@@ -176,11 +152,11 @@ describe('ClientesPrincipalesManejador', () => {
     ]);
   });
 
-  it('obtener trae los catálogos y los motivos de baja', async () => {
+  it('obtener trae los catálogos, sin motivos de baja', async () => {
     modelo.findAll.mockResolvedValue([fila({ enviado: true })]);
     const datos = await manejador.obtener(declaracion);
     expect(datos.registros[0]).toMatchObject({ id: 4, enviado: true });
-    expect(datos.catalogos).toHaveProperty('motivosBaja');
+    expect(datos.catalogos).not.toHaveProperty('motivosBaja');
     expect(Object.keys(datos.catalogos)).toEqual(
       expect.arrayContaining([
         'respuestas',

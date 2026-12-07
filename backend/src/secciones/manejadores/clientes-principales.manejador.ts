@@ -11,7 +11,7 @@ import {
   RESIDE_MEXICO,
 } from '../dto/clientes-principales.dto';
 import { SECTOR_OTRO, SI } from '../dto/intereses-a.dto';
-import { Entidad, MotivoBaja, Respuesta } from '../modelos/catalogos.model';
+import { Entidad, Respuesta } from '../modelos/catalogos.model';
 import {
   LugarDondeResideIa,
   RegimenFiscalIa,
@@ -39,8 +39,6 @@ export class ClientesPrincipalesManejador extends ManejadorTabla<Cliente> {
   constructor(
     @InjectModel(Cliente, 'declaranet')
     protected readonly modelo: typeof Cliente,
-    @InjectModel(MotivoBaja, 'declaranet')
-    protected readonly motivoBajaModel: typeof MotivoBaja,
     @InjectModel(Respuesta, 'declaranet')
     private readonly respuestaModel: typeof Respuesta,
     @InjectModel(TipoRelacionIa, 'declaranet')
