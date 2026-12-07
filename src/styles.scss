@@ -387,16 +387,23 @@ kbd {
 }
 
 // Filas con alto automático: todo el contenido de la celda va centrado vertical.
+// Los encabezados van centrados, así que el contenido también: cada columna alineada con su título.
 .ag-theme-quartz .ag-cell,
 .ag-cell {
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .ag-cell-wrapper,
 .ag-cell-value {
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 100%;
+}
+.ag-cell-wrapper {
+  width: 100%;
 }
 // AG Grid usa el alto de la fila como interlineado; en celdas de varias líneas
 // eso separa cada renglón como si fuera otra fila.
