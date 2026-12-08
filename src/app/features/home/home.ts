@@ -122,7 +122,7 @@ export class Home {
     {
       colId: 'tipoMovimiento',
       headerName: 'Tipo de declaración',
-      minWidth: 180,
+      minWidth: 140,
       flex: 2,
       sortable: false,
       // Como el sistema anterior, los textos se muestran en mayúsculas.
@@ -131,7 +131,7 @@ export class Home {
     {
       colId: 'fechaDeclaracion',
       headerName: 'Fecha de registro',
-      minWidth: 140,
+      minWidth: 110,
       flex: 1.2,
       sortable: false,
       valueGetter: (p) => formatearFecha(p.data?.fechaDeclaracion),
@@ -140,7 +140,7 @@ export class Home {
       colId: 'estatus',
       headerName: 'Estado de la declaración',
       cellClass: 'celda-centrada',
-      minWidth: 210,
+      minWidth: 170,
       flex: 1.6,
       sortable: false,
       cellRenderer: CeldaEstatus,
@@ -149,7 +149,7 @@ export class Home {
     {
       colId: 'avisoPdf',
       headerName: 'Observaciones',
-      minWidth: 220,
+      minWidth: 160,
       flex: 1.6,
       sortable: false,
       wrapText: true,
@@ -161,7 +161,7 @@ export class Home {
       headerName: 'Aclaraciones',
       cellClass: 'celda-centrada',
       headerClass: 'ag-center-aligned-header',
-      minWidth: 170,
+      minWidth: 150,
       flex: 1,
       sortable: false,
       valueGetter: (p) => (p.data ? textoAclaracion(p.data) : ''),

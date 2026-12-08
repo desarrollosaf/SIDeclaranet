@@ -107,6 +107,10 @@ ag-grid-angular .ag-header-cell-label {
 ag-grid-angular .ag-header-cell-label .ag-header-cell-text {
   text-overflow: clip;
   white-space: normal;
+  // Se parte entre palabras, nunca a media palabra.
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
   text-align: center;
   line-height: 1.25;
   text-transform: uppercase;
