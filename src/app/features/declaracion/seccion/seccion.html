@@ -93,22 +93,36 @@
           }
         }
       } @else {
-        <div class="barra">
-          @if (datos()?.ninguno) {
-            <span class="ninguno">Marcada como «Ninguno».</span>
-          }
+        <div class="eleccion" [class.eleccion--activa]="datos()?.ninguno">
+          <button
+            type="button"
+            class="interruptor"
+            role="switch"
+            [attr.aria-checked]="!!datos()?.ninguno"
+            [disabled]="soloLectura() || procesandoNinguno() || registrosVigentes().length > 0"
+            [attr.title]="
+              registrosVigentes().length ? 'Da de baja los registros para marcar «Ninguno»' : null
+            "
+            (click)="alternarNinguno()"
+          >
+            <span class="interruptor__sw" aria-hidden="true"></span>
+            <span>No tengo nada que declarar (Ninguno)</span>
+          </button>
           @if (!soloLectura()) {
-            <button type="button" class="btn btn--primary" (click)="agregar()">
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="!!datos()?.ninguno || procesandoNinguno()"
+              (click)="agregar()"
+            >
               <app-icono nombre="agregar" />
               <span>Agregar</span>
             </button>
-            @if (!registrosVigentes().length && !datos()?.ninguno) {
-              <button type="button" class="btn btn--outline" (click)="marcarNinguno()">
-                Ninguno
-              </button>
-            }
           }
         </div>
+        @if (datos()?.ninguno) {
+          <p class="ninguno">Sección marcada como «Ninguno».</p>
+        }
 
         @if (registrosVigentes().length) {
           <div class="tabla-contenedor">
@@ -149,8 +163,6 @@
               </tbody>
             </table>
           </div>
-        } @else if (!datos()?.ninguno) {
-          <p class="hint">Aún no hay registros capturados.</p>
         }
 
         <div class="acciones">

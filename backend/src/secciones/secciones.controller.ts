@@ -60,6 +60,16 @@ export class SeccionesController {
     return this.secciones.marcarNinguno(id, this.usuario(req), clave);
   }
 
+  // Quita la marca "Ninguno". También antes de :registroId.
+  @Delete(':clave/ninguno')
+  quitarNinguno(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('clave') clave: string,
+    @Req() req: Request,
+  ) {
+    return this.secciones.quitarNinguno(id, this.usuario(req), clave);
+  }
+
   @Post(':clave')
   crear(
     @Param('id', ParseIntPipe) id: number,

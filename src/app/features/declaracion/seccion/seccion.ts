@@ -98,6 +98,8 @@ export class Seccion {
   protected readonly registroEnEdicion = signal<RegistroSeccion | null>(null);
   /** Registro enviado cuya baja espera el motivo (modal). */
   protected readonly bajaPendiente = signal<RegistroSeccion | null>(null);
+  /** Petición en curso del switch «Ninguno». */
+  protected readonly procesandoNinguno = signal(false);
 
   protected readonly soloLectura = computed(
     () => !(this.datos()?.editable ?? false) || this.estado.resumen()?.editable === false,
@@ -303,6 +305,31 @@ export class Seccion {
 
   protected cerrarBaja(): void {
     if (!this.guardando()) this.bajaPendiente.set(null);
+  }
+
+  /** Switch «Ninguno»: encenderlo pide confirmación; apagarlo quita la marca directo. */
+  protected alternarNinguno(): void {
+    if (this.soloLectura() || this.procesandoNinguno()) return;
+    if (this.datos()?.ninguno) this.quitarNinguno();
+    else void this.marcarNinguno();
+  }
+
+  private quitarNinguno(): void {
+    const id = this.estado.declaracionId();
+    const config = this.config();
+    if (id === null || !config) return;
+    this.procesandoNinguno.set(true);
+    this.api.quitarNinguno(id, config.clave).subscribe({
+      next: () => {
+        this.procesandoNinguno.set(false);
+        this.estado.recargarSecciones();
+        this.cargar(id, config.clave);
+      },
+      error: (error: unknown) => {
+        this.procesandoNinguno.set(false);
+        this.toast.errorHttp(error, 'No se pudo quitar la marca «Ninguno».');
+      },
+    });
   }
 
   protected async marcarNinguno(): Promise<void> {

@@ -155,6 +155,10 @@ export class SeccionesService {
     return this.http.put(`${this.url(declaracionId, clave)}/ninguno`, {});
   }
 
+  quitarNinguno(declaracionId: number, clave: string): Observable<unknown> {
+    return this.http.delete(`${this.url(declaracionId, clave)}/ninguno`);
+  }
+
   /** Catálogo dependiente de otro campo (municipios por entidad, etc.): GET /catalogos/:nombre?padre=ID. */
   catalogoDependiente(nombre: string, padreId: number): Observable<OpcionCatalogo[]> {
     const params = new HttpParams().set('padre', padreId);

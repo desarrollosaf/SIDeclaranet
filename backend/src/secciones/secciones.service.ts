@@ -334,6 +334,28 @@ export class SeccionesService {
     return this.armarDetalle(declaracion, clave);
   }
 
+  /** Quita la marca "Ninguno" de una sección múltiple (si no la tenía, no pasa nada). */
+  async quitarNinguno(
+    declaracionId: number,
+    userId: number,
+    clave: string,
+  ): Promise<DetalleSeccion> {
+    const { declaracion, seccion } = await this.editable(
+      declaracionId,
+      userId,
+      clave,
+    );
+    if (seccion.cardinalidad !== 'multiple') {
+      throw new BadRequestException(
+        'Solo las secciones múltiples admiten "ninguno"',
+      );
+    }
+    await this.ningunoModel.destroy({
+      where: { declaracionId: declaracion.id, seccion: clave },
+    });
+    return this.armarDetalle(declaracion, clave);
+  }
+
   // ----- Listas anidadas (.../:clave/:registroId/:sub) ------------------------------
 
   // Resuelve sección múltiple, padre dentro de la declaración (404 si no) y manejador de la sublista.

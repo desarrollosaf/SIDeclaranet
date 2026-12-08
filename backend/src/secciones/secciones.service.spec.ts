@@ -354,4 +354,19 @@ describe('SeccionesService', () => {
       ).rejects.toBeInstanceOf(ConflictException);
     });
   });
+
+  describe('quitarNinguno', () => {
+    it('borra la marca de una sección múltiple', async () => {
+      await service.quitarNinguno(9, 1, 'datos-curriculares');
+      expect(ningunoModel.destroy).toHaveBeenCalledWith({
+        where: { declaracionId: 9, seccion: 'datos-curriculares' },
+      });
+    });
+
+    it('no aplica a secciones únicas', async () => {
+      await expect(
+        service.quitarNinguno(9, 1, 'datos-generales'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
 });
