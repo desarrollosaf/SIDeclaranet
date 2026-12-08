@@ -233,6 +233,42 @@
   }
 }
 
+.eleccion__texto {
+  font-size: 0.9rem;
+  color: var(--brand-ink);
+}
+
+// Avance «Paso X de Y» bajo el título de la sección.
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.4rem 0 1rem;
+
+  &__texto {
+    flex: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brand-muted);
+  }
+
+  &__barra {
+    flex: 1 1 auto;
+    max-width: 220px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  &__relleno {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-primary);
+  }
+}
+
 .interruptor {
   all: unset;
   box-sizing: border-box;

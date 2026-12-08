@@ -98,6 +98,14 @@ export class Seccion {
   protected readonly registroEnEdicion = signal<RegistroSeccion | null>(null);
   /** Registro enviado cuya baja espera el motivo (modal). */
   protected readonly bajaPendiente = signal<RegistroSeccion | null>(null);
+  /** Sección única: se muestra el formulario (si no, solo la intro con «Continuar con la captura»). */
+  protected readonly enCaptura = signal(false);
+  /** «Paso X de Y» entre las secciones visibles de la declaración. */
+  protected readonly paso = computed(() => {
+    const visibles = this.estado.visibles();
+    const indice = visibles.findIndex((s) => s.clave === this.clave());
+    return indice < 0 ? null : { actual: indice + 1, total: visibles.length };
+  });
   /** Petición en curso del switch «Ninguno». */
   protected readonly procesandoNinguno = signal(false);
 
@@ -153,8 +161,11 @@ export class Seccion {
     this.errorCarga.set(false);
     this.erroresServidor.set([]);
     this.datos.set(null);
+    this.enCaptura.set(false);
     this.api.obtener(id, clave).subscribe({
       next: (datos) => {
+        // Con información ya capturada (o sin poder editar) se entra directo al formulario.
+        this.enCaptura.set(datos.registros.length > 0 || !datos.editable);
         this.datos.set(datos);
         this.cargando.set(false);
         // En secciones únicas el formulario se rellena con el registro existente.

@@ -42,6 +42,13 @@ export class Resumen {
       : `CRITERIOS PARA LA PRESENTACIÓN DE ${prefijo}LA DECLARACIÓN DE SITUACIÓN PATRIMONIAL Y DE INTERESES:`;
   });
 
+  /** Botón cuando aún no hay ningún paso atendido. */
+  protected readonly textoComenzar = computed(() =>
+    this.intereses()
+      ? 'Comenzar a llenar la declaración de intereses'
+      : 'Comenzar a llenar la declaración',
+  );
+
   /** Bloques del primer cuadro: documentación sugerida (o, en aclaración, el texto del artículo 41). */
   protected readonly documentacion = computed<BloqueCriterios | null>(() => {
     if (this.aclaracion()) return null;
