@@ -1,11 +1,13 @@
 import {
   Component,
+  ElementRef,
   HostListener,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -42,6 +44,21 @@ function leerColapsado(): boolean {
   return typeof window !== 'undefined' && window.innerWidth < ANCHO_ANGOSTO;
 }
 
+/** Ruta sin query params ni fragmento. */
+const rutaSinQuery = (url: string): string => url.split(/[?#]/)[0];
+
+/**
+ * Al cambiar de pantalla (p. ej. de una sección de la declaración a la siguiente) el
+ * contenido vuelve arriba. Abrir o cerrar un modal hijo (la ruta nueva extiende a la
+ * anterior o al revés) y cambiar solo query params conserva la posición.
+ */
+export function debeIrArriba(desde: string, hacia: string): boolean {
+  const a = rutaSinQuery(desde);
+  const b = rutaSinQuery(hacia);
+  if (a === b) return false;
+  return !b.startsWith(a + '/') && !a.startsWith(b + '/');
+}
+
 @Component({
   selector: 'app-shell',
   standalone: true,
@@ -52,6 +69,8 @@ function leerColapsado(): boolean {
 export class Shell {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly contenedor = viewChild<ElementRef<HTMLElement>>('contenedor');
+  private urlAnterior = this.router.url;
   protected readonly temaService = inject(ThemeService);
 
   protected readonly user = this.authService.currentUser;
@@ -105,11 +124,17 @@ export class Shell {
       }
     });
 
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
-      this.cerrarPaneles();
-      // En pantallas angostas el lateral expandido es una capa: se cierra al navegar.
-      if (window.innerWidth < ANCHO_ANGOSTO) this.colapsado.set(true);
-    });
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        if (debeIrArriba(this.urlAnterior, e.urlAfterRedirects)) {
+          this.contenedor()?.nativeElement.scrollTo({ top: 0, behavior: 'instant' });
+        }
+        this.urlAnterior = e.urlAfterRedirects;
+        this.cerrarPaneles();
+        // En pantallas angostas el lateral expandido es una capa: se cierra al navegar.
+        if (window.innerWidth < ANCHO_ANGOSTO) this.colapsado.set(true);
+      });
   }
 
   protected grupoActivo(grupo: MenuGrupo): boolean {
