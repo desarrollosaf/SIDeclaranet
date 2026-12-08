@@ -138,8 +138,10 @@ export class EnvioService {
     const horaEnvio = horaMexico();
 
     const transaccion = await this.sequelize.transaction();
+    let apartada = false;
     try {
-      // Las tablas son MyISAM: la transacción no protege, el candado es el UPDATE condicionado.
+      // Las tablas son MyISAM: la transacción no deshace nada. El UPDATE condicionado es el
+      // candado contra un doble envío y, si algo falla después, se revierte a mano (abajo).
       const afectadas = await this.sequelize.query(
         `UPDATE declaraciones
             SET estatus_declaracion_id = :enviada, fecha_envio = :fecha,
@@ -161,16 +163,25 @@ export class EnvioService {
       if (afectadas !== 1) {
         throw new ConflictException(MENSAJE_DECLARACION_ENVIADA);
       }
+      apartada = true;
 
       const tablas = TABLAS_ENVIO.filter(
         (tabla) => !esIntereses || tabla.grupo === 'intereses',
       );
+      // Primero «sin cambios» en todas las tablas y después «enviado»: si un reintento llega
+      // tras un fallo en la primera pasada, no convierte en «sin cambios» lo recién agregado.
       for (const tabla of tablas) {
-        await this.marcarEnviados(tabla, declaracion.id, transaccion);
+        await this.marcarSinCambios(tabla, declaracion.id, transaccion);
+      }
+      for (const tabla of tablas) {
+        await this.marcarEnviado(tabla, declaracion.id, transaccion);
       }
       await transaccion.commit();
     } catch (error) {
       await transaccion.rollback();
+      if (apartada) {
+        await this.revertirEnvio(declaracion, fechaEnvio, horaEnvio);
+      }
       if (!(error instanceof ConflictException)) {
         this.logger.error(
           `Falló el envío de la declaración ${declaracion.id}`,
@@ -282,21 +293,50 @@ export class EnvioService {
     );
   }
 
-  /** MarcarEnviados del sistema viejo: lo ya enviado pasa a «sin cambios» y lo demás a enviado. */
-  private async marcarEnviados(
+  /**
+   * Deja la declaración como estaba si el envío falla después del candado (MyISAM no tiene
+   * rollback). Solo toca la fila si sigue con la fecha y hora de este intento.
+   */
+  private async revertirEnvio(
+    declaracion: Declaracion,
+    fechaEnvio: string,
+    horaEnvio: string,
+  ): Promise<void> {
+    try {
+      await this.sequelize.query(
+        `UPDATE declaraciones
+            SET estatus_declaracion_id = :anterior, fecha_envio = NULL,
+                hora_envio = NULL, updated_at = NOW()
+          WHERE id = :id AND fecha_envio = :fecha AND hora_envio = :hora`,
+        {
+          replacements: {
+            anterior: declaracion.estatusDeclaracionId ?? ESTATUS.INICIADA,
+            id: declaracion.id,
+            fecha: fechaEnvio,
+            hora: horaEnvio,
+          },
+          type: QueryTypes.BULKUPDATE,
+        },
+      );
+    } catch (error) {
+      this.logger.error(
+        `No se pudo revertir el envío fallido de la declaración ${declaracion.id}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
+
+  /** MarcarEnviados del sistema viejo, paso 1: lo ya enviado pasa a «sin cambios». */
+  private async marcarSinCambios(
     tabla: TablaEnvio,
     declaracionId: number,
     transaction: Transaction,
   ): Promise<void> {
-    const { condicion, replacements } = this.condicionLiga(
-      tabla,
-      declaracionId,
-    );
-    const vigente = tabla.soft ? ' AND deleted_at IS NULL' : '';
-    const filtro = `${condicion}${vigente}`;
+    const { filtro, replacements } = this.filtroTabla(tabla, declaracionId);
+    const columna = tabla.columnaOperacion;
     await this.sequelize.query(
-      `UPDATE ${tabla.tabla} SET tipo_operacion_id = :sinCambios
-        WHERE ${filtro} AND enviado = 1 AND tipo_operacion_id = :agregar`,
+      `UPDATE ${tabla.tabla} SET ${columna} = :sinCambios
+        WHERE ${filtro} AND enviado = 1 AND ${columna} = :agregar`,
       {
         replacements: {
           ...replacements,
@@ -307,10 +347,31 @@ export class EnvioService {
         transaction,
       },
     );
+  }
+
+  /** MarcarEnviados del sistema viejo, paso 2: todo lo vigente queda enviado. */
+  private async marcarEnviado(
+    tabla: TablaEnvio,
+    declaracionId: number,
+    transaction: Transaction,
+  ): Promise<void> {
+    const { filtro, replacements } = this.filtroTabla(tabla, declaracionId);
     await this.sequelize.query(
       `UPDATE ${tabla.tabla} SET enviado = 1 WHERE ${filtro}`,
       { replacements, type: QueryTypes.BULKUPDATE, transaction },
     );
+  }
+
+  private filtroTabla(
+    tabla: TablaEnvio,
+    declaracionId: number,
+  ): { filtro: string; replacements: Record<string, unknown> } {
+    const { condicion, replacements } = this.condicionLiga(
+      tabla,
+      declaracionId,
+    );
+    const vigente = tabla.soft ? ' AND deleted_at IS NULL' : '';
+    return { filtro: `${condicion}${vigente}`, replacements };
   }
 
   // Condición SQL que liga la tabla a la declaración (solo nombres de la constante de tablas).

@@ -23,7 +23,17 @@ export interface TablaEnvio {
   /** Tiene borrado lógico (deleted_at). */
   soft: boolean;
   grupo: 'patrimonial' | 'intereses';
+  /** Columna del tipo de operación: casi todas usan tipo_operacion_id; unas pocas, el plural. */
+  columnaOperacion: 'tipo_operacion_id' | 'tipo_operaciones_id';
 }
+
+// Tablas cuyo tipo de operación está en tipo_operaciones_id (así están en la base real y en
+// sus modelos). datos_curriculares tiene las dos columnas; su modelo usa tipo_operacion_id.
+export const TABLAS_OPERACION_PLURAL: ReadonlySet<string> = new Set([
+  'vehiculos',
+  'participacion_empresas',
+  'representaciones',
+]);
 
 const directa: LigaEnvio = { tipo: 'directa' };
 const morph = (campo: string): LigaEnvio => ({ tipo: 'polimorfica', campo });
@@ -35,10 +45,20 @@ const t = (
   multiple: boolean,
   soft: boolean,
   grupo: TablaEnvio['grupo'] = 'patrimonial',
-): TablaEnvio => ({ clave, tabla, liga, multiple, soft, grupo });
+): TablaEnvio => ({
+  clave,
+  tabla,
+  liga,
+  multiple,
+  soft,
+  grupo,
+  columnaOperacion: TABLAS_OPERACION_PLURAL.has(tabla)
+    ? 'tipo_operaciones_id'
+    : 'tipo_operacion_id',
+});
 
 // Tablas de secciones de la base declaranet-v2 (MyISAM, sin llaves foráneas). Todas tienen
-// `enviado` y `tipo_operacion_id`. datos-generales vive en `declaraciones` y declaracion-fiscal
+// `enviado` y el tipo de operación (ver columnaOperacion). datos-generales vive en `declaraciones` y declaracion-fiscal
 // en `documento_sats`: no se marcan. Los nombres de tabla y columna salen solo de aquí.
 export const TABLAS_ENVIO: readonly TablaEnvio[] = [
   t(

@@ -342,6 +342,12 @@ describe('EnvioService', () => {
       await expect(service.enviar(10, 1)).rejects.toThrow('fallo de BD');
       expect(transaccion.rollback).toHaveBeenCalledTimes(1);
       expect(transaccion.commit).not.toHaveBeenCalled();
+      // MyISAM no deshace: la declaración se regresa a mano a como estaba.
+      const reversa = conexion.query.mock.calls.find((c) =>
+        c[0].includes('fecha_envio = NULL'),
+      );
+      expect(reversa?.[0]).toContain('UPDATE declaraciones');
+      expect(reversa?.[1]?.replacements).toMatchObject({ id: 10, anterior: 1 });
     });
 
     it('intereses (tipo 5) no valida y solo marca tablas de intereses', async () => {
@@ -359,21 +365,49 @@ describe('EnvioService', () => {
       expect(sqls().some((s) => s.startsWith('SELECT'))).toBe(false);
     });
 
-    it('marca en dos UPDATE por tabla: primero sin cambios y luego enviado', async () => {
+    it('marca en dos pasadas: primero sin cambios en todas las tablas y luego enviado', async () => {
       await service.enviar(10, 1);
       const marcados = conexion.query.mock.calls.slice(
         conexion.query.mock.calls.findIndex((c) =>
           c[0].includes('UPDATE declaraciones'),
         ) + 1,
       );
-      const [a, b] = marcados;
-      expect(a[0]).toContain('SET tipo_operacion_id = :sinCambios');
-      expect(a[0]).toContain('enviado = 1 AND tipo_operacion_id = :agregar');
-      expect(a[1]?.replacements).toMatchObject({ sinCambios: 3, agregar: 1 });
-      expect(b[0]).toContain('SET enviado = 1');
-      expect(b[0]).not.toContain('tipo_operacion_id');
+      const n = TABLAS_ENVIO.length;
+      const sinCambios = marcados.slice(0, n);
+      const enviados = marcados.slice(n, 2 * n);
+      for (const [sql, opciones] of sinCambios) {
+        expect(sql).toMatch(/SET tipo_operacion(es)?_id = :sinCambios/);
+        expect(sql).toMatch(
+          /enviado = 1 AND tipo_operacion(es)?_id = :agregar/,
+        );
+        expect(opciones?.replacements).toMatchObject({
+          sinCambios: 3,
+          agregar: 1,
+        });
+      }
+      for (const [sql] of enviados) {
+        expect(sql).toContain('SET enviado = 1');
+        expect(sql).not.toContain('tipo_operacion');
+      }
       // Tablas con borrado lógico solo marcan filas vigentes.
-      expect(a[0]).toContain('deleted_at IS NULL'); // datos_curriculares
+      expect(sinCambios[0][0]).toContain('deleted_at IS NULL'); // datos_curriculares
+    });
+
+    it('usa tipo_operaciones_id en vehículos, empresas y representación', async () => {
+      await service.enviar(10, 1);
+      const sinCambios = updates().filter((s) => s.includes(':sinCambios'));
+      for (const tabla of [
+        'vehiculos',
+        'participacion_empresas',
+        'representaciones',
+      ]) {
+        const sql = sinCambios.find((s) => s.includes(`UPDATE ${tabla} `));
+        expect(sql).toContain('SET tipo_operaciones_id = :sinCambios');
+      }
+      const otra = sinCambios.find((s) =>
+        s.includes('UPDATE adeudos_pasivos '),
+      );
+      expect(otra).toContain('SET tipo_operacion_id = :sinCambios');
     });
 
     it('bloquea la modificación antes de la fecha límite (422) sin tocar la BD', async () => {
