@@ -108,11 +108,11 @@
             <span class="interruptor__sw" aria-hidden="true"></span>
             <span>No tengo nada que declarar (Ninguno)</span>
           </button>
-          @if (!soloLectura()) {
+          @if (!soloLectura() && !datos()?.ninguno) {
             <button
               type="button"
               class="btn btn--primary"
-              [disabled]="!!datos()?.ninguno || procesandoNinguno()"
+              [disabled]="procesandoNinguno()"
               (click)="agregar()"
             >
               <app-icono nombre="agregar" />
