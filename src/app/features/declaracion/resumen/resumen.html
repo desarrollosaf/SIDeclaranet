@@ -2,53 +2,36 @@
   <h2 class="resumen__titulo">Antes de comenzar</h2>
   <h3 class="resumen__criterios">{{ encabezado() }}</h3>
 
-  <div class="resumen__tarjeta">
-    @if (documentacion(); as doc) {
-      <p class="resumen__subtitulo">
-        <strong>{{ doc.titulo }}</strong>
-      </p>
-      <p class="resumen__texto">{{ doc.intro }}</p>
-      <ol class="resumen__lista">
-        @for (item of doc.items; track $index) {
-          <li>{{ item }}</li>
+  <!-- Primero solo el avance y el siguiente paso; los criterios quedan plegados abajo. -->
+  <div class="resumen__inicio">
+    <div class="resumen__avance">
+      <p class="resumen__texto">
+        @if (estado.avance().hechas) {
+          Vas en <strong>{{ estado.avance().hechas }} de {{ estado.avance().total }}</strong> pasos.
+        } @else {
+          Aún no has llenado ningún paso.
         }
-      </ol>
-    } @else {
-      <p class="resumen__texto resumen__texto--justificado">{{ textoAclaracion }}</p>
-      <p class="resumen__aviso" role="note">{{ avisoAclaracion }}</p>
+      </p>
+      <span class="resumen__barra" aria-hidden="true">
+        <span
+          class="resumen__relleno"
+          [style.width.%]="
+            estado.avance().total ? (estado.avance().hechas / estado.avance().total) * 100 : 0
+          "
+        ></span>
+      </span>
+    </div>
+    @if (estado.primeraPendiente(); as primera) {
+      <a
+        class="btn btn--primary"
+        [routerLink]="['/declaraciones', estado.declaracionId(), primera.clave]"
+      >
+        {{ estado.avance().hechas ? 'Continuar con los pasos' : textoComenzar() }}
+      </a>
     }
   </div>
 
-  @if (criterios().length) {
-    <div class="resumen__tarjeta">
-      @for (bloque of criterios(); track bloque.titulo) {
-        <p class="resumen__subtitulo">
-          <strong>{{ bloque.titulo }}</strong>
-        </p>
-        @if (bloque.intro) {
-          <p class="resumen__texto resumen__texto--justificado">{{ bloque.intro }}</p>
-        }
-        @if (bloque.items) {
-          <ol class="resumen__lista">
-            @for (item of bloque.items; track $index) {
-              <li>{{ item }}</li>
-            }
-          </ol>
-        }
-      }
-    </div>
-  }
-
-  <h3 class="resumen__titulo resumen__titulo--menor">Avance</h3>
-  <p class="resumen__texto">
-    @if (estado.avance().hechas) {
-      Vas en {{ estado.avance().hechas }} de {{ estado.avance().total }} pasos.
-    } @else {
-      Aún no has llenado ningún paso.
-    }
-  </p>
-
-  @if (estado.obligatoriasPendientes().length) {
+  @if (estado.avance().hechas && estado.obligatoriasPendientes().length) {
     <p class="resumen__subtitulo">Secciones obligatorias pendientes:</p>
     <ul class="resumen__lista">
       @for (s of estado.obligatoriasPendientes(); track s.clave) {
@@ -61,16 +44,43 @@
         </li>
       }
     </ul>
-  } @else if (!estado.cargando()) {
-    <p class="resumen__ok">No hay secciones obligatorias pendientes.</p>
   }
 
-  @if (estado.primeraPendiente(); as primera) {
-    <a
-      class="btn btn--primary"
-      [routerLink]="['/declaraciones', estado.declaracionId(), primera.clave]"
-    >
-      {{ estado.avance().hechas ? 'Continuar con los pasos' : textoComenzar() }}
-    </a>
+  <details class="resumen__plegable">
+    @if (documentacion(); as doc) {
+      <summary>{{ doc.titulo }}</summary>
+      <div class="resumen__tarjeta">
+        <p class="resumen__texto">{{ doc.intro }}</p>
+        <ol class="resumen__lista">
+          @for (item of doc.items; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ol>
+      </div>
+    } @else {
+      <summary>Aclaraciones (artículo 41)</summary>
+      <div class="resumen__tarjeta">
+        <p class="resumen__texto resumen__texto--justificado">{{ textoAclaracion }}</p>
+        <p class="resumen__aviso" role="note">{{ avisoAclaracion }}</p>
+      </div>
+    }
+  </details>
+
+  @for (bloque of criterios(); track bloque.titulo) {
+    <details class="resumen__plegable">
+      <summary>{{ bloque.titulo }}</summary>
+      <div class="resumen__tarjeta">
+        @if (bloque.intro) {
+          <p class="resumen__texto resumen__texto--justificado">{{ bloque.intro }}</p>
+        }
+        @if (bloque.items) {
+          <ol class="resumen__lista">
+            @for (item of bloque.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ol>
+        }
+      </div>
+    </details>
   }
 </section>
