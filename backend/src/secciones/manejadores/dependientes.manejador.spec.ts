@@ -154,16 +154,27 @@ describe('DependientesManejador', () => {
     );
   });
 
-  it('parentesco "otro" exige especificar; si no es otro se limpia', async () => {
+  it('parentesco "otro" (20 en relacion_transmisores) exige especificar; si no es otro se limpia', async () => {
     await expect(
-      manejador.crear(declaracion, { ...base, relacionTransmisorId: 23 }),
+      manejador.crear(declaracion, { ...base, relacionTransmisorId: 20 }),
     ).rejects.toBeInstanceOf(BadRequestException);
+    await manejador.crear(declaracion, {
+      ...base,
+      relacionTransmisorId: 20,
+      relacionTransmisor: 'EXESPOSA',
+    });
+    expect(modelo.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        relacionTransmisorId: 20,
+        relacionTransmisor: 'EXESPOSA',
+      }),
+    );
     await manejador.crear(declaracion, {
       ...base,
       relacionTransmisorId: 9,
       relacionTransmisor: 'x',
     });
-    expect(modelo.create).toHaveBeenCalledWith(
+    expect(modelo.create).toHaveBeenLastCalledWith(
       expect.objectContaining({ relacionTransmisor: null }),
     );
   });

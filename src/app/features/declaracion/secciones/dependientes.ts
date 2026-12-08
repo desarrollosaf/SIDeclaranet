@@ -99,7 +99,8 @@ export const DEPENDIENTES: ConfigSeccion = {
       requerido: true,
       maxLength: 255,
       placeholder: 'P. EJ. PARENTESCO',
-      visibleSi: { campo: 'relacionTransmisorId', valores: [23] },
+      // relacion_transmisores: «otro (especifique)» es el 20.
+      visibleSi: { campo: 'relacionTransmisorId', valores: [20] },
     },
     {
       nombre: 'lugarUbicacionId',

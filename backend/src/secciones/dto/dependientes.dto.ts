@@ -5,7 +5,6 @@ import {
   DomicilioPersonaDto,
   EnteroMonto,
   FechaPasada,
-  PARENTESCO_OTRO,
   PATRON_CURP,
   PATRON_NOMBRE_PERSONA,
   PATRON_RFC_FISICA,
@@ -24,6 +23,10 @@ const esPublico = (o: DependienteDto) => o.ambitoSectorId === PUBLICO;
 const esPrivado = (o: DependienteDto) =>
   o.ambitoSectorId === PRIVADO || o.ambitoSectorId === OTRO;
 const hayActividad = (o: DependienteDto) => esPublico(o) || esPrivado(o);
+
+// Parentesco del dependiente: catálogo relacion_transmisores (como el formulario viejo, el PDF y
+// los registros guardados), donde «otro (especifique)» es el 20.
+export const RELACION_DEPENDIENTE_OTRO = 20;
 
 // Dependiente económico (sección múltiple): datos personales, domicilio (si no habita con el
 // declarante) y actividad laboral pública, privada u otra (o ninguna).
@@ -70,7 +73,7 @@ export class DependienteDto extends DomicilioPersonaDto {
   relacionTransmisorId!: number;
 
   @RequeridoSi(
-    (o: DependienteDto) => o.relacionTransmisorId === PARENTESCO_OTRO,
+    (o: DependienteDto) => o.relacionTransmisorId === RELACION_DEPENDIENTE_OTRO,
     'Especifique el parentesco',
   )
   @TextoCorto(255)

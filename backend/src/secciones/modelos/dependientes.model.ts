@@ -34,7 +34,8 @@ export class DependienteEconomico extends Model {
   @Column({ type: DataType.STRING })
   declare rfc: string | null;
 
-  // FK a parentesco_relaciones (desde la migración 2021_04_15).
+  // Id de relacion_transmisores: así lo guarda el formulario viejo y así lo lee el PDF (la
+  // migración 2021_04_15 lo apunta a parentesco_relaciones, pero los datos no lo siguen).
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare relacionTransmisorId: number;
 

@@ -6,7 +6,7 @@ import { SeccionClave } from '../../declaracion/secciones.catalogo';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { Catalogos, listarCatalogo } from '../catalogos';
 import { DependienteDto } from '../dto/dependientes.dto';
-import { PARENTESCO_OTRO } from '../dto/personas-comunes.dto';
+import { RELACION_DEPENDIENTE_OTRO } from '../dto/dependientes.dto';
 import {
   Entidad,
   Municipio,
@@ -19,8 +19,8 @@ import {
   PersonasExtranjero,
   PersonasLugarDondeReside,
   PersonasNivelOrdenGobierno,
-  PersonasParentescoRelacion,
   PersonasRegimenFiscal,
+  PersonasRelacionTransmisor,
   PersonasSector,
 } from '../modelos/catalogos-personas.model';
 import { DependienteEconomico } from '../modelos/dependientes.model';
@@ -60,8 +60,9 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
     private readonly domicilioModel: typeof Domicilio,
     @InjectModel(ExperienciaLaboralPersona, 'declaranet')
     private readonly laboralModel: typeof ExperienciaLaboralPersona,
-    @InjectModel(PersonasParentescoRelacion, 'declaranet')
-    private readonly parentescoModel: typeof PersonasParentescoRelacion,
+    // Como el formulario viejo, el PDF y los registros guardados: relacion_transmisores.
+    @InjectModel(PersonasRelacionTransmisor, 'declaranet')
+    private readonly parentescoModel: typeof PersonasRelacionTransmisor,
     @InjectModel(PersonasExtranjero, 'declaranet')
     private readonly extranjeroModel: typeof PersonasExtranjero,
     @InjectModel(Respuesta, 'declaranet')
@@ -125,7 +126,7 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
       rfc: d.rfc ?? null,
       relacionTransmisorId: d.relacionTransmisorId,
       relacionTransmisor:
-        d.relacionTransmisorId === PARENTESCO_OTRO
+        d.relacionTransmisorId === RELACION_DEPENDIENTE_OTRO
           ? (d.relacionTransmisor ?? null)
           : null,
       lugarUbicacionId: d.lugarUbicacionId,
