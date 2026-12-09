@@ -23,7 +23,7 @@ const GRUPOS = [
   { clave: 'intereses', titulo: 'Declaración de intereses' },
 ] as const;
 
-/** Marco de una declaración: encabezado, menú de secciones, avance y la sección activa. */
+/** Marco de una declaración: encabezado, menú de secciones y la sección activa. */
 @Component({
   selector: 'app-declaracion-marco',
   standalone: true,
@@ -62,11 +62,6 @@ export class DeclaracionMarco {
       ? 'Declaración de Intereses'
       : 'Declaración de Situación Patrimonial y de Intereses',
   );
-
-  protected readonly porcentaje = computed(() => {
-    const { hechas, total } = this.estado.avance();
-    return total ? Math.round((hechas / total) * 100) : 0;
-  });
 
   protected readonly tonoEstatus = computed<TonoEstado>(() => {
     const texto = this.estado.resumen()?.estatus ?? '';

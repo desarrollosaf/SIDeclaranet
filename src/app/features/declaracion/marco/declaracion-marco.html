@@ -54,21 +54,6 @@
   } @else {
     <div class="marco__cuerpo">
       <nav class="menu" aria-label="Secciones de la declaración">
-        <div class="avance" role="group" aria-label="Avance de la declaración">
-          <p class="avance__texto">
-            {{ estado.avance().hechas }} de {{ estado.avance().total }} secciones
-          </p>
-          <div
-            class="avance__barra"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            [attr.aria-valuenow]="porcentaje()"
-          >
-            <span class="avance__relleno" [style.width.%]="porcentaje()"></span>
-          </div>
-        </div>
-
         <a
           class="menu__resumen"
           [routerLink]="['/declaraciones', id()]"

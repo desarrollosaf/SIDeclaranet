@@ -81,32 +81,6 @@
   box-shadow: var(--shadow-soft);
 }
 
-.avance {
-  margin-bottom: 0.9rem;
-
-  &__texto {
-    margin: 0 0 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--brand-ink);
-  }
-
-  &__barra {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    overflow: hidden;
-  }
-
-  &__relleno {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--brand-primary);
-    transition: width 0.25s;
-  }
-}
-
 .menu__grupo {
   margin: 1rem 0 0.4rem;
   font-size: 0.72rem;
