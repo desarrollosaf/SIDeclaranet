@@ -83,6 +83,11 @@ export class DeclaracionMarco {
       : 'Declaración de Situación Patrimonial y de Intereses',
   );
 
+  protected readonly porcentaje = computed(() => {
+    const { hechas, total } = this.estado.avance();
+    return total ? Math.round((hechas / total) * 100) : 0;
+  });
+
   protected readonly tonoEstatus = computed<TonoEstado>(() => {
     const texto = this.estado.resumen()?.estatus ?? '';
     if (/enviad|conclu|complet/i.test(texto)) return 'ok';
