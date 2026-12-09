@@ -63,44 +63,6 @@
   color: var(--brand-danger);
 }
 
-// Avance y botón del siguiente paso, en una línea arriba de los criterios.
-.resumen__inicio {
-  align-self: stretch;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.8rem 1.1rem;
-  border: 1.5px solid var(--brand-border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-
-.resumen__avance {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 200px;
-}
-
-.resumen__barra {
-  display: block;
-  width: 220px;
-  max-width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.resumen__relleno {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--brand-primary);
-}
-
 // Criterios abiertos por defecto; se pueden plegar.
 .resumen__plegable {
   align-self: stretch;

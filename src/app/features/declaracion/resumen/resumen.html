@@ -2,27 +2,7 @@
   <h2 class="resumen__titulo">Antes de comenzar</h2>
   <h3 class="resumen__criterios">{{ encabezado() }}</h3>
 
-  <!-- Avance, criterios y al final el botón para continuar con los pasos. -->
-  <div class="resumen__inicio">
-    <div class="resumen__avance">
-      <p class="resumen__texto">
-        @if (estado.avance().hechas) {
-          Vas en <strong>{{ estado.avance().hechas }} de {{ estado.avance().total }}</strong> pasos.
-        } @else {
-          Aún no has llenado ningún paso.
-        }
-      </p>
-      <span class="resumen__barra" aria-hidden="true">
-        <span
-          class="resumen__relleno"
-          [style.width.%]="
-            estado.avance().total ? (estado.avance().hechas / estado.avance().total) * 100 : 0
-          "
-        ></span>
-      </span>
-    </div>
-  </div>
-
+  <!-- Criterios y al final el botón para continuar con los pasos. -->
   <details class="resumen__plegable" open>
     @if (documentacion(); as doc) {
       <summary>{{ doc.titulo }}</summary>
