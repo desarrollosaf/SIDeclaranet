@@ -2,7 +2,7 @@
   <h2 class="resumen__titulo">Antes de comenzar</h2>
   <h3 class="resumen__criterios">{{ encabezado() }}</h3>
 
-  <!-- Primero solo el avance y el siguiente paso; los criterios quedan plegados abajo. -->
+  <!-- Avance, criterios y al final el botón para continuar con los pasos. -->
   <div class="resumen__inicio">
     <div class="resumen__avance">
       <p class="resumen__texto">
@@ -21,32 +21,9 @@
         ></span>
       </span>
     </div>
-    @if (estado.primeraPendiente(); as primera) {
-      <a
-        class="btn btn--primary"
-        [routerLink]="['/declaraciones', estado.declaracionId(), primera.clave]"
-      >
-        {{ estado.avance().hechas ? 'Continuar con los pasos' : textoComenzar() }}
-      </a>
-    }
   </div>
 
-  @if (estado.avance().hechas && estado.obligatoriasPendientes().length) {
-    <p class="resumen__subtitulo">Secciones obligatorias pendientes:</p>
-    <ul class="resumen__lista">
-      @for (s of estado.obligatoriasPendientes(); track s.clave) {
-        <li>
-          @if (s.disponible) {
-            <a [routerLink]="['/declaraciones', estado.declaracionId(), s.clave]">{{ s.nombre }}</a>
-          } @else {
-            {{ s.nombre }}
-          }
-        </li>
-      }
-    </ul>
-  }
-
-  <details class="resumen__plegable">
+  <details class="resumen__plegable" open>
     @if (documentacion(); as doc) {
       <summary>{{ doc.titulo }}</summary>
       <div class="resumen__tarjeta">
@@ -67,7 +44,7 @@
   </details>
 
   @for (bloque of criterios(); track bloque.titulo) {
-    <details class="resumen__plegable">
+    <details class="resumen__plegable" open>
       <summary>{{ bloque.titulo }}</summary>
       <div class="resumen__tarjeta">
         @if (bloque.intro) {
@@ -82,5 +59,16 @@
         }
       </div>
     </details>
+  }
+
+  @if (estado.primeraPendiente(); as primera) {
+    <div class="resumen__acciones">
+      <a
+        class="btn btn--primary"
+        [routerLink]="['/declaraciones', estado.declaracionId(), primera.clave]"
+      >
+        {{ estado.avance().hechas ? 'Continuar con los pasos' : textoComenzar() }}
+      </a>
+    </div>
   }
 </section>

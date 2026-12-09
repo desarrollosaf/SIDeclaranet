@@ -101,7 +101,7 @@
   background: var(--brand-primary);
 }
 
-// Criterios plegados: se abren solo si el declarante quiere leerlos.
+// Criterios abiertos por defecto; se pueden plegar.
 .resumen__plegable {
   align-self: stretch;
 
@@ -122,4 +122,11 @@
   .resumen__tarjeta {
     margin-top: 0.4rem;
   }
+}
+
+.resumen__acciones {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
 }
