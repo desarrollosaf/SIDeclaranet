@@ -64,6 +64,10 @@
   gap: 1.25rem;
 }
 
+.marco__cuerpo--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .marco__contenido {
   min-width: 0;
   padding: 1.25rem;

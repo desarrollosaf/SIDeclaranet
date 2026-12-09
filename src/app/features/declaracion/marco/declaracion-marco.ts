@@ -8,7 +8,15 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, map } from 'rxjs';
 import { DeclaracionesService } from '../../../core/services/declaraciones.service';
 import { SeccionMenu } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -43,6 +51,18 @@ export class DeclaracionMarco {
   });
 
   protected readonly id = computed(() => Number(this.params().get('id')));
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** En «Antes de comenzar» no se muestra el menú de secciones: solo la intro. */
+  protected readonly enResumen = computed(() =>
+    /^\/declaraciones\/\d+\/?(\?.*)?$/.test(this.url()),
+  );
   protected readonly abriendoPdf = signal(false);
   protected readonly puedeEnviar = computed(() => this.estado.resumen()?.editable === true);
   protected readonly hayAclaracion = computed(

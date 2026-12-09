@@ -52,43 +52,45 @@
       No se pudo cargar la declaración. Verifica que exista y que tengas acceso a ella.
     </div>
   } @else {
-    <div class="marco__cuerpo">
-      <nav class="menu" aria-label="Secciones de la declaración">
-        <a
-          class="menu__resumen"
-          [routerLink]="['/declaraciones', id()]"
-          routerLinkActive="menu__item--activa"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >
-          Resumen
-        </a>
+    <div class="marco__cuerpo" [class.marco__cuerpo--solo]="enResumen()">
+      @if (!enResumen()) {
+        <nav class="menu" aria-label="Secciones de la declaración">
+          <a
+            class="menu__resumen"
+            [routerLink]="['/declaraciones', id()]"
+            routerLinkActive="menu__item--activa"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            Resumen
+          </a>
 
-        @for (grupo of grupos(); track grupo.titulo) {
-          <h2 class="menu__grupo">{{ grupo.titulo }}</h2>
-          <ul class="menu__lista">
-            @for (s of grupo.secciones; track s.clave) {
-              <li>
-                <a
-                  class="menu__item"
-                  [routerLink]="rutaSeccion(s)"
-                  routerLinkActive="menu__item--activa"
-                  [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
-                >
-                  <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
-                    @if (s.disponible && s.estado === 'capturada') {
-                      <app-icono nombre="check" />
-                    } @else if (s.disponible && s.estado === 'ninguno') {
-                      <span class="menu__guion">—</span>
-                    }
-                  </span>
-                  <span class="menu__nombre">{{ s.nombre }}</span>
-                  <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
-                </a>
-              </li>
-            }
-          </ul>
-        }
-      </nav>
+          @for (grupo of grupos(); track grupo.titulo) {
+            <h2 class="menu__grupo">{{ grupo.titulo }}</h2>
+            <ul class="menu__lista">
+              @for (s of grupo.secciones; track s.clave) {
+                <li>
+                  <a
+                    class="menu__item"
+                    [routerLink]="rutaSeccion(s)"
+                    routerLinkActive="menu__item--activa"
+                    [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
+                  >
+                    <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
+                      @if (s.disponible && s.estado === 'capturada') {
+                        <app-icono nombre="check" />
+                      } @else if (s.disponible && s.estado === 'ninguno') {
+                        <span class="menu__guion">—</span>
+                      }
+                    </span>
+                    <span class="menu__nombre">{{ s.nombre }}</span>
+                    <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </nav>
+      }
 
       <div class="marco__contenido"><router-outlet /></div>
     </div>
