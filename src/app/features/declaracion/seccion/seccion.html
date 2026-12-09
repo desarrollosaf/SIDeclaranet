@@ -12,14 +12,6 @@
         </ol>
       </app-ayuda>
     </header>
-    @if (paso(); as p) {
-      <div class="paso">
-        <span class="paso__texto">Paso {{ p.actual }} de {{ p.total }}</span>
-        <span class="paso__barra" aria-hidden="true">
-          <span class="paso__relleno" [style.width.%]="(p.actual / p.total) * 100"></span>
-        </span>
-      </div>
-    }
     @if (subtitulo(); as sub) {
       <p class="seccion__subtitulo">{{ sub }}</p>
     }

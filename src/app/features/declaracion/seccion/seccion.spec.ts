@@ -148,7 +148,7 @@ describe('Seccion', () => {
     );
   });
 
-  it('sin información capturada abre con la intro y «Paso X de Y»; Continuar muestra el formulario', () => {
+  it('sin información capturada abre con la intro; Continuar muestra el formulario', () => {
     api.obtener.mockReturnValue(
       of({ clave: 'domicilio', editable: true, ninguno: false, registros: [], catalogos: {} }),
     );
@@ -159,7 +159,6 @@ describe('Seccion', () => {
     ]);
     fixture.detectChanges();
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.textContent).toContain('Paso 2 de 3');
     expect(raiz.querySelector('form')).toBeNull();
     const continuar = Array.from(raiz.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
       b.textContent?.includes('Continuar con la captura'),
