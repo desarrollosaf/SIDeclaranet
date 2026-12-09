@@ -38,26 +38,7 @@
         </div>
       }
 
-      @if (!multiple() && !enCaptura()) {
-        <div class="eleccion">
-          <span class="eleccion__texto"
-            >Cuando estés listo, captura la información de esta sección.</span
-          >
-          <button type="button" class="btn btn--primary" (click)="enCaptura.set(true)">
-            Continuar con la captura
-          </button>
-        </div>
-        <div class="acciones">
-          @if (anterior(); as ant) {
-            <a
-              class="btn btn--outline"
-              [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
-            >
-              Ir a la sección anterior
-            </a>
-          }
-        </div>
-      } @else if (!multiple()) {
+      @if (!multiple()) {
         <form [formGroup]="form()" (ngSubmit)="guardarUnico()" novalidate>
           <app-campos-formulario
             [form]="form()"

@@ -148,23 +148,12 @@ describe('Seccion', () => {
     );
   });
 
-  it('sin información capturada abre con la intro; Continuar muestra el formulario', () => {
+  it('sin información capturada abre directo el formulario', () => {
     api.obtener.mockReturnValue(
       of({ clave: 'domicilio', editable: true, ninguno: false, registros: [], catalogos: {} }),
     );
-    const fixture = crear('domicilio', true, [
-      menu('datos-generales'),
-      menu('domicilio'),
-      menu('empleo'),
-    ]);
+    const fixture = crear('domicilio', true, [menu('datos-generales'), menu('domicilio')]);
     fixture.detectChanges();
-    const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelector('form')).toBeNull();
-    const continuar = Array.from(raiz.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-      b.textContent?.includes('Continuar con la captura'),
-    );
-    continuar!.click();
-    fixture.detectChanges();
-    expect(raiz.querySelector('form')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('form')).not.toBeNull();
   });
 });

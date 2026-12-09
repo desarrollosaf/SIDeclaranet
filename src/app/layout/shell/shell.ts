@@ -56,6 +56,8 @@ export function debeIrArriba(desde: string, hacia: string): boolean {
   const a = rutaSinQuery(desde);
   const b = rutaSinQuery(hacia);
   if (a === b) return false;
+  // Dentro de una declaración, «Antes de comenzar» y cada sección son pantallas distintas.
+  if (/^\/declaraciones\/\d+/.test(a) && /^\/declaraciones\/\d+/.test(b)) return true;
   return !b.startsWith(a + '/') && !a.startsWith(b + '/');
 }
 
