@@ -28,7 +28,7 @@
     } @else if (errorCarga()) {
       <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
     } @else if (datos()) {
-      @if (erroresServidor().length && !modalAbierto() && !bajaPendiente()) {
+      @if (erroresServidor().length && !multiple()) {
         <div class="aviso aviso--error" role="alert">
           <ul>
             @for (e of erroresServidor(); track $index) {
@@ -99,35 +99,38 @@
           }
         }
       } @else {
-        <div class="eleccion" [class.eleccion--activa]="datos()?.ninguno">
-          <button
-            type="button"
-            class="interruptor"
-            role="switch"
-            [attr.aria-checked]="!!datos()?.ninguno"
-            [disabled]="soloLectura() || procesandoNinguno() || registrosVigentes().length > 0"
-            [attr.title]="
-              registrosVigentes().length ? 'Da de baja los registros para marcar «Ninguno»' : null
-            "
-            (click)="alternarNinguno()"
-          >
-            <span class="interruptor__sw" aria-hidden="true"></span>
-            <span>No tengo nada que declarar (Ninguno)</span>
-          </button>
-          @if (!soloLectura() && !datos()?.ninguno) {
-            <button
-              type="button"
-              class="btn btn--primary"
-              [disabled]="procesandoNinguno()"
-              (click)="agregar()"
-            >
-              <app-icono nombre="agregar" />
-              <span>Agregar</span>
-            </button>
-          }
+        <div class="eleccion">
+          <div class="eleccion__pregunta">
+            <span id="pregunta-declarar">¿Tienes algo que declarar en esta sección?</span>
+            <div class="pastilla" role="radiogroup" aria-labelledby="pregunta-declarar">
+              <button
+                type="button"
+                class="pastilla__opcion"
+                role="radio"
+                [attr.aria-checked]="!datos()?.ninguno"
+                [disabled]="soloLectura() || procesandoNinguno()"
+                (click)="elegirNinguno(false)"
+              >
+                Sí
+              </button>
+              <button
+                type="button"
+                class="pastilla__opcion"
+                role="radio"
+                [attr.aria-checked]="!!datos()?.ninguno"
+                [disabled]="soloLectura() || procesandoNinguno() || registrosVigentes().length > 0"
+                [attr.title]="
+                  registrosVigentes().length ? 'Da de baja los registros para elegir «No»' : null
+                "
+                (click)="elegirNinguno(true)"
+              >
+                No
+              </button>
+            </div>
+          </div>
         </div>
-        @if (datos()?.ninguno) {
-          <p class="ninguno">Sección marcada como «Ninguno».</p>
+        @if (listaPendiente()) {
+          <p class="ninguno">Agrega al menos un registro o elige «No».</p>
         }
 
         @if (registrosVigentes().length) {
@@ -171,34 +174,18 @@
           </div>
         }
 
-        <div class="acciones">
-          @if (anterior(); as ant) {
-            <a
-              class="btn btn--outline"
-              [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
-            >
-              Ir a la sección anterior
-            </a>
-          }
-          @if (siguiente(); as sig) {
-            <a
-              class="btn btn--primary"
-              [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
-            >
-              Ir a la siguiente sección
-            </a>
-          }
-        </div>
-
-        @if (modalAbierto()) {
-          <app-modal
-            tamano="lg"
-            [titulo]="registroEnEdicion() ? 'Editar registro' : 'Nuevo registro'"
-            [subtitulo]="cfg.titulo"
-            [bloqueado]="guardando()"
-            (cerrar)="cerrarModal()"
-          >
-            @if (erroresServidor().length) {
+        @if (!soloLectura() && !datos()?.ninguno) {
+          <section id="captura" class="captura" [class.captura--edicion]="registroEnEdicion()">
+            <h3 class="captura__titulo">
+              @if (registroEnEdicion()) {
+                Editar registro
+              } @else if (registrosVigentes().length) {
+                Agregar otro registro
+              } @else {
+                Nuevo registro
+              }
+            </h3>
+            @if (erroresServidor().length && !bajaPendiente()) {
               <div class="aviso aviso--error" role="alert">
                 <ul>
                   @for (e of erroresServidor(); track $index) {
@@ -216,45 +203,74 @@
                 [fijos]="datos()?.fijos"
               />
               <p class="hint">Los campos marcados con * son obligatorios.</p>
-            </form>
-            @if (cfg.subListas?.length) {
-              @if (registroEnEdicion()?.id; as registroId) {
-                @for (sub of cfg.subListas; track sub.clave) {
-                  <app-sub-lista
-                    [declaracionId]="estado.declaracionId()!"
-                    [clave]="cfg.clave"
-                    [registroId]="registroId"
-                    [definicion]="sub"
-                    [soloLectura]="soloLectura()"
-                    [tipoMovimientoId]="tipoMovimientoId()"
-                  />
+              @if (cfg.subListas?.length) {
+                @if (registroEnEdicion()?.id; as registroId) {
+                  @for (sub of cfg.subListas; track sub.clave) {
+                    <app-sub-lista
+                      [declaracionId]="estado.declaracionId()!"
+                      [clave]="cfg.clave"
+                      [registroId]="registroId"
+                      [definicion]="sub"
+                      [soloLectura]="soloLectura()"
+                      [tipoMovimientoId]="tipoMovimientoId()"
+                    />
+                  }
+                } @else {
+                  <p class="hint">
+                    Guarda el registro para poder capturar su información adicional.
+                  </p>
                 }
-              } @else {
-                <p class="hint">Guarda el registro para poder capturar su información adicional.</p>
               }
-            }
-            <div modal-pie class="acciones">
-              <button
-                type="button"
-                class="btn btn--outline"
-                [disabled]="guardando()"
-                (click)="cerrarModal()"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                form="seccion-form"
-                class="btn btn--primary"
-                [class.btn--incompleto]="form().invalid"
-                [attr.title]="form().invalid ? textoIncompleto : null"
-                [disabled]="guardando()"
-              >
-                Guardar
-              </button>
-            </div>
-          </app-modal>
+              <div class="captura__acciones">
+                @if (registroEnEdicion()) {
+                  <button
+                    type="button"
+                    class="btn btn--outline"
+                    [disabled]="guardando()"
+                    (click)="cancelarEdicion()"
+                  >
+                    Cancelar edición
+                  </button>
+                }
+                <button
+                  type="submit"
+                  class="btn btn--primary"
+                  [class.btn--incompleto]="form().invalid"
+                  [attr.title]="form().invalid ? textoIncompleto : null"
+                  [disabled]="guardando()"
+                >
+                  @if (guardando()) {
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Guardando…</span>
+                  } @else {
+                    <span>Guardar registro</span>
+                  }
+                </button>
+              </div>
+            </form>
+          </section>
         }
+
+        <div class="acciones">
+          @if (anterior(); as ant) {
+            <a
+              class="btn btn--outline"
+              [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+            >
+              Ir a la sección anterior
+            </a>
+          }
+          @if (siguiente(); as sig) {
+            <a
+              class="btn btn--primary"
+              [class.btn--incompleto]="listaPendiente()"
+              [attr.title]="listaPendiente() ? textoListaPendiente : null"
+              [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+            >
+              Ir a la siguiente sección
+            </a>
+          }
+        </div>
 
         @if (bajaPendiente()) {
           <app-modal-baja

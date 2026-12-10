@@ -214,7 +214,7 @@
   margin-top: 1.25rem;
 }
 
-// Elección inicial de una sección con lista: switch «Ninguno» y botón Agregar en una línea.
+// Elección inicial de una sección con lista: pastilla Sí / No y botón Agregar en una línea.
 .eleccion {
   display: flex;
   flex-wrap: wrap;
@@ -226,64 +226,59 @@
   border: 1.5px solid var(--brand-border);
   border-radius: 12px;
   background: var(--surface-2);
-  transition: border-color 0.15s;
 
-  &--activa {
-    border-color: var(--brand-primary);
+  &__pregunta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brand-ink);
   }
 }
 
-.interruptor {
-  all: unset;
-  box-sizing: border-box;
+// Selector tipo pastilla: dos opciones pegadas, la elegida en guinda.
+.pastilla {
   display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.3rem 0.4rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--brand-ink);
-  cursor: pointer;
+  padding: 3px;
+  border: 1.5px solid var(--brand-border);
+  border-radius: 999px;
+  background: var(--surface);
 
-  &:focus-visible {
-    outline: 2px solid var(--brand-primary);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  &__sw {
-    position: relative;
-    flex: none;
-    width: 34px;
-    height: 20px;
+  &__opcion {
+    all: unset;
+    box-sizing: border-box;
+    min-width: 5.5rem;
+    padding: 0.35rem 1rem;
     border-radius: 999px;
-    background: var(--border-strong);
-    transition: background 0.15s;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--brand-muted);
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
 
-    &::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.15s;
+    &:hover:not(:disabled, [aria-checked='true']) {
+      color: var(--brand-primary);
     }
-  }
 
-  &[aria-checked='true'] .interruptor__sw {
-    background: var(--brand-primary);
+    &:focus-visible {
+      outline: 2px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
 
-    &::after {
-      transform: translateX(14px);
+    &[aria-checked='true'] {
+      background: var(--brand-primary);
+      color: #fff;
+      cursor: default;
+    }
+
+    &:disabled:not([aria-checked='true']) {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 }
@@ -397,5 +392,34 @@
 
   &:hover:not(:disabled) {
     filter: none;
+  }
+}
+
+// Formulario de captura en línea de las secciones con lista (sin modal).
+.captura {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1.5px solid var(--brand-border);
+  border-radius: 12px;
+  scroll-margin-top: 1rem;
+
+  &--edicion {
+    border-color: var(--brand-primary);
+  }
+
+  &__titulo {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--brand-primary);
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
   }
 }

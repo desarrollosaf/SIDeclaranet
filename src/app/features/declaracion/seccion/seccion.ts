@@ -24,8 +24,6 @@ import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
-import { Icono } from '../../../shared/icono/icono';
-import { Modal } from '../../../shared/modal/modal';
 import { mensajeDeError } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
 import { CONFIG_SECCIONES, ConfigSeccion, textoPorTipo, todosLosCampos } from '../secciones';
@@ -47,8 +45,6 @@ import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
     Ayuda,
     CamposFormulario,
     ChipEstatus,
-    Icono,
-    Modal,
     ModalBaja,
     SubLista,
     TablaSkeleton,
@@ -94,7 +90,6 @@ export class Seccion {
   protected readonly guardando = signal(false);
   protected readonly erroresServidor = signal<string[]>([]);
 
-  protected readonly modalAbierto = signal(false);
   protected readonly registroEnEdicion = signal<RegistroSeccion | null>(null);
   /** Registro enviado cuya baja espera el motivo (modal). */
   protected readonly bajaPendiente = signal<RegistroSeccion | null>(null);
@@ -125,6 +120,11 @@ export class Seccion {
   protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
   protected readonly anterior = computed(() => this.estado.anterior(this.clave()));
   protected readonly registrosVigentes = computed(() => this.datos()?.registros ?? []);
+  /** Lista con «Sí» elegido y sin registros: el botón de avanzar se ve apagado. */
+  protected readonly listaPendiente = computed(
+    () => !this.soloLectura() && !this.datos()?.ninguno && this.registrosVigentes().length === 0,
+  );
+  protected readonly textoListaPendiente = 'Agrega al menos un registro o elige «No».';
   protected readonly motivos = computed(() => this.datos()?.catalogos['motivosBaja'] ?? []);
   protected readonly subtitulo = computed(() => {
     const c = this.config();
@@ -160,6 +160,11 @@ export class Seccion {
         this.cargando.set(false);
         // En secciones únicas el formulario se rellena con el registro existente.
         this.formulario.preparar(this.multiple() ? null : datos.registros[0]);
+        // En listas el formulario queda abierto y limpio para capturar un registro nuevo.
+        if (this.multiple()) {
+          this.registroEnEdicion.set(null);
+          this.formulario.vaciar(true);
+        }
       },
       error: () => {
         this.cargando.set(false);
@@ -210,7 +215,6 @@ export class Seccion {
     peticion.subscribe({
       next: () => {
         this.guardando.set(false);
-        this.modalAbierto.set(false);
         this.toast.success('Registro guardado.');
         this.estado.recargarSecciones();
         this.cargar(id, config.clave);
@@ -230,25 +234,24 @@ export class Seccion {
 
   // ----- Secciones múltiples ---------------------------------------------------
 
-  protected agregar(): void {
-    if (!this.config()) return;
-    this.registroEnEdicion.set(null);
-    this.erroresServidor.set([]);
-    this.formulario.vaciar(true);
-    this.modalAbierto.set(true);
-  }
-
+  /** Pasa el registro al formulario en línea para editarlo. */
   protected editar(registro: RegistroSeccion): void {
     this.registroEnEdicion.set(registro);
     this.erroresServidor.set([]);
     this.formulario.vaciar();
     this.formulario.rellenar(registro);
     this.formulario.sincronizar();
-    this.modalAbierto.set(true);
+    setTimeout(() =>
+      document.getElementById('captura')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
   }
 
-  protected cerrarModal(): void {
-    if (!this.guardando()) this.modalAbierto.set(false);
+  /** Deja de editar y vuelve el formulario a un registro nuevo vacío. */
+  protected cancelarEdicion(): void {
+    if (this.guardando()) return;
+    this.registroEnEdicion.set(null);
+    this.erroresServidor.set([]);
+    this.formulario.vaciar(true);
   }
 
   protected async darDeBaja(registro: RegistroSeccion): Promise<void> {
@@ -308,11 +311,12 @@ export class Seccion {
     if (!this.guardando()) this.bajaPendiente.set(null);
   }
 
-  /** Switch «Ninguno»: encenderlo pide confirmación; apagarlo quita la marca directo. */
-  protected alternarNinguno(): void {
+  /** Pastilla Sí / No («No» guarda la marca «Ninguno»): elegir la opción que ya está activa no hace nada. */
+  protected elegirNinguno(ninguno: boolean): void {
     if (this.soloLectura() || this.procesandoNinguno()) return;
-    if (this.datos()?.ninguno) this.quitarNinguno();
-    else void this.marcarNinguno();
+    if (ninguno === !!this.datos()?.ninguno) return;
+    if (ninguno) this.marcarNinguno();
+    else this.quitarNinguno();
   }
 
   private quitarNinguno(): void {
@@ -333,29 +337,23 @@ export class Seccion {
     });
   }
 
-  protected async marcarNinguno(): Promise<void> {
+  /** «Ninguno» se marca directo, sin confirmar: se deshace eligiendo «Sí». */
+  private marcarNinguno(): void {
     const id = this.estado.declaracionId();
     const config = this.config();
     if (id === null || !config) return;
-    try {
-      const confirmado = await this.confirmacion.confirmar({
-        titulo: 'Marcar como ninguno',
-        mensaje: '¿Confirmas que no tienes nada que declarar en esta sección?',
-        textoConfirmar: 'Sí, ninguno',
-        alConfirmar: () =>
-          new Promise<void>((resolver, rechazar) =>
-            this.api
-              .marcarNinguno(id, config.clave)
-              .subscribe({ next: () => resolver(), error: rechazar }),
-          ),
-      });
-      if (!confirmado) return;
-      this.toast.success('Sección marcada como ninguno.');
-      this.estado.recargarSecciones();
-      this.cargar(id, config.clave);
-    } catch (error) {
-      this.toast.errorHttp(error, 'No se pudo marcar la sección como ninguno.');
-    }
+    this.procesandoNinguno.set(true);
+    this.api.marcarNinguno(id, config.clave).subscribe({
+      next: () => {
+        this.procesandoNinguno.set(false);
+        this.estado.recargarSecciones();
+        this.cargar(id, config.clave);
+      },
+      error: (error: unknown) => {
+        this.procesandoNinguno.set(false);
+        this.toast.errorHttp(error, 'No se pudo marcar la sección como ninguno.');
+      },
+    });
   }
 
   protected tipoOperacion = estadoOperacion;
