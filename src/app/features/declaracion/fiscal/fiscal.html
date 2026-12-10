@@ -70,7 +70,7 @@
     }
 
     @if (!soloLectura()) {
-      <div class="acciones">
+      <div class="navegacion">
         <button
           type="submit"
           class="btn btn--primary"
@@ -80,17 +80,19 @@
             <span class="spinner" aria-hidden="true"></span>
             <span>Guardando…</span>
           } @else {
-            <span>Guardar e ir a la siguiente sección</span>
+            <span>Guardar y continuar</span>
+            <app-icono nombre="siguiente" />
           }
         </button>
       </div>
     } @else if (siguiente(); as sig) {
-      <div class="acciones">
+      <div class="navegacion">
         <a
-          class="btn btn--outline"
+          class="btn btn--primary"
           [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
         >
-          Ir a la siguiente sección
+          <span>Siguiente sección</span>
+          <app-icono nombre="siguiente" />
         </a>
       </div>
     }

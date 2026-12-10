@@ -149,7 +149,7 @@ describe('Seccion', () => {
     expect(form.controls['municipioId'].value).toBeNull();
   });
 
-  it('muestra «Ir a la sección anterior» y «Ir a la siguiente sección» según el orden visible', () => {
+  it('muestra «Sección anterior» y «Siguiente sección» según el orden visible', () => {
     api.obtener.mockReturnValue(
       of({ clave: 'domicilio', editable: true, ninguno: false, registros: [], catalogos: {} }),
     );
@@ -160,9 +160,11 @@ describe('Seccion', () => {
     ]);
     fixture.detectChanges();
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(texto).toContain('Ir a la sección anterior');
+    expect(texto).toContain('Sección anterior');
     const enlaces = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a.btn'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
+        'a.navegacion__atras',
+      ),
     );
     expect(enlaces.some((a) => a.getAttribute('href')?.endsWith('/datos-generales'))).toBe(true);
   });
@@ -179,9 +181,7 @@ describe('Seccion', () => {
     );
     const fixture = crear('datos-generales', true, [menu('datos-generales'), menu('domicilio')]);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
-      'Ir a la sección anterior',
-    );
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Sección anterior');
   });
 
   it('sin información capturada abre directo el formulario', () => {
@@ -193,8 +193,86 @@ describe('Seccion', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('form')).not.toBeNull();
   });
 
+  describe('diseño de navegación y avisos', () => {
+    const lista = (ninguno: boolean, secciones = ['participacion-empresas']) => {
+      api.obtener.mockReturnValue(
+        of({
+          clave: 'participacion-empresas',
+          editable: true,
+          ninguno,
+          registros: [],
+          catalogos: {},
+        }),
+      );
+      const fixture = crear(
+        'participacion-empresas',
+        true,
+        secciones.map((c) => menu(c, { cardinalidad: 'multiple' })),
+      );
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    it('con «No» muestra el renglón verde y sin «No» no', () => {
+      const con = lista(true);
+      expect(con.querySelector('.sin-informacion[role="status"]')?.textContent).toContain(
+        'Sección marcada sin información.',
+      );
+      TestBed.resetTestingModule();
+      const sin = lista(false);
+      expect(sin.querySelector('.sin-informacion')).toBeNull();
+    });
+
+    it('en lista con «Sí» sale el aviso completo, fuera de .eleccion', () => {
+      const el = lista(false);
+      const aviso = el.querySelector('.aviso-texto[role="note"]');
+      expect(aviso?.textContent).toContain('Todos los datos de la participación en empresas');
+      expect(aviso?.closest('.eleccion')).toBeNull();
+    });
+
+    it('en lista con «No» no sale ningún aviso', () => {
+      const el = lista(true);
+      expect(el.querySelector('.aviso-texto')).toBeNull();
+      expect(el.textContent).not.toContain('Los datos resaltados no serán públicos');
+    });
+
+    it('en sección única sale el aviso completo y sin caja', () => {
+      api.obtener.mockReturnValue(
+        of({ clave: 'empleo', editable: true, ninguno: false, registros: [], catalogos: {} }),
+      );
+      const fixture = crear('empleo', true, [menu('empleo')]);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.aviso-texto')?.textContent).toContain('no serán públicos');
+      expect(el.querySelector('.aviso:not(.aviso--error)')).toBeNull();
+    });
+
+    it('sin sección anterior solo sale el botón de la derecha', () => {
+      const el = lista(false, ['participacion-empresas', 'empleo']);
+      expect(el.querySelector('.navegacion__atras')).toBeNull();
+      expect(el.querySelector('.navegacion .btn')?.textContent).toContain('Siguiente sección');
+    });
+
+    it('con sección anterior salen ambos extremos', () => {
+      const el = lista(false, ['datos-generales', 'participacion-empresas', 'empleo']);
+      expect(el.querySelector('.navegacion__atras')?.textContent).toContain('Sección anterior');
+      expect(el.querySelector('.navegacion .btn')?.textContent).toContain('Siguiente sección');
+    });
+
+    it('en sección única editable el submit dice «Guardar y continuar»', () => {
+      api.obtener.mockReturnValue(
+        of({ clave: 'domicilio', editable: true, ninguno: false, registros: [], catalogos: {} }),
+      );
+      const fixture = crear('domicilio', true, [menu('domicilio')]);
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('button[type="submit"]')?.textContent,
+      ).toContain('Guardar y continuar');
+    });
+  });
+
   describe('en pantalla', () => {
-    it('deja la descripción, sin «Nuevo registro» y con el aviso corto', () => {
+    it('deja la descripción, sin «Nuevo registro» y con el aviso completo', () => {
       api.obtener.mockReturnValue(datosLista());
       const fixture = crear('participacion-empresas', true, [
         menu('participacion-empresas', { cardinalidad: 'multiple' }),
@@ -204,20 +282,8 @@ describe('Seccion', () => {
       expect(texto).toContain('Deberá señalar la información de CADA UNA');
       expect(texto).not.toContain('Nuevo registro');
       expect(texto).not.toContain('Agrega al menos un registro');
-      expect(texto).toContain('Los datos de esta sección no serán públicos.');
-      expect(texto).not.toContain('Todos los datos de la participación en empresas');
+      expect(texto).toContain('Todos los datos de la participación en empresas');
       expect(texto).toContain('Últimos dos años');
-    });
-
-    it('usa el aviso corto por omisión en las demás secciones', () => {
-      api.obtener.mockReturnValue(
-        of({ clave: 'empleo', editable: true, ninguno: false, registros: [], catalogos: {} }),
-      );
-      const fixture = crear('empleo', true, [menu('empleo')]);
-      fixture.detectChanges();
-      const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(texto).toContain('Los datos resaltados no serán públicos.');
-      expect(texto).toContain('Para la declaración de inicio, reportar los datos');
     });
   });
 

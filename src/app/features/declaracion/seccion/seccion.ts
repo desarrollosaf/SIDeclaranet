@@ -23,16 +23,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
+import { Icono } from '../../../shared/icono/icono';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { mensajeDeError } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
-import {
-  AVISO_CORTO,
-  CONFIG_SECCIONES,
-  ConfigSeccion,
-  textoPorTipo,
-  todosLosCampos,
-} from '../secciones';
+import { CONFIG_SECCIONES, ConfigSeccion, textoPorTipo, todosLosCampos } from '../secciones';
 import { CamposFormulario } from './campos-formulario';
 import { FormularioDinamico } from './formulario-dinamico';
 import { textoCelda } from './formulario-seccion';
@@ -51,6 +46,7 @@ import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
     Ayuda,
     CamposFormulario,
     ChipEstatus,
+    Icono,
     ModalBaja,
     SubLista,
     TablaSkeleton,
@@ -121,7 +117,6 @@ export class Seccion {
     this.destroyRef,
   );
   protected readonly form = this.formulario.form;
-  protected readonly avisoCorto = AVISO_CORTO;
   protected readonly textoIncompleto = 'Completa los campos obligatorios para continuar.';
 
   protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
@@ -137,6 +132,10 @@ export class Seccion {
     const c = this.config();
     return c ? textoPorTipo(c.subtituloPorTipo, c.subtitulo, this.tipoMovimientoId()) : undefined;
   });
+  /** El aviso se ve con formulario: siempre en secciones únicas; en lista, ya cargada y sin «No». */
+  protected readonly mostrarAviso = computed(() =>
+    this.multiple() ? !!this.datos() && !this.datos()?.ninguno : true,
+  );
   protected readonly instrucciones = computed(() => {
     const c = this.config();
     return c

@@ -23,7 +23,6 @@ export const CONFIG_SECCIONES: Record<string, ConfigSeccion> = {
 };
 
 export {
-  AVISO_CORTO,
   AVISO_NO_PUBLICO,
   SUBTITULO_PATRIMONIAL,
   condiciones,

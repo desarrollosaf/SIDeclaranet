@@ -7,6 +7,7 @@ import {
 } from '../../../core/services/fiscal.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AclaracionSeccion } from '../../../shared/aclaracion-seccion/aclaracion-seccion';
+import { Icono } from '../../../shared/icono/icono';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { FileUpload } from '../../../shared/file-upload/file-upload';
@@ -22,7 +23,7 @@ export const CLAVE_FISCAL = 'declaracion-fiscal';
 @Component({
   selector: 'app-declaracion-fiscal',
   standalone: true,
-  imports: [AclaracionSeccion, Ayuda, FileUpload, RouterLink, TablaSkeleton],
+  imports: [AclaracionSeccion, Ayuda, FileUpload, Icono, RouterLink, TablaSkeleton],
   templateUrl: './fiscal.html',
   styleUrls: ['../seccion/seccion.scss', './fiscal.scss'],
 })

@@ -10,9 +10,6 @@
         }
       </div>
       <app-ayuda [titulo]="cfg.titulo">
-        @if (cfg.aviso) {
-          <p class="seccion__ayuda-texto">{{ cfg.aviso }}</p>
-        }
         <ol class="seccion__ayuda">
           @for (texto of cfg.ayuda; track $index) {
             <li>{{ texto }}</li>
@@ -23,9 +20,8 @@
     @if (instrucciones(); as texto) {
       <p class="seccion__instrucciones">{{ texto }}</p>
     }
-
-    @if (cfg.aviso) {
-      <div class="aviso" role="note">{{ cfg.avisoCorto ?? avisoCorto }}</div>
+    @if (cfg.aviso && mostrarAviso()) {
+      <p class="aviso-texto" role="note">{{ cfg.aviso }}</p>
     }
 
     @if (cargando()) {
@@ -53,13 +49,14 @@
             [fijos]="datos()?.fijos"
           />
           <p class="hint">Los campos marcados con * son obligatorios.</p>
-          <div class="acciones">
+          <div class="navegacion">
             @if (anterior(); as ant) {
               <a
-                class="btn btn--outline"
+                class="navegacion__atras"
                 [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
               >
-                Ir a la sección anterior
+                <app-icono nombre="anterior" />
+                <span>Sección anterior</span>
               </a>
             }
             @if (!soloLectura()) {
@@ -74,15 +71,17 @@
                   <span class="spinner" aria-hidden="true"></span>
                   <span>Guardando…</span>
                 } @else {
-                  <span>Guardar e ir a la siguiente sección</span>
+                  <span>Guardar y continuar</span>
+                  <app-icono nombre="siguiente" />
                 }
               </button>
             } @else if (siguiente(); as sig) {
               <a
-                class="btn btn--outline"
+                class="btn btn--primary"
                 [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
               >
-                Ir a la siguiente sección
+                <span>Siguiente sección</span>
+                <app-icono nombre="siguiente" />
               </a>
             }
           </div>
@@ -134,6 +133,12 @@
             </div>
           </div>
         </div>
+        @if (datos()?.ninguno) {
+          <p class="sin-informacion" role="status">
+            <app-icono nombre="checkCirculo" />
+            <span>Sección marcada sin información.</span>
+          </p>
+        }
         @if (registrosVigentes().length) {
           <div class="tabla-contenedor">
             <table class="tabla-registros">
@@ -248,13 +253,14 @@
           </section>
         }
 
-        <div class="acciones">
+        <div class="navegacion">
           @if (anterior(); as ant) {
             <a
-              class="btn btn--outline"
+              class="navegacion__atras"
               [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
             >
-              Ir a la sección anterior
+              <app-icono nombre="anterior" />
+              <span>Sección anterior</span>
             </a>
           }
           @if (siguiente(); as sig) {
@@ -264,7 +270,8 @@
               [attr.title]="listaPendiente() ? textoListaPendiente : null"
               [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
             >
-              Ir a la siguiente sección
+              <span>Siguiente sección</span>
+              <app-icono nombre="siguiente" />
             </a>
           }
         </div>

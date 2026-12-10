@@ -114,8 +114,6 @@ export interface ConfigSeccion {
   instruccionesPorTipo?: Partial<Record<number, string>>;
   ayuda: string[];
   aviso?: string;
-  /** Línea corta del aviso que se ve en pantalla (el aviso completo va en la ayuda). Por omisión AVISO_CORTO. */
-  avisoCorto?: string;
   /** Resalta como no públicos todos los campos de la sección cuando se cumplen las condiciones (los que traen su propio `privadoSi` usan el suyo). */
   privadoSi?: CondicionVisible | CondicionVisible[];
   /** Campos sueltos (primero) y luego los `grupos`. Pueden usarse ambos. */
@@ -126,9 +124,6 @@ export interface ConfigSeccion {
   /** Listas anidadas: se muestran al editar un registro ya guardado. */
   subListas?: SubListaSeccion[];
 }
-
-/** Aviso de una línea en pantalla; el texto completo (aviso) se lee en la ayuda. */
-export const AVISO_CORTO = 'Los datos resaltados no serán públicos.';
 
 export const AVISO_NO_PUBLICO =
   'Los datos de terceros, siempre y cuando sean personas físicas, y los datos resaltados, no serán públicos.';
