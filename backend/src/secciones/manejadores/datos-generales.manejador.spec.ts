@@ -66,7 +66,7 @@ describe('DatosGeneralesManejador', () => {
     );
   });
 
-  it('con pareja exige régimen, y "otro" exige especificar', async () => {
+  it('casado exige régimen, y "otro" exige especificar', async () => {
     datosModel.findByPk.mockResolvedValue(fila());
     const conPareja = { ...base, situacionPersonalId: 2 };
     await expect(
@@ -82,7 +82,7 @@ describe('DatosGeneralesManejador', () => {
     datosModel.findByPk.mockResolvedValue(f);
     await manejador.guardar(declaracion, {
       ...base,
-      situacionPersonalId: 5,
+      situacionPersonalId: 2,
       regimenMatrimonialId: 3,
       regimenEspecificar: ' pacto ',
     });
@@ -92,6 +92,24 @@ describe('DatosGeneralesManejador', () => {
         regimenEspecificar: 'PACTO',
       }),
     );
+  });
+
+  it('concubinato y sociedad de convivencia no piden régimen (como el viejo)', async () => {
+    for (const situacionPersonalId of [5, 6]) {
+      const f = fila();
+      datosModel.findByPk.mockResolvedValue(f);
+      await manejador.guardar(declaracion, {
+        ...base,
+        situacionPersonalId,
+        regimenMatrimonialId: 1,
+      });
+      expect(f.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          regimenMatrimonialId: null,
+          regimenEspecificar: null,
+        }),
+      );
+    }
   });
 
   it('la respuesta es obligatoria si no es declaración inicial', async () => {

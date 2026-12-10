@@ -8,13 +8,13 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { REGIMEN_OTRO, SITUACIONES_CON_PAREJA } from '../secciones.constantes';
+import { REGIMEN_OTRO, SITUACIONES_CON_REGIMEN } from '../secciones.constantes';
 import { Correo, TextoLimpio, TextoMayusculas } from './transformaciones';
 
 const MENSAJE_TELEFONO = 'El teléfono debe tener 10 dígitos';
 
-const conPareja = (o: DatosGeneralesDto) =>
-  SITUACIONES_CON_PAREJA.includes(o.situacionPersonalId);
+const conRegimen = (o: DatosGeneralesDto) =>
+  SITUACIONES_CON_REGIMEN.includes(o.situacionPersonalId);
 
 // Datos generales del declarante (los datos del padrón van aparte, solo lectura).
 export class DatosGeneralesDto {
@@ -41,15 +41,15 @@ export class DatosGeneralesDto {
   @IsInt({ message: 'La situación personal es obligatoria' })
   situacionPersonalId!: number;
 
-  // Solo se pide si la situación implica pareja; si no, el manejador la deja en null.
-  @ValidateIf(conPareja)
+  // Solo se pide a casados (como el viejo); si no, el manejador la deja en null.
+  @ValidateIf(conRegimen)
   @IsInt({ message: 'El régimen matrimonial es obligatorio' })
   regimenMatrimonialId?: number | null;
 
   // Solo se pide si el régimen es "otro".
   @ValidateIf(
     (o: DatosGeneralesDto) =>
-      conPareja(o) && o.regimenMatrimonialId === REGIMEN_OTRO,
+      conRegimen(o) && o.regimenMatrimonialId === REGIMEN_OTRO,
   )
   @TextoMayusculas()
   @IsString({ message: 'Especifica el régimen matrimonial' })

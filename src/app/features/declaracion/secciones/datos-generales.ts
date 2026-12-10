@@ -95,7 +95,8 @@ export const DATOS_GENERALES: ConfigSeccion = {
       tipo: 'select',
       requerido: true,
       catalogo: 'regimenesMatrimoniales',
-      visibleSi: { campo: 'situacionPersonalId', valores: [2, 5, 6] },
+      // Solo casado(a), como el sistema viejo (concubinato y sociedad de convivencia no lo piden).
+      visibleSi: { campo: 'situacionPersonalId', valores: [2] },
     },
     {
       nombre: 'regimenEspecificar',

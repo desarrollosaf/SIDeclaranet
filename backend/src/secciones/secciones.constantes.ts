@@ -3,6 +3,9 @@
 // situaciones_personales.id con pareja: 2 casado(a), 5 concubinato, 6 sociedad de convivencia.
 export const SITUACIONES_CON_PAREJA: readonly number[] = [2, 5, 6];
 
+// situaciones_personales.id que piden régimen matrimonial: solo 2 casado(a), como el sistema viejo.
+export const SITUACIONES_CON_REGIMEN: readonly number[] = [2];
+
 // regimen_matrimoniales.id "otro" (pide especificar).
 export const REGIMEN_OTRO = 3;
 

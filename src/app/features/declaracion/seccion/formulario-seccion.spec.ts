@@ -44,7 +44,12 @@ describe('formulario de sección', () => {
     expect(grupo.controls['regimenEspecificar'].value).toBeNull();
     expect(grupo.controls['regimenEspecificar'].disabled).toBe(true);
 
+    // Como el viejo: concubinato (5) no pide régimen; casado (2) sí.
     grupo.patchValue({ situacionPersonalId: 5 });
+    sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
+    expect(grupo.controls['regimenMatrimonialId'].enabled).toBe(false);
+
+    grupo.patchValue({ situacionPersonalId: 2 });
     sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
     expect(grupo.controls['regimenMatrimonialId'].enabled).toBe(true);
   });

@@ -14,7 +14,11 @@ import {
   SituacionPersonal,
 } from '../modelos/catalogos.model';
 import { DatosGeneralesDeclaracion } from '../modelos/datos-generales-declaracion.model';
-import { REGIMEN_OTRO, SITUACIONES_CON_PAREJA } from '../secciones.constantes';
+import {
+  REGIMEN_OTRO,
+  SITUACIONES_CON_PAREJA,
+  SITUACIONES_CON_REGIMEN,
+} from '../secciones.constantes';
 import { validarDto } from '../validar-dto';
 import { DatosSeccion, ManejadorSeccion } from './manejador-seccion';
 import { ParejaManejador } from './pareja.manejador';
@@ -102,8 +106,11 @@ export class DatosGeneralesManejador implements ManejadorSeccion {
     const fila = await this.cargar(declaracion);
     const conPareja = SITUACIONES_CON_PAREJA.includes(dto.situacionPersonalId);
 
-    // Sin pareja el régimen no aplica; el régimen "otro" es el único que pide especificar.
-    const regimenMatrimonialId = conPareja
+    // El régimen solo aplica a casados (como el viejo); "otro" es el único que pide especificar.
+    const conRegimen = SITUACIONES_CON_REGIMEN.includes(
+      dto.situacionPersonalId,
+    );
+    const regimenMatrimonialId = conRegimen
       ? (dto.regimenMatrimonialId ?? null)
       : null;
     const regimenEspecificar =
