@@ -13,6 +13,17 @@
           >Sistema de Declaraciones<small>Poder Legislativo del Estado de México</small></span
         >
       </a>
+      @if (declaracion(); as d) {
+        <div class="decl">
+          <span class="decl__titulo">
+            {{ d.titulo }}
+            @if (d.tipo) {
+              <strong>{{ d.tipo }}</strong>
+            }
+          </span>
+          <span class="decl__estado">{{ d.estado }}</span>
+        </div>
+      }
       <div class="der">
         <div class="usr" [class.abre]="usuarioAbierto()">
           <button

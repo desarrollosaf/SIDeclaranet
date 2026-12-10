@@ -79,6 +79,36 @@ button {
   }
 }
 
+.decl {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  text-align: right;
+  line-height: 1.25;
+
+  &__titulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  &__estado {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+}
+
+.decl + .der {
+  margin-left: 14px;
+}
+
 .der {
   margin-left: auto;
   display: flex;

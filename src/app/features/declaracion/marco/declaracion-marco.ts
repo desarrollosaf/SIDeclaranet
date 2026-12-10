@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  DestroyRef,
   Component,
   computed,
   effect,
@@ -20,8 +21,10 @@ import { filter, map } from 'rxjs';
 import { DeclaracionesService } from '../../../core/services/declaraciones.service';
 import { SeccionMenu } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
-import { TonoEstado } from '../../../shared/ag-grid/estado-celda';
+import {
+  EncabezadoDeclaracionService,
+  tipoCorto,
+} from '../../../core/services/encabezado-declaracion.service';
 import { Icono } from '../../../shared/icono/icono';
 import { abrirPdf } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
@@ -36,7 +39,7 @@ const GRUPOS = [
   selector: 'app-declaracion-marco',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ChipEstatus, Icono],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icono],
   providers: [DeclaracionEstado],
   templateUrl: './declaracion-marco.html',
   styleUrl: './declaracion-marco.scss',
@@ -111,14 +114,23 @@ export class DeclaracionMarco {
     return total ? Math.round((hechas / total) * 100) : 0;
   });
 
-  protected readonly tonoEstatus = computed<TonoEstado>(() => {
-    const texto = this.estado.resumen()?.estatus ?? '';
-    if (/enviad|conclu|complet/i.test(texto)) return 'ok';
-    if (/proces|captur|borrador|pendiente/i.test(texto)) return 'aviso';
-    return 'neutro';
-  });
+  private readonly encabezado = inject(EncabezadoDeclaracionService);
 
   constructor() {
+    // El título, el tipo y el estado van en la barra superior mientras la declaración está abierta.
+    effect(() => {
+      const r = this.estado.resumen();
+      const datos = r
+        ? {
+            titulo: this.titulo(),
+            tipo: tipoCorto(r.tipoMovimientoId),
+            estado: r.fechaEnvio ? '(Enviada)' : '(Pendiente de entrega)',
+          }
+        : null;
+      untracked(() => this.encabezado.actual.set(datos));
+    });
+    inject(DestroyRef).onDestroy(() => this.encabezado.actual.set(null));
+
     // Al cambiar de pantalla se pliega todo: cada grupo muestra solo la sección actual.
     effect(() => {
       this.claveActual();

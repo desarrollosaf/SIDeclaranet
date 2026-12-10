@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { EncabezadoDeclaracionService } from '../../core/services/encabezado-declaracion.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import {
@@ -91,6 +92,9 @@ export class Shell {
     { initialValue: this.router.url },
   );
   protected readonly activa = computed(() => rutaActiva(this.url(), aplanarMenu(this.menu())));
+  /** Título, tipo y estado de entrega de la declaración abierta (null fuera de una declaración). */
+  protected readonly declaracion = inject(EncabezadoDeclaracionService).actual;
+
   /** Dentro de una declaración no va el menú principal: la pantalla es solo pasos y contenido. */
   protected readonly enDeclaracion = computed(() =>
     /^\/declaraciones\/\d+(\/|$|\?)/.test(this.url()),

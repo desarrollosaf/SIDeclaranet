@@ -13,31 +13,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
-}
-
-.marco__titulo {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--brand-ink);
-}
-
-.marco__titulo strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.marco__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0.3rem 0 0;
-  font-size: 0.85rem;
-  color: var(--brand-muted);
 }
 
 .marco__solo-lectura,

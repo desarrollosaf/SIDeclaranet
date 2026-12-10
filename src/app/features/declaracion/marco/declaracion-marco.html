@@ -1,19 +1,6 @@
 <section class="marco">
-  <header class="marco__encabezado">
-    <div class="marco__titulos">
-      <h1 class="marco__titulo">
-        {{ titulo() }}
-        @if (estado.resumen(); as r) {
-          <strong>{{ r.tipoMovimiento }}</strong>
-        }
-      </h1>
-      @if (estado.resumen(); as r) {
-        <p class="marco__meta">
-          <app-chip-estatus [texto]="r.estatus" [tono]="tonoEstatus()" />
-        </p>
-      }
-    </div>
-    @if (enResumen()) {
+  @if (enResumen()) {
+    <header class="marco__encabezado">
       <div class="marco__acciones">
         @if (estado.resumen()) {
           <button
@@ -37,8 +24,8 @@
         }
         <a class="btn btn--outline" [routerLink]="rutaSalir()">Salir de la declaración</a>
       </div>
-    }
-  </header>
+    </header>
+  }
 
   @if (estado.resumen(); as r) {
     @if (!r.editable) {
