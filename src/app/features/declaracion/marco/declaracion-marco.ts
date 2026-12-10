@@ -122,7 +122,13 @@ export class DeclaracionMarco {
     // Al cambiar de sección se pliega todo menos el grupo de la sección actual.
     effect(() => {
       const clave = this.claveActual();
-      const grupo = this.grupos().find((g) => g.secciones.some((s) => s.clave === clave));
+      const grupos = this.grupos();
+      // Si la pantalla no es una sección (Enviar, Aclaraciones…) se abre el grupo con la
+      // primera sección pendiente, o el primero.
+      const grupo =
+        grupos.find((g) => g.secciones.some((s) => s.clave === clave)) ??
+        grupos.find((g) => g.secciones.some((s) => s.disponible && s.estado === 'pendiente')) ??
+        grupos[0];
       untracked(() => this.abiertos.set(new Set(grupo ? [grupo.titulo] : [])));
     });
     // Reacciona a cambios del id en la ruta (misma vista, otra declaración).
