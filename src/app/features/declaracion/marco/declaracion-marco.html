@@ -1,32 +1,4 @@
 <section class="marco">
-  @if (enResumen()) {
-    <header class="marco__encabezado">
-      <div class="marco__acciones">
-        @if (estado.resumen()) {
-          <button
-            type="button"
-            class="btn btn--outline"
-            [disabled]="abriendoPdf()"
-            (click)="verDeclaracion()"
-          >
-            {{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}
-          </button>
-          @if (hayAclaracion()) {
-            <a class="btn btn--outline" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
-              Aclaraciones
-            </a>
-          }
-          @if (puedeEnviar()) {
-            <a class="btn btn--primary" [routerLink]="['/declaraciones', id(), 'enviar']">
-              Enviar declaración
-            </a>
-          }
-        }
-        <a class="btn btn--outline" [routerLink]="rutaSalir()">Salir de la declaración</a>
-      </div>
-    </header>
-  }
-
   @if (estado.resumen(); as r) {
     @if (!r.editable) {
       <div class="marco__solo-lectura" role="status">

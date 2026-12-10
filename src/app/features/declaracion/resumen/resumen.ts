@@ -42,6 +42,9 @@ export class Resumen {
       : `CRITERIOS PARA LA PRESENTACIÓN DE ${prefijo}LA DECLARACIÓN DE SITUACIÓN PATRIMONIAL Y DE INTERESES:`;
   });
 
+  /** «Salir de la declaración» regresa a su lista: la de intereses o Mis declaraciones. */
+  protected readonly rutaSalir = computed(() => (this.intereses() ? '/intereses' : '/home'));
+
   /** Botón cuando aún no hay ningún paso atendido. */
   protected readonly textoComenzar = computed(() =>
     this.intereses()
