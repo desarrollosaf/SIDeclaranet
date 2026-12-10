@@ -36,6 +36,8 @@ export class FormularioDinamico {
   /** Campos resaltados como no públicos según el valor actual (privadoSi). */
   readonly privados = signal<ReadonlySet<string>>(new Set());
   readonly dependientes = signal<Record<string, OpcionCatalogo[]>>({});
+  /** Valores actuales del formulario (se actualiza con cada cambio) para lo que depende de ellos. */
+  readonly valoresActuales = signal<Record<string, unknown>>({});
 
   /** Todos los campos (sueltos y de grupos, con la visibilidad del grupo ya sumada). */
   readonly campos = computed(() => {
@@ -106,9 +108,10 @@ export class FormularioDinamico {
         this.ctx.soloLectura(),
       ),
     );
+    const valores = grupo.getRawValue() as Record<string, unknown>;
+    this.valoresActuales.set(valores);
     const config = this.ctx.config();
     if (!config) return;
-    const valores = grupo.getRawValue() as Record<string, unknown>;
     const nuevos = new Set(
       this.campos()
         .filter((c) => esPrivado(c, config, valores))

@@ -8,7 +8,12 @@ import { SearchableSelect } from '../../../shared/searchable-select/searchable-s
 import { SoloNumeros, patronSoloDigitos } from '../../../shared/solo-numeros/solo-numeros';
 import { CampoSeccion } from '../secciones';
 import { BloqueCampos } from './formulario-dinamico';
-import { opcionesDeCampo } from './formulario-seccion';
+import { opcionesDeCampo, textoOpcionRadio } from './formulario-seccion';
+
+export interface OpcionRadio {
+  id: number | string;
+  nombre: string;
+}
 
 /** Pinta los campos de un formulario dirigido por configuración (bloques ya filtrados por visibilidad). */
 @Component({
@@ -26,6 +31,13 @@ export class CamposFormulario {
   /** Opciones cargadas de los selects dependientes, por nombre de campo. */
   readonly dependientes = input<Record<string, OpcionCatalogo[]>>({});
   readonly fijos = input<Record<string, string | null> | undefined>(undefined);
+  /**
+   * Antes de aplicar la elección de un radio: devuelve null si no hace falta preguntar o una
+   * promesa con la respuesta (true = aplicar el cambio, false = dejar todo como estaba).
+   */
+  readonly confirmarRadio = input<
+    ((campo: CampoSeccion, opcion: OpcionRadio) => Promise<boolean> | null) | null
+  >(null);
   /** Prefijo de los ids (evita choques si hay dos formularios en pantalla). */
   readonly prefijo = input('campo');
 
@@ -43,6 +55,36 @@ export class CamposFormulario {
 
   protected valorFijo(campo: CampoSeccion): string {
     return this.fijos()?.[campo.fijo ?? campo.nombre] ?? '';
+  }
+
+  /** «SÍ» / «NO» se muestran como «Sí» / «No», igual que la pastilla de las listas. */
+  protected readonly textoOpcion = textoOpcionRadio;
+
+  /**
+   * Si el cambio pide confirmación, se detiene el clic del radio (con mouse o teclado) y solo se
+   * aplica el valor cuando el usuario acepta: cancelar deja la selección y los campos intactos.
+   */
+  protected alElegirRadio(evento: Event, campo: CampoSeccion, opcion: OpcionRadio): void {
+    const control = this.form().controls[campo.nombre];
+    if (!control || control.value === opcion.id) return;
+    const pregunta = this.confirmarRadio()?.(campo, opcion);
+    if (!pregunta) return;
+    evento.preventDefault();
+    void pregunta.then((aceptado) => {
+      if (!aceptado) return;
+      // Se aplica cuando el navegador ya terminó de cancelar el clic (si no, restauraría el radio).
+      setTimeout(() => {
+        control.setValue(opcion.id);
+        control.markAsDirty();
+        control.markAsTouched();
+      });
+    });
+  }
+
+  /** Radio editable todavía sin elegir. */
+  protected sinRespuesta(nombre: string): boolean {
+    const c = this.form().controls[nombre];
+    return !!c && c.enabled && (c.value === null || c.value === undefined || c.value === '');
   }
 
   protected invalido(nombre: string): boolean {

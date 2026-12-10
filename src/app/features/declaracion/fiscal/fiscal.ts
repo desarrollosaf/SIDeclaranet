@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   DeclaracionFiscal,
@@ -7,6 +7,7 @@ import {
 } from '../../../core/services/fiscal.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AclaracionSeccion } from '../../../shared/aclaracion-seccion/aclaracion-seccion';
+import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { Icono } from '../../../shared/icono/icono';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
@@ -32,6 +33,10 @@ export class Fiscal {
   private readonly fiscal = inject(FiscalService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly confirmacion = inject(ConfirmacionService);
+  private readonly destroyRef = inject(DestroyRef);
+  private destruido = false;
+  private preguntando = false;
 
   protected readonly clave = CLAVE_FISCAL;
   protected readonly maxBytes = MAX_BYTES_PDF;
@@ -54,6 +59,7 @@ export class Fiscal {
   );
 
   constructor() {
+    this.destroyRef.onDestroy(() => (this.destruido = true));
     effect(() => {
       const id = this.estado.declaracionId();
       if (id !== null) this.cargar(id);
@@ -80,20 +86,58 @@ export class Fiscal {
   protected guardar(): void {
     const id = this.estado.declaracionId();
     const obligado = this.obligado();
-    if (id === null || obligado === null || this.guardando() || this.faltaArchivo()) return;
+    if (id === null || obligado === null || this.guardando() || this.preguntando) return;
+    if (this.faltaArchivo()) return;
+    // «No» con acuse guardado o archivo elegido: el servidor lo borraría, así que se pregunta antes.
+    if (obligado === false && (this.datos()?.tieneArchivo || this.archivo())) {
+      void this.confirmarYGuardarNo(id);
+      return;
+    }
+    this.enviar(id, obligado);
+  }
+
+  private async confirmarYGuardarNo(id: number): Promise<void> {
+    this.preguntando = true;
+    const soloElegido = !this.datos()?.tieneArchivo;
+    let aceptado: boolean;
+    try {
+      aceptado = await this.confirmacion.confirmar({
+        titulo: 'Cambiar a «No»',
+        mensaje: soloElegido
+          ? 'Se descartará el archivo que elegiste.'
+          : 'Se borrará el acuse que ya subiste.',
+        textoConfirmar: 'Cambiar a No',
+        textoCancelar: 'Conservar',
+        tipo: 'advertencia',
+      });
+    } finally {
+      this.preguntando = false;
+    }
+    if (this.destruido || this.estado.declaracionId() !== id) return;
+    if (!aceptado) {
+      this.obligado.set(true);
+      return;
+    }
+    this.enviar(id, false);
+  }
+
+  private enviar(id: number, obligado: boolean): void {
     this.guardando.set(true);
-    this.fiscal.guardar(id, obligado, this.archivo()).subscribe({
+    // Con «No» no se manda archivo.
+    this.fiscal.guardar(id, obligado, obligado ? this.archivo() : null).subscribe({
       next: (datos) => {
+        this.toast.success('Declaración fiscal guardada.');
+        this.estado.recargarSecciones();
+        // Si el usuario ya se fue (otra declaración o pantalla), no se toca ni se navega.
+        if (this.destruido || this.estado.declaracionId() !== id) return;
         this.guardando.set(false);
         this.datos.set(datos);
         this.archivo.set(null);
-        this.toast.success('Declaración fiscal guardada.');
-        this.estado.recargarSecciones();
         const sig = this.siguiente();
         void this.router.navigate(sig ? ['/declaraciones', id, sig.clave] : ['/declaraciones', id]);
       },
       error: (err: unknown) => {
-        this.guardando.set(false);
+        if (!this.destruido) this.guardando.set(false);
         this.toast.errorHttp(err, 'No se pudo guardar la declaración fiscal.');
       },
     });

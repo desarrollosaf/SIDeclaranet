@@ -18,27 +18,36 @@
   <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
 } @else {
   <form class="fiscal" (ngSubmit)="guardar()" novalidate>
-    <fieldset class="fiscal__pregunta" [disabled]="soloLectura() || guardando()">
-      <legend class="etiqueta">¿Está usted obligado a presentar la declaración fiscal?</legend>
-      <label class="opcion">
-        <input
-          type="radio"
-          name="obligado"
-          [checked]="obligado() === true"
-          (change)="obligado.set(true)"
-        />
-        <span>Sí</span>
-      </label>
-      <label class="opcion">
-        <input
-          type="radio"
-          name="obligado"
-          [checked]="obligado() === false"
-          (change)="obligado.set(false)"
-        />
-        <span>No</span>
-      </label>
-    </fieldset>
+    <div class="eleccion">
+      <div class="eleccion__pregunta">
+        <span id="pregunta-fiscal">¿Está usted obligado a presentar la declaración fiscal?</span>
+        <div class="pastilla" role="radiogroup" aria-labelledby="pregunta-fiscal">
+          <label class="pastilla__opcion">
+            <input
+              type="radio"
+              name="obligado"
+              [disabled]="soloLectura() || guardando()"
+              [checked]="obligado() === true"
+              (change)="obligado.set(true)"
+            />
+            <span>Sí</span>
+          </label>
+          <label class="pastilla__opcion">
+            <input
+              type="radio"
+              name="obligado"
+              [disabled]="soloLectura() || guardando()"
+              [checked]="obligado() === false"
+              (change)="obligado.set(false)"
+            />
+            <span>No</span>
+          </label>
+        </div>
+      </div>
+      @if (obligado() === null && !soloLectura()) {
+        <span class="eleccion__pista">Elige una opción para continuar.</span>
+      }
+    </div>
 
     @if (obligado() === true) {
       <div class="fiscal__archivo">

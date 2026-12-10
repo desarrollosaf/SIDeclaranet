@@ -40,13 +40,19 @@
       }
 
       @if (!multiple()) {
-        <form [formGroup]="form()" (ngSubmit)="guardarUnico()" novalidate>
+        <form
+          [formGroup]="form()"
+          [attr.inert]="ocupado() ? '' : null"
+          (ngSubmit)="guardarUnico()"
+          novalidate
+        >
           <app-campos-formulario
             [form]="form()"
             [bloques]="formulario.bloques()"
             [catalogos]="datos()?.catalogos ?? {}"
             [dependientes]="formulario.dependientes()"
             [fijos]="datos()?.fijos"
+            [confirmarRadio]="confirmarRadio"
           />
           <p class="hint">Los campos marcados con * son obligatorios.</p>
           <div class="navegacion">
@@ -111,8 +117,8 @@
                 type="button"
                 class="pastilla__opcion"
                 role="radio"
-                [attr.aria-checked]="!datos()?.ninguno"
-                [disabled]="soloLectura() || procesandoNinguno()"
+                [attr.aria-checked]="respuesta() === 'si'"
+                [disabled]="soloLectura() || ocupado()"
                 (click)="elegirNinguno(false)"
               >
                 Sí
@@ -121,8 +127,9 @@
                 type="button"
                 class="pastilla__opcion"
                 role="radio"
-                [attr.aria-checked]="!!datos()?.ninguno"
-                [disabled]="soloLectura() || procesandoNinguno() || registrosVigentes().length > 0"
+                [attr.aria-checked]="respuesta() === 'no'"
+                [disabled]="soloLectura() || ocupado()"
+                [attr.aria-disabled]="registrosVigentes().length > 0 ? 'true' : null"
                 [attr.title]="
                   registrosVigentes().length ? 'Da de baja los registros para elegir «No»' : null
                 "
@@ -132,8 +139,11 @@
               </button>
             </div>
           </div>
+          @if (respuesta() === null && !soloLectura()) {
+            <span class="eleccion__pista">Elige una opción para continuar.</span>
+          }
         </div>
-        @if (datos()?.ninguno) {
+        @if (respuesta() === 'no') {
           <p class="sin-informacion" role="status">
             <app-icono nombre="checkCirculo" />
             <span>Sección marcada sin información.</span>
@@ -180,7 +190,7 @@
           </div>
         }
 
-        @if (!soloLectura() && !datos()?.ninguno) {
+        @if (!soloLectura() && respuesta() === 'si') {
           <section id="captura" class="captura" [class.captura--edicion]="registroEnEdicion()">
             @if (registroEnEdicion()) {
               <h3 class="captura__titulo">Editar registro</h3>
@@ -196,13 +206,20 @@
                 </ul>
               </div>
             }
-            <form id="seccion-form" [formGroup]="form()" (ngSubmit)="guardarRegistro()" novalidate>
+            <form
+              id="seccion-form"
+              [formGroup]="form()"
+              [attr.inert]="ocupado() ? '' : null"
+              (ngSubmit)="guardarRegistro()"
+              novalidate
+            >
               <app-campos-formulario
                 [form]="form()"
                 [bloques]="formulario.bloques()"
                 [catalogos]="datos()?.catalogos ?? {}"
                 [dependientes]="formulario.dependientes()"
                 [fijos]="datos()?.fijos"
+                [confirmarRadio]="confirmarRadio"
               />
               <p class="hint">Los campos marcados con * son obligatorios.</p>
               @if (cfg.subListas?.length) {
@@ -264,15 +281,26 @@
             </a>
           }
           @if (siguiente(); as sig) {
-            <a
-              class="btn btn--primary"
-              [class.btn--incompleto]="listaPendiente()"
-              [attr.title]="listaPendiente() ? textoListaPendiente : null"
-              [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
-            >
-              <span>Siguiente sección</span>
-              <app-icono nombre="siguiente" />
-            </a>
+            @if (listaPendiente()) {
+              <button
+                type="button"
+                class="btn btn--primary btn--incompleto"
+                aria-disabled="true"
+                [attr.title]="textoListaPendiente()"
+                (click)="avisarListaPendiente()"
+              >
+                <span>Siguiente sección</span>
+                <app-icono nombre="siguiente" />
+              </button>
+            } @else {
+              <a
+                class="btn btn--primary"
+                [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+              >
+                <span>Siguiente sección</span>
+                <app-icono nombre="siguiente" />
+              </a>
+            }
           }
         </div>
 

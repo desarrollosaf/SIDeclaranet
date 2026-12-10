@@ -5,6 +5,8 @@ const SI: { campo: string; valores: number[] } = { campo: 'fueServidorPublico', 
 
 export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
   clave: 'fue-servidor-publico',
+  // Instrucciones y aviso solo con «Sí».
+  textosSi: SI,
   titulo: '¿Te desempeñaste como servidor público en el año inmediato anterior?',
   aviso: AVISO_NO_PUBLICO,
   instrucciones:

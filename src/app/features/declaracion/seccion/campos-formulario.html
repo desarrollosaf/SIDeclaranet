@@ -41,20 +41,33 @@
                   />
                 }
                 @case ('radio') {
-                  <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
-                    campo.etiqueta
-                  }}</span>
-                  <div
-                    class="radios"
-                    role="radiogroup"
-                    [attr.aria-labelledby]="prefijo() + '-' + campo.nombre + '-etiqueta'"
-                    [attr.aria-invalid]="invalido(campo.nombre)"
-                  >
-                    @for (o of opciones(campo); track o.id) {
-                      <label class="radio">
-                        <input type="radio" [formControlName]="campo.nombre" [value]="o.id" />
-                        <span>{{ o.nombre }}</span>
-                      </label>
+                  <div class="eleccion">
+                    <div class="eleccion__pregunta">
+                      <span [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
+                        campo.etiqueta
+                      }}</span>
+                      <div
+                        class="pastilla"
+                        [class.pastilla--invalida]="invalido(campo.nombre)"
+                        role="radiogroup"
+                        [attr.aria-labelledby]="prefijo() + '-' + campo.nombre + '-etiqueta'"
+                        [attr.aria-invalid]="invalido(campo.nombre)"
+                      >
+                        @for (o of opciones(campo); track o.id) {
+                          <label class="pastilla__opcion">
+                            <input
+                              type="radio"
+                              [formControlName]="campo.nombre"
+                              [value]="o.id"
+                              (click)="alElegirRadio($event, campo, o)"
+                            />
+                            <span>{{ textoOpcion(o.nombre) }}</span>
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    @if (sinRespuesta(campo.nombre)) {
+                      <span class="eleccion__pista">Elige una opción para continuar.</span>
                     }
                   </div>
                 }

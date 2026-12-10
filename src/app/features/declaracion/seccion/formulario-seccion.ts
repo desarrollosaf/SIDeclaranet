@@ -91,6 +91,33 @@ export function camposOcultos(
   return ocultos;
 }
 
+/** «SÍ» / «NO» se muestran como «Sí» / «No». */
+export function textoOpcionRadio(nombre: string): string {
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
+}
+
+/**
+ * Campos con información capturada que quedarían ocultos (y se vaciarían) si el campo `nombre`
+ * tomara `valor`. No cuenta los calculados ni los que solo conservan su valor inicial.
+ */
+export function camposConDatosQueSeBorrarian(
+  grupo: FormGroup,
+  campos: CampoSeccion[],
+  tipoMovimientoId: number | null,
+  nombre: string,
+  valor: unknown,
+): CampoSeccion[] {
+  const crudo = grupo.getRawValue() as Record<string, unknown>;
+  const antes = camposOcultos(campos, crudo, tipoMovimientoId);
+  const despues = camposOcultos(campos, { ...crudo, [nombre]: valor }, tipoMovimientoId);
+  return camposEditables(campos).filter((c) => {
+    if (!despues.has(c.nombre) || antes.has(c.nombre)) return false;
+    const v = crudo[c.nombre];
+    if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) return false;
+    return c.valorInicial === undefined || String(v) !== String(c.valorInicial);
+  });
+}
+
 /** Valor numérico de un monto/número del formulario (vacío o inválido = 0). */
 function numero(valor: unknown): number {
   if (valor === null || valor === undefined || valor === '') return 0;

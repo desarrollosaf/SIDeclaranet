@@ -33,6 +33,29 @@ describe('CamposFormulario', () => {
     expect(el.querySelector('.campo__titulo')?.textContent).toContain('Datos del bien');
   });
 
+  it('el radio tipo pastilla cambia el valor del control', () => {
+    const fixture = TestBed.createComponent(CamposFormulario);
+    const form = crearGrupo(campos);
+    fixture.componentRef.setInput('form', form);
+    fixture.componentRef.setInput('bloques', [{ campos }]);
+    fixture.componentRef.setInput('catalogos', {
+      tipos: [
+        { id: 1, nombre: 'SÍ' },
+        { id: 2, nombre: 'NO' },
+      ],
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const radios = el.querySelectorAll<HTMLInputElement>('.pastilla .pastilla__opcion input');
+    expect(radios.length).toBe(2);
+    expect(radios[0].checked).toBe(false);
+    expect(el.querySelector('.pastilla__opcion')?.textContent?.trim()).toBe('Sí');
+
+    radios[1].click();
+    expect(form.controls['tipo'].value).toBe(2);
+    expect(radios[1].checked).toBe(true);
+  });
+
   it('el radio asigna el id numérico de la opción al control', () => {
     const el = crear();
     el.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1].click();

@@ -30,7 +30,7 @@
     gap: 0.5rem;
   }
 
-  label,
+  label:not(.pastilla__opcion),
   .etiqueta {
     display: block;
     margin-bottom: 0.4rem;
@@ -185,23 +185,6 @@
   font-weight: 700;
   text-transform: uppercase;
   color: var(--brand-ink);
-}
-
-.radios {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.2rem;
-  min-height: 34px;
-  align-items: center;
-}
-
-.radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 .campo input.calculado {

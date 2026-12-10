@@ -114,6 +114,8 @@ export interface ConfigSeccion {
   instruccionesPorTipo?: Partial<Record<number, string>>;
   ayuda: string[];
   aviso?: string;
+  /** Si se indica, las instrucciones y el aviso solo se ven cuando se cumplen estas condiciones. */
+  textosSi?: CondicionVisible | CondicionVisible[];
   /** Resalta como no públicos todos los campos de la sección cuando se cumplen las condiciones (los que traen su propio `privadoSi` usan el suyo). */
   privadoSi?: CondicionVisible | CondicionVisible[];
   /** Campos sueltos (primero) y luego los `grupos`. Pueden usarse ambos. */
