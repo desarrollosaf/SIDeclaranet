@@ -24,7 +24,6 @@ import {
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { Icono, NombreIcono } from '../../shared/icono/icono';
-import { BuscadorGlobal } from '../buscador-global/buscador-global';
 
 const CLAVE_COLAPSADO = 'declaranet.menu.colapsado';
 const ANCHO_ANGOSTO = 980;
@@ -64,7 +63,7 @@ export function debeIrArriba(desde: string, hacia: string): boolean {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterLink, RouterOutlet, BuscadorGlobal, Icono],
+  imports: [RouterLink, RouterOutlet, Icono],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

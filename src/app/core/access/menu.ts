@@ -1,14 +1,14 @@
 import type { NombreIcono } from '../../shared/icono/icono';
 import { Seccion, puedeVer } from './acceso-por-rol';
 
-// Única fuente de verdad del menú lateral y del buscador global.
+// Única fuente de verdad del menú lateral.
 export interface MenuHoja {
   etiqueta: string;
   ruta: string;
   seccion: Seccion;
   descripcion?: string;
   icono?: NombreIcono;
-  /** Nombre corto para el menú colapsado (el buscador usa la etiqueta completa). */
+  /** Nombre corto para el menú colapsado. */
   corto?: string;
 }
 
@@ -58,7 +58,7 @@ export interface MenuHojaConGrupo extends MenuHoja {
   grupo: string | null;
 }
 
-/** Lista plana de destinos (para el buscador global). */
+/** Lista plana de destinos. */
 export function aplanarMenu(entradas: readonly MenuEntrada[]): MenuHojaConGrupo[] {
   return entradas.flatMap((e): MenuHojaConGrupo[] =>
     esGrupo(e) ? e.hijos.map((h) => ({ ...h, grupo: e.etiqueta })) : [{ ...e, grupo: null }],
