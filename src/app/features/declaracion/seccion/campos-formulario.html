@@ -19,12 +19,9 @@
           }
           <div class="campo" [class]="anchoClase(campo)" [class.campo--privado]="campo.privado">
             @if (campo.fijo) {
-              <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'"
-                >{{ campo.etiqueta }}
-                @if (campo.privado) {
-                  <span class="ficha__no-publico">No público</span>
-                }
-              </span>
+              <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
+                campo.etiqueta
+              }}</span>
               @if (valorFijo(campo); as valor) {
                 <p class="ficha__valor">{{ valor }}</p>
               } @else {

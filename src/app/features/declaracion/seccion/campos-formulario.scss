@@ -236,15 +236,13 @@
   }
 }
 
-// Dato fijo no público: etiqueta pequeña en lugar del fondo rosa, para que no parezca un campo.
-.ficha__no-publico {
-  display: inline-block;
-  margin-left: 0.35rem;
-  vertical-align: middle;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--brand-danger);
-  background: var(--brand-danger-bg);
+// Dato fijo no público: el texto va resaltado como dice el aviso («los datos resaltados no serán
+// públicos»), con el mismo rosa de los campos privados pero sin borde, para que no parezca caja.
+.campo--privado .ficha__valor {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: var(--danger-hover);
 }
