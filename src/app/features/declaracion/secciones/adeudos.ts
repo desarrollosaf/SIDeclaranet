@@ -1,8 +1,8 @@
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
+import { MENSAJE_RFC_AMBOS, PATRON_RFC_AMBOS } from './patrones';
 
 // titular_inversiones.id en copropiedad con terceros: piden codeudor (la misma lista del viejo).
 const TITULARES_CON_CODEUDOR = [3, 4, 6, 8, 10, 13, 15, 18, 19, 24];
-const RFC = '^[A-Za-z&Ññ]{3,4}[0-9]{6}[A-Za-z0-9]{0,3}$';
 
 const INSTRUCCION = (cuando: string) =>
   `Deberá proporcionar la información de CADA UNO de los adeudos o pasivos, ${cuando}, QUE SEAN PROPIEDAD DEL DECLARANTE, así como los de su pareja y/o dependientes económicos.`;
@@ -151,8 +151,8 @@ export const ADEUDOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC,
-          mensajePatron: 'Captura el RFC (13 caracteres si es persona física, 12 si es moral).',
+          patron: PATRON_RFC_AMBOS,
+          mensajePatron: MENSAJE_RFC_AMBOS,
           placeholder: 'GOLM850312AB1 o SIC150310QR5',
           privado: true,
         },
@@ -181,9 +181,8 @@ export const ADEUDOS: ConfigSeccion = {
           etiqueta: 'RFC del otorgante (obligatorio si es persona moral):',
           tipo: 'texto',
           maxLength: 13,
-          patron: RFC,
-          mensajePatron:
-            'Captura el RFC (10 a 13 caracteres si es persona física, 12 si es moral).',
+          patron: PATRON_RFC_AMBOS,
+          mensajePatron: MENSAJE_RFC_AMBOS,
           placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
       ],

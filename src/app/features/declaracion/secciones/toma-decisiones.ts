@@ -1,4 +1,5 @@
 import { ConfigSeccion } from './tipos';
+import { MENSAJE_RFC_MORAL, PATRON_RFC_MORAL } from './patrones';
 
 // ¿Participa en la toma de decisiones de alguna de estas instituciones? (ParticipaDecision/*).
 export const TOMA_DECISIONES: ConfigSeccion = {
@@ -68,8 +69,8 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 12,
-      patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'Ingresa RFC a 12 dígitos',
+      patron: PATRON_RFC_MORAL,
+      mensajePatron: MENSAJE_RFC_MORAL,
       placeholder: 'SIC150310QR5',
     },
     {
@@ -77,9 +78,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       etiqueta: 'Puesto / Rol: *',
       tipo: 'texto',
       requerido: true,
-      maxLength: 50,
-      patron: "^[a-zA-ZÀ-ÿ∂ð ,.'-]{2,50}$",
-      mensajePatron: 'El puesto o rol debe tener entre 2 y 50 letras',
+      maxLength: 255,
       placeholder: 'Consejero',
     },
     {

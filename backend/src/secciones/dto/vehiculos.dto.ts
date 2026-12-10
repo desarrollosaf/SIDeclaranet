@@ -1,10 +1,10 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, Matches } from 'class-validator';
+import { TextoMayusculas } from './transformaciones';
+import { AnioVehiculo } from './validadores-patrimonial';
 import {
   ADQUISICION_SIN_PAGO,
-  Entero,
   RELACION_OTRO,
   RfcFisica,
-  RfcFisica10o13,
   RfcMoral,
   TextoLibre,
   TIPO_PERSONA_FISICA,
@@ -16,7 +16,9 @@ import {
 import {
   FechaIso,
   IdCatalogo,
+  MENSAJE_NUM_SERIE,
   Moneda,
+  NUM_SERIE_VEHICULO,
   Opcional,
   RequeridoSi,
 } from './validadores';
@@ -97,7 +99,7 @@ export class VehiculoDto {
   )
   nombreTransmisorF?: string | null;
 
-  @RfcFisica10o13()
+  @RfcFisica()
   @Opcional()
   rfcTransmisorF?: string | null;
 
@@ -133,11 +135,12 @@ export class VehiculoDto {
   @IsNotEmpty({ message: 'El modelo es obligatorio' })
   modelo!: string;
 
-  @Entero(1000, 9999, 'El año debe tener 4 dígitos')
+  @AnioVehiculo()
   ano!: number;
 
-  @TextoLibre(17)
+  @TextoMayusculas()
   @IsNotEmpty({ message: 'El número de serie o registro es obligatorio' })
+  @Matches(NUM_SERIE_VEHICULO, { message: MENSAJE_NUM_SERIE })
   numSerie!: string;
 
   @IdCatalogo('El lugar de registro es obligatorio')

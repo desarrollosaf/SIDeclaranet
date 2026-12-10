@@ -1,13 +1,18 @@
 import { IsNotEmpty, IsString, Matches } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  Opcional,
+  RFC_FISICA,
+  RequeridoSi,
+} from './validadores';
 import {
   DomicilioPersonaDto,
   EnteroMonto,
   FechaPasada,
   PATRON_CURP,
   PATRON_NOMBRE_PERSONA,
-  PATRON_RFC_FISICA,
   TextoCorto,
 } from './personas-comunes.dto';
 
@@ -52,9 +57,7 @@ export class ParejaDto extends DomicilioPersonaDto {
   @TextoMayusculas()
   @IsString({ message: 'El RFC es obligatorio' })
   @IsNotEmpty({ message: 'El RFC es obligatorio' })
-  @Matches(PATRON_RFC_FISICA, {
-    message: 'El RFC debe tener 10 o 13 caracteres (p. ej. XAXX010101XXX)',
-  })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   rfcPareja!: string;
 
   @IdCatalogo('La relación con el declarante es obligatoria')

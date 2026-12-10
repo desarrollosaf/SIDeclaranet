@@ -7,19 +7,24 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  FechaIso,
+  IdCatalogo,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   LUGAR_MEXICO,
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  RFC_MORAL,
   SI,
 } from './intereses-a.dto';
 
 // Id de «otro, especifique» en tipo_instituciones.
 export const INSTITUCION_OTRA = 5;
-const LETRAS_PUESTO = /^[a-zA-ZÀ-ÿ∂ð ,.'-]{2,50}$/;
 
 // Participación en la toma de decisiones: como ParticipaDecision/form.blade.php.
 export class TomaDecisionesDto {
@@ -47,14 +52,14 @@ export class TomaDecisionesDto {
   @TextoMayusculas()
   @IsString({ message: 'El RFC es obligatorio' })
   @IsNotEmpty({ message: 'El RFC es obligatorio' })
-  @Matches(RFC_MORAL, { message: 'Ingresa RFC a 12 dígitos' })
+  @Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL })
   rfc!: string;
 
   @TextoMayusculas()
   @IsString({ message: 'El puesto o rol es obligatorio' })
   @IsNotEmpty({ message: 'El puesto o rol es obligatorio' })
-  @Matches(LETRAS_PUESTO, {
-    message: 'El puesto o rol debe tener entre 2 y 50 letras',
+  @MaxLength(255, {
+    message: 'El puesto o rol no puede pasar de 255 caracteres',
   })
   puestoRol!: string;
 

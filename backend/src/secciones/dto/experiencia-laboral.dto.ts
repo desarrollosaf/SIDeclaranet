@@ -8,7 +8,13 @@ import {
 } from '../constantes-patrimonial';
 import { TextoMayusculas } from './transformaciones';
 import { FechaHasta } from './validadores-patrimonial';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_AMBOS,
+  Opcional,
+  RFC_AMBOS,
+  RequeridoSi,
+} from './validadores';
 
 const esPublico = (o: ExperienciaLaboralDto) =>
   Number(o.ambitoSectorId) === AMBITO_PUBLICO;
@@ -69,7 +75,7 @@ export class ExperienciaLaboralDto {
 
   @TextoMayusculas()
   @RequeridoSi(esPrivado, 'El RFC es obligatorio')
-  @Matches(/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/, { message: 'El RFC no es válido' })
+  @Matches(RFC_AMBOS, { message: MENSAJE_RFC_AMBOS })
   rfc?: string | null;
 
   @TextoMayusculas()

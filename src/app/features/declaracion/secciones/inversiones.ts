@@ -1,9 +1,5 @@
 import {
   ETIQUETA_OBLIGATORIOS,
-  MSG_RFC_FISICA,
-  MSG_RFC_MORAL,
-  PATRON_RFC_FISICA,
-  PATRON_RFC_MORAL,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
   TITULARES_INVERSION_TERCERO,
@@ -11,6 +7,12 @@ import {
   campoAclaraciones,
   instruccionesBienes,
 } from './bienes-comun';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
 const BASE = instruccionesBienes(
@@ -110,7 +112,7 @@ export const INVERSIONES: ConfigSeccion = {
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
           patron: PATRON_RFC_FISICA,
-          mensajePatron: MSG_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -132,7 +134,7 @@ export const INVERSIONES: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -163,8 +165,8 @@ export const INVERSIONES: ConfigSeccion = {
           requerido: true,
           maxLength: 15,
           placeholder: 'SIC150310QR5',
-          patron: /^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{0,3}$/i,
-          mensajePatron: 'El RFC de la institución no es válido.',
+          patron: PATRON_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           visibleSi: { campo: 'ubicacionInversionId', valores: [1] },
         },
         {

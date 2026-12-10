@@ -14,7 +14,7 @@ export const DOMICILIO: ConfigSeccion = {
       etiqueta: 'Calle: *',
       tipo: 'texto',
       requerido: true,
-      maxLength: 150,
+      maxLength: 255,
       placeholder: 'Av. Independencia',
     },
     {
@@ -22,14 +22,14 @@ export const DOMICILIO: ConfigSeccion = {
       etiqueta: 'Número exterior: *',
       tipo: 'texto',
       requerido: true,
-      maxLength: 20,
+      maxLength: 255,
       placeholder: '102',
     },
     {
       nombre: 'numInt',
       etiqueta: 'Número interior / Piso:',
       tipo: 'texto',
-      maxLength: 20,
+      maxLength: 255,
       placeholder: '3B',
     },
     {
@@ -52,7 +52,7 @@ export const DOMICILIO: ConfigSeccion = {
       etiqueta: 'Colonia / Localidad: *',
       tipo: 'texto',
       requerido: true,
-      maxLength: 150,
+      maxLength: 255,
       placeholder: 'Centro',
     },
     {

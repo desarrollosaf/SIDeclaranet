@@ -2,6 +2,12 @@ import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import { IsInt, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  RFC_FISICA,
+  RFC_MORAL,
+} from './validadores';
 
 // Reglas compartidas por los DTO de bienes (inmuebles, vehículos, muebles e inversiones).
 
@@ -22,15 +28,6 @@ export const TITULARES_INVERSION_TERCERO: readonly number[] = [
 export const UBICACION_MEXICO = 1;
 export const UBICACION_EXTRANJERO = 2;
 
-// RFC de persona física (13), de persona moral (12) y de física con homoclave opcional (10 a 13).
-export const RFC_FISICA = /^[A-ZÑ&]{4}\d{6}[A-Z\d]{3}$/;
-export const RFC_MORAL = /^[A-ZÑ&]{3}\d{6}[A-Z\d]{3}$/;
-export const RFC_FISICA_10_13 = /^[A-ZÑ&]{4}\d{6}[A-Z\d]{0,3}$/;
-
-const MSG_RFC_FISICA = 'El RFC de persona física debe tener 13 caracteres';
-const MSG_RFC_MORAL = 'El RFC de persona moral debe tener 12 caracteres';
-const MSG_RFC_10_13 = 'El RFC debe tener 10 o 13 caracteres';
-
 // Ninguno de estos decoradores trae Opcional: el campo lleva @Opcional() (opcional) o @RequeridoSi(...)
 // (requerido según otro campo) delante; los dos juntos se anularían.
 
@@ -38,25 +35,18 @@ const MSG_RFC_10_13 = 'El RFC debe tener 10 o 13 caracteres';
 export const TextoLibre = (max = 255) =>
   applyDecorators(TextoMayusculas(), IsString(), MaxLength(max));
 
-/** RFC de persona física (13). */
+/** RFC de persona física (10 o 13). */
 export const RfcFisica = () =>
   applyDecorators(
     TextoMayusculas(),
-    Matches(RFC_FISICA, { message: MSG_RFC_FISICA }),
+    Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA }),
   );
 
 /** RFC de persona moral (12). */
 export const RfcMoral = () =>
   applyDecorators(
     TextoMayusculas(),
-    Matches(RFC_MORAL, { message: MSG_RFC_MORAL }),
-  );
-
-/** RFC de física con 10 o 13 caracteres. */
-export const RfcFisica10o13 = () =>
-  applyDecorators(
-    TextoMayusculas(),
-    Matches(RFC_FISICA_10_13, { message: MSG_RFC_10_13 }),
+    Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL }),
   );
 
 /** Entero entre min y max (acepta texto numérico del formulario). */

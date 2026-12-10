@@ -1,15 +1,19 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_FISICA,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  MENSAJE_RFC_FISICA,
-  MENSAJE_RFC_MORAL,
   PERSONA_FISICA,
-  RFC_FISICA,
-  RFC_MORAL,
 } from './intereses-b.comun';
 
 // Ids fijos del sistema viejo: tipo_beneficios 4 «otro», beneficiarios_programas 18 «otro»,

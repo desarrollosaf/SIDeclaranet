@@ -1,4 +1,10 @@
 import { ConfigSeccion } from './tipos';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 
 // Representación (Representacion/*). El nombre y RFC del representante son una sola columna en
 // el servidor: se capturan en campos distintos según sea persona física (1) o moral.
@@ -75,8 +81,8 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-Z]{4}[0-9]{6}[A-Z0-9]{0,3}$',
-      mensajePatron: 'El formato RFC es a 10 o 13 dígitos',
+      patron: PATRON_RFC_FISICA,
+      mensajePatron: MENSAJE_RFC_FISICA,
       placeholder: 'GOLM850312AB1',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [1] },
     },
@@ -95,8 +101,8 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 12,
-      patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'El formato RFC es a 12 dígitos',
+      patron: PATRON_RFC_MORAL,
+      mensajePatron: MENSAJE_RFC_MORAL,
       placeholder: 'SIC150310QR5',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [2] },
     },

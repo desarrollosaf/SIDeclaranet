@@ -1,15 +1,19 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_FISICA,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  MENSAJE_RFC_FISICA,
-  MENSAJE_RFC_MORAL,
   PERSONA_FISICA,
   PERSONA_MORAL,
-  RFC_FISICA,
-  RFC_MORAL,
 } from './intereses-b.comun';
 
 // Ids fijos del sistema viejo: sectores 17 «otro»; lugares_ubicacion 1 México, 2 extranjero.

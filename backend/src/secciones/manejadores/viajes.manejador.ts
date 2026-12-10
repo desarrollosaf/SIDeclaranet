@@ -27,6 +27,7 @@ import {
   SectorIb,
   TipoMonedaIb,
 } from '../modelos/catalogos-intereses-b.model';
+import { MENSAJE_RFC_FISICA, MENSAJE_RFC_MORAL } from '../dto/validadores';
 import { MotivoBaja } from '../modelos/catalogos.model';
 import { Viaje } from '../modelos/viajes.model';
 import { exigirCatalogo, listarMonedas, unir } from './intereses-b.comun';
@@ -91,9 +92,7 @@ export class ViajesManejador extends ManejadorTabla<Viaje> {
       : PATRON_RFC_TERCERO.moral;
     if (!patron.test(d.rfcTercero)) {
       throw new BadRequestException(
-        fisica
-          ? 'Ingresa RFC a 10 o 13 caracteres'
-          : 'Ingresa RFC a 12 caracteres',
+        fisica ? MENSAJE_RFC_FISICA : MENSAJE_RFC_MORAL,
       );
     }
     await exigirCatalogo(

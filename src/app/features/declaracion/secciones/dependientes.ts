@@ -2,15 +2,17 @@ import {
   gruposDomicilio,
   MENSAJE_CURP,
   MENSAJE_NOMBRE,
-  MENSAJE_RFC_FISICA,
   PATRON_CURP,
   PATRON_NOMBRE,
-  PATRON_RFC_FISICA,
   privados,
 } from './personas-comunes';
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
-
-const RFC_EMPLEADOR = '^[A-Za-z&Ññ]{3,4}[0-9]{6}[A-Za-z0-9]{0,3}$';
+import {
+  MENSAJE_RFC_AMBOS,
+  MENSAJE_RFC_FISICA,
+  PATRON_RFC_AMBOS,
+  PATRON_RFC_FISICA,
+} from './patrones';
 
 export const DEPENDIENTES: ConfigSeccion = {
   clave: 'dependientes',
@@ -180,8 +182,8 @@ export const DEPENDIENTES: ConfigSeccion = {
           etiqueta: 'RFC (obligatorio si es persona moral):',
           tipo: 'texto',
           maxLength: 13,
-          patron: RFC_EMPLEADOR,
-          mensajePatron: 'Captura el RFC del empleador (12 caracteres si es persona moral).',
+          patron: PATRON_RFC_AMBOS,
+          mensajePatron: MENSAJE_RFC_AMBOS,
           placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
         {

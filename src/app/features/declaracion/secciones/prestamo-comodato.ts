@@ -1,10 +1,14 @@
-import {
-  gruposDomicilio,
-  privados,
-  PATRON_RFC_FISICA,
-  MENSAJE_RFC_FISICA,
-} from './personas-comunes';
+import { gruposDomicilio, privados } from './personas-comunes';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
+import {
+  MENSAJE_NUM_SERIE_VEHICULO,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_NUM_SERIE_VEHICULO,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+  rangoAnioVehiculo,
+} from './patrones';
 
 const COMODATO =
   'El comodato es un préstamo de uso, en el que una de las partes entrega a otra gratuitamente algún bien mueble o inmueble, para que haga uso de ello, y esta tiene cargo de restituir el mismo bien después de terminado el uso. Deberá proporcionar la información de CADA UNO de los bienes en préstamo o comodato por terceros';
@@ -131,6 +135,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           maxLength: 4,
+          rango: rangoAnioVehiculo,
           placeholder: '2020',
         },
         {
@@ -138,9 +143,9 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           etiqueta: 'Número de serie o registro: *',
           tipo: 'texto',
           requerido: true,
-          maxLength: 48,
-          patron: ALFANUM_VEHICULO,
-          mensajePatron: 'Captura de 2 a 48 letras, números, puntos o guiones.',
+          maxLength: 17,
+          patron: PATRON_NUM_SERIE_VEHICULO,
+          mensajePatron: MENSAJE_NUM_SERIE_VEHICULO,
           placeholder: '1HGCM82633A004352',
         },
         {
@@ -208,8 +213,8 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
-          patron: '^[A-Za-z&Ññ]{3}[0-9]{6}[A-Za-z0-9]{3}$',
-          mensajePatron: 'Captura el RFC a 12 caracteres.',
+          patron: PATRON_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoDePersona', valores: [2] },
         },

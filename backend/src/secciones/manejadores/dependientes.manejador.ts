@@ -6,6 +6,12 @@ import { SeccionClave } from '../../declaracion/secciones.catalogo';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
 import { Catalogos, listarCatalogo } from '../catalogos';
 import { DependienteDto } from '../dto/dependientes.dto';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  RFC_FISICA,
+  RFC_MORAL,
+} from '../dto/validadores';
 import { RELACION_DEPENDIENTE_OTRO } from '../dto/dependientes.dto';
 import {
   Entidad,
@@ -175,11 +181,11 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
       if (d.empleadorRfc) {
         const moral = d.regimenFiscalId === REGIMEN_MORAL;
         const valido = moral
-          ? /^[A-Z&Ñ]{3}\d{6}[A-Z0-9]{3}$/.test(d.empleadorRfc)
-          : /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{0,3}$/.test(d.empleadorRfc);
+          ? RFC_MORAL.test(d.empleadorRfc)
+          : RFC_FISICA.test(d.empleadorRfc);
         if (!valido) {
           throw new BadRequestException(
-            'El RFC del empleador no corresponde al tipo de persona',
+            moral ? MENSAJE_RFC_MORAL : MENSAJE_RFC_FISICA,
           );
         }
       }

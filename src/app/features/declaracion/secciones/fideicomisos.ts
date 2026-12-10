@@ -1,9 +1,10 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
-
-const RFC_FISICA = '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$';
-const RFC_MORAL = '^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$';
-const MENSAJE_RFC_FISICA = 'Ingresa RFC a 10 o 13 caracteres';
-const MENSAJE_RFC_MORAL = 'Ingresa RFC a 12 caracteres';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 
 // Fideicomisos (Fideicomisos/*): intereses, múltiple. Cuatro partes (el fideicomiso, fideicomitente,
 // fiduciario y fideicomisario), cada una persona física (1) o moral (2) con su nombre y RFC.
@@ -88,7 +89,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC_FISICA,
+          patron: PATRON_RFC_FISICA,
           mensajePatron: MENSAJE_RFC_FISICA,
           placeholder: 'GOLM850312AB1',
           privado: true,
@@ -109,7 +110,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
-          patron: RFC_MORAL,
+          patron: PATRON_RFC_MORAL,
           mensajePatron: MENSAJE_RFC_MORAL,
           placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoPersonaFideicomiso', valores: [2] },
@@ -142,7 +143,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC_FISICA,
+          patron: PATRON_RFC_FISICA,
           mensajePatron: MENSAJE_RFC_FISICA,
           placeholder: 'GOLM850312AB1',
           privado: true,
@@ -163,7 +164,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
-          patron: RFC_MORAL,
+          patron: PATRON_RFC_MORAL,
           mensajePatron: MENSAJE_RFC_MORAL,
           placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoPersonaFideicomitente', valores: [2] },
@@ -196,7 +197,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC_FISICA,
+          patron: PATRON_RFC_FISICA,
           mensajePatron: MENSAJE_RFC_FISICA,
           placeholder: 'GOLM850312AB1',
           privado: true,
@@ -217,7 +218,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
-          patron: RFC_MORAL,
+          patron: PATRON_RFC_MORAL,
           mensajePatron: MENSAJE_RFC_MORAL,
           placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoPersonaFiduciario', valores: [2] },
@@ -250,7 +251,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC_FISICA,
+          patron: PATRON_RFC_FISICA,
           mensajePatron: MENSAJE_RFC_FISICA,
           placeholder: 'GOLM850312AB1',
           privado: true,
@@ -271,7 +272,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
-          patron: RFC_MORAL,
+          patron: PATRON_RFC_MORAL,
           mensajePatron: MENSAJE_RFC_MORAL,
           placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoPersonaFideicomisario', valores: [2] },

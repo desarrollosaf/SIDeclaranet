@@ -152,10 +152,6 @@ export class PrestamoComodatoManejador extends ManejadorConHijos<PrestamoComodat
       d.relacionDuenoTitularId,
       'La relación con el dueño o titular no es válida',
     );
-    // El año del vehículo: hasta el año siguiente (como el máximo del formulario viejo).
-    if (d.vAno != null && d.vAno > new Date().getFullYear() + 1) {
-      throw new BadRequestException('El año del vehículo no es válido');
-    }
   }
 
   protected async guardarHijos(

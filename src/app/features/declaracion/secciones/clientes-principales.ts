@@ -1,4 +1,12 @@
 import { ConfigSeccion } from './tipos';
+import {
+  MENSAJE_RFC_AMBOS,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_AMBOS,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 
 // Clientes principales (Clientes/*). Solo si realiza actividad lucrativa (respuesta 1) se piden
 // los demás datos.
@@ -62,8 +70,8 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'Ingresa un RFC válido de persona física o moral',
+      patron: PATRON_RFC_AMBOS,
+      mensajePatron: MENSAJE_RFC_AMBOS,
       placeholder: 'GOLM850312AB1 o SIC150310QR5',
       visibleSi: SI_LUCRATIVA,
     },
@@ -90,8 +98,8 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-Z]{4}[0-9]{6}[A-Z0-9]{0,3}$',
-      mensajePatron: 'El formato de RFC es de 10 a 13 dígitos',
+      patron: PATRON_RFC_FISICA,
+      mensajePatron: MENSAJE_RFC_FISICA,
       placeholder: 'GOLM850312AB1',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [1] }],
     },
@@ -110,8 +118,8 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 12,
-      patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'Ingresa RFC a 12 dígitos',
+      patron: PATRON_RFC_MORAL,
+      mensajePatron: MENSAJE_RFC_MORAL,
       placeholder: 'SIC150310QR5',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [2] }],
     },

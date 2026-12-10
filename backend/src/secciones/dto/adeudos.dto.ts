@@ -1,6 +1,12 @@
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_AMBOS,
+  Opcional,
+  RFC_AMBOS,
+  RequeridoSi,
+} from './validadores';
 import { EnteroMonto, FechaPasada, TextoCorto } from './personas-comunes.dto';
 
 // titular_inversiones.id "en copropiedad con terceros": piden codeudor (la misma lista del viejo).
@@ -64,9 +70,7 @@ export class AdeudoDto {
 
   @RequeridoSi(conCodeudor, 'El RFC del codeudor es obligatorio')
   @TextoMayusculas()
-  @Matches(/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{2,3}$/, {
-    message: 'El RFC del codeudor no es válido',
-  })
+  @Matches(RFC_AMBOS, { message: MENSAJE_RFC_AMBOS })
   rfcCodeudor?: string | null;
 
   // ----- Otorgante del crédito -----
@@ -85,9 +89,7 @@ export class AdeudoDto {
     'El RFC del otorgante es obligatorio',
   )
   @TextoMayusculas()
-  @Matches(/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{0,3}$/, {
-    message: 'El RFC del otorgante no es válido',
-  })
+  @Matches(RFC_AMBOS, { message: MENSAJE_RFC_AMBOS })
   rfcOtorgante?: string | null;
 
   // ----- Localización -----

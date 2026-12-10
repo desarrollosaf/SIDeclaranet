@@ -1,7 +1,7 @@
 import { AVISO_NO_PUBLICO, CampoSeccion, ConfigSeccion } from './tipos';
 
 const TELEFONO = '^[0-9]{10}$';
-const EXTENSION = '^[0-9]{4}$';
+const EXTENSION = '^[0-9]{1,6}$';
 const CODIGO_POSTAL = '^[0-9]{5}$';
 
 // Domicilio del empleo (el del declarante y el del otro empleo comparten estructura).
@@ -168,9 +168,9 @@ export const EMPLEO: ConfigSeccion = {
       nombre: 'extension',
       etiqueta: 'Extensión:',
       tipo: 'texto',
-      maxLength: 4,
+      maxLength: 6,
       patron: EXTENSION,
-      mensajePatron: 'Ingresa el número de extensión a 4 dígitos.',
+      mensajePatron: 'La extensión debe tener de 1 a 6 dígitos.',
       mayusculas: false,
       placeholder: '1234',
     },
@@ -280,9 +280,9 @@ export const EMPLEO: ConfigSeccion = {
           etiqueta: 'Extensión: *',
           tipo: 'texto',
           requerido: true,
-          maxLength: 4,
+          maxLength: 6,
           patron: EXTENSION,
-          mensajePatron: 'Ingresa el número de extensión a 4 dígitos.',
+          mensajePatron: 'La extensión debe tener de 1 a 6 dígitos.',
           mayusculas: false,
           placeholder: '1234',
         },

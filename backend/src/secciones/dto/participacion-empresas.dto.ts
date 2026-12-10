@@ -1,11 +1,16 @@
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  RFC_MORAL,
   SECTOR_OTRO,
   SI,
 } from './intereses-a.dto';
@@ -36,7 +41,7 @@ export class ParticipacionEmpresaDto {
   @TextoMayusculas()
   @IsString({ message: 'El RFC es obligatorio' })
   @IsNotEmpty({ message: 'El RFC es obligatorio' })
-  @Matches(RFC_MORAL, { message: 'El formato de RFC es a 12 dígitos' })
+  @Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL })
   rfcEmpresa!: string;
 
   @Entero('El porcentaje de participación debe estar entre 1 y 100', 1, 100)

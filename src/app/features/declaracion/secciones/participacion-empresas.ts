@@ -1,4 +1,5 @@
 import { ConfigSeccion } from './tipos';
+import { MENSAJE_RFC_MORAL, PATRON_RFC_MORAL } from './patrones';
 
 // Participación económica o financiera en empresas, sociedades y asociaciones (ParticipacionEmpresas/*).
 export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
@@ -61,8 +62,8 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 12,
-      patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'El formato de RFC es a 12 dígitos',
+      patron: PATRON_RFC_MORAL,
+      mensajePatron: MENSAJE_RFC_MORAL,
       placeholder: 'SIC150310QR5',
     },
     {

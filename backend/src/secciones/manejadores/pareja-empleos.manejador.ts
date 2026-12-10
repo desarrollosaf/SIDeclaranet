@@ -5,6 +5,12 @@ import { Declaracion } from '../../database/models/declaracion.model';
 import { SeccionClave } from '../../declaracion/secciones.catalogo';
 import { Catalogos, listarCatalogo } from '../catalogos';
 import { EmpleoParejaDto } from '../dto/pareja.dto';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  RFC_FISICA,
+  RFC_MORAL,
+} from '../dto/validadores';
 import { MotivoBaja, Respuesta } from '../modelos/catalogos.model';
 import {
   PersonasAmbitoSector,
@@ -110,14 +116,10 @@ export class ParejaEmpleosManejador extends ManejadorSubTabla<ExperienciaLaboral
     // RFC de persona moral: 12 caracteres (3 letras); de persona física, 10 a 13 (4 letras).
     if (d.rfc) {
       const moral = d.regimenFiscalId === REGIMEN_MORAL;
-      const valido = moral
-        ? /^[A-Z&Ñ]{3}\d{6}[A-Z0-9]{3}$/.test(d.rfc)
-        : /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{0,3}$/.test(d.rfc);
+      const valido = moral ? RFC_MORAL.test(d.rfc) : RFC_FISICA.test(d.rfc);
       if (!valido) {
         throw new BadRequestException(
-          moral
-            ? 'El RFC de persona moral debe tener 12 caracteres'
-            : 'El RFC de persona física debe tener 10 o 13 caracteres',
+          moral ? MENSAJE_RFC_MORAL : MENSAJE_RFC_FISICA,
         );
       }
     }

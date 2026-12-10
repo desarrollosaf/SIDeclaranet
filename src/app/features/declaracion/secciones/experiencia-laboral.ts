@@ -1,8 +1,8 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import { MENSAJE_RFC_AMBOS, PATRON_RFC_AMBOS } from './patrones';
 
 // ambitos_sectores.id 4: no se ofrece en la lista, pero conserva fechas y lugar (sin función principal).
 const AMBITO_NO_DISPONIBLE = 4;
-const RFC = '^[A-Za-zÑñ&]{3,4}[0-9]{6}[A-Za-z0-9]{3}$';
 
 export const EXPERIENCIA_LABORAL: ConfigSeccion = {
   clave: 'experiencia-laboral',
@@ -117,8 +117,8 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
-          patron: RFC,
-          mensajePatron: 'Ingresa el RFC a 12 dígitos (persona moral) o 13 (persona física).',
+          patron: PATRON_RFC_AMBOS,
+          mensajePatron: MENSAJE_RFC_AMBOS,
           placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
         {

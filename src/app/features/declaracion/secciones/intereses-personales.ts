@@ -1,4 +1,5 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import { MENSAJE_RFC_FISICA, PATRON_RFC_FISICA } from './patrones';
 
 const NOMBRE = "^[a-zA-ZÀ-ÿĀ-žŒœ∂ð ,.'-]{2,48}$";
 const MENSAJE_NOMBRE = 'Solo letras, de 2 a 48 caracteres';
@@ -77,8 +78,8 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
-      mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
+      patron: PATRON_RFC_FISICA,
+      mensajePatron: MENSAJE_RFC_FISICA,
       placeholder: 'GOLM850312AB1',
       privado: true,
     },

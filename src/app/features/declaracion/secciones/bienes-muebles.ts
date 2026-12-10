@@ -1,12 +1,6 @@
 import {
   ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
-  MSG_RFC_10_13,
-  MSG_RFC_FISICA,
-  MSG_RFC_MORAL,
-  PATRON_RFC_FISICA,
-  PATRON_RFC_FISICA_10_13,
-  PATRON_RFC_MORAL,
   RELACION_OTRO,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
@@ -15,6 +9,12 @@ import {
   campoAclaraciones,
   instruccionesBienes,
 } from './bienes-comun';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
 // tipo_monedas.id del peso mexicano (101).
@@ -125,7 +125,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
           patron: PATRON_RFC_FISICA,
-          mensajePatron: MSG_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -137,7 +137,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -177,8 +177,8 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'texto',
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
-          patron: PATRON_RFC_FISICA_10_13,
-          mensajePatron: MSG_RFC_10_13,
+          patron: PATRON_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           visibleSi: { campo: 'transmisorPropiedadId', valores: [TIPO_PERSONA_FISICA] },
         },
         {
@@ -189,7 +189,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           visibleSi: { campo: 'transmisorPropiedadId', valores: [TIPO_PERSONA_MORAL] },
         },
         {
@@ -213,6 +213,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           etiqueta: 'Descripción del bien:',
           tipo: 'textarea',
           requerido: true,
+          maxLength: 65535,
           ancho: 'completo',
           placeholder: 'Sala de piel de tres piezas',
           visibleSi: { campo: 'tipoBienId', distintoDe: [MUEBLE_OTRO] },

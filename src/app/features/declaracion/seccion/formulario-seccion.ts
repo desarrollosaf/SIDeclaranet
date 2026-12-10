@@ -19,6 +19,17 @@ export const monedaValida: ValidatorFn = (c: AbstractControl): ValidationErrors 
   return MONEDA.test(String(v).trim()) ? null : { moneda: true };
 };
 
+/** Entero dentro del rango que da `rango()` (se calcula al validar); vacío vale. */
+export const rangoValido =
+  (rango: NonNullable<CampoSeccion['rango']>): ValidatorFn =>
+  (c: AbstractControl): ValidationErrors | null => {
+    const v = c.value;
+    if (v === null || v === undefined || v === '') return null;
+    const { min, max, mensaje } = rango();
+    const n = Number(String(v).trim());
+    return Number.isInteger(n) && n >= min && n <= max ? null : { rango: mensaje };
+  };
+
 /** Campos que tienen control en el formulario (los `fijo` y los encabezados no). */
 export function camposConControl(campos: CampoSeccion[]): CampoSeccion[] {
   return campos.filter((c) => !c.fijo && c.tipo !== 'seccionTitulo');
@@ -48,6 +59,7 @@ export function crearGrupo(campos: CampoSeccion[]): FormGroup {
       validadores.push(Validators.pattern(/^\d{10}$/));
     if (campo.tipo === 'moneda') validadores.push(monedaValida);
     if (campo.patron) validadores.push(Validators.pattern(campo.patron));
+    if (campo.rango) validadores.push(rangoValido(campo.rango));
     controles[campo.nombre] = new FormControl<unknown>(null, validadores);
   }
   return new FormGroup(controles);

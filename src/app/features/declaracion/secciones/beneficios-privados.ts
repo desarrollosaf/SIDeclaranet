@@ -1,4 +1,10 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 
 // Beneficios privados (beneficiosPrivados/*): intereses, múltiple.
 export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
@@ -104,8 +110,8 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
-      mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
+      patron: PATRON_RFC_FISICA,
+      mensajePatron: MENSAJE_RFC_FISICA,
       placeholder: 'GOLM850312AB1',
       privado: true,
       visibleSi: { campo: 'otorganteId', valores: [1] },
@@ -126,8 +132,8 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 12,
-      patron: '^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$',
-      mensajePatron: 'Ingresa RFC a 12 caracteres',
+      patron: PATRON_RFC_MORAL,
+      mensajePatron: MENSAJE_RFC_MORAL,
       placeholder: 'SIC150310QR5',
       visibleSi: { campo: 'otorganteId', valores: [2] },
     },

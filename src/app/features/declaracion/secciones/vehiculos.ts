@@ -1,12 +1,6 @@
 import {
   ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
-  MSG_RFC_10_13,
-  MSG_RFC_FISICA,
-  MSG_RFC_MORAL,
-  PATRON_RFC_FISICA,
-  PATRON_RFC_FISICA_10_13,
-  PATRON_RFC_MORAL,
   RELACION_OTRO,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
@@ -15,6 +9,15 @@ import {
   campoAclaraciones,
   instruccionesBienes,
 } from './bienes-comun';
+import {
+  MENSAJE_NUM_SERIE_VEHICULO,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_NUM_SERIE_VEHICULO,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+  rangoAnioVehiculo,
+} from './patrones';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
 // tipo_vehiculos: 4 «otros (especifique)».
@@ -115,7 +118,7 @@ export const VEHICULOS: ConfigSeccion = {
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
           patron: PATRON_RFC_FISICA,
-          mensajePatron: MSG_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           privado: true,
           visibleSi: { campo: 'tipoPersonaTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -137,7 +140,7 @@ export const VEHICULOS: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           privado: true,
           visibleSi: { campo: 'tipoPersonaTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -169,8 +172,8 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
-          patron: PATRON_RFC_FISICA_10_13,
-          mensajePatron: MSG_RFC_10_13,
+          patron: PATRON_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           privado: true,
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -192,7 +195,7 @@ export const VEHICULOS: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           privado: true,
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -237,6 +240,8 @@ export const VEHICULOS: ConfigSeccion = {
           etiqueta: 'Año: *',
           tipo: 'numero',
           requerido: true,
+          maxLength: 4,
+          rango: rangoAnioVehiculo,
           placeholder: '2020',
         },
         {
@@ -245,6 +250,8 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 17,
+          patron: PATRON_NUM_SERIE_VEHICULO,
+          mensajePatron: MENSAJE_NUM_SERIE_VEHICULO,
           placeholder: '1HGCM82633A004352',
         },
         {

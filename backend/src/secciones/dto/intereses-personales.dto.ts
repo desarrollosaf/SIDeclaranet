@@ -1,14 +1,19 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  FechaIso,
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  Opcional,
+  RFC_FISICA,
+  RequeridoSi,
+} from './validadores';
 import {
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
   MENSAJE_NOMBRE,
-  MENSAJE_RFC_FISICA,
   NOMBRE_PERSONA,
   PATRON_CURP_INTERESES,
-  RFC_FISICA,
 } from './intereses-b.comun';
 
 // Ids fijos del sistema viejo: parentesco_relaciones 19 no se ofrece y 23 «otro»;

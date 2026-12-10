@@ -2,7 +2,6 @@ import {
   ADQUISICION_SIN_PAGO,
   RELACION_OTRO,
   RfcFisica,
-  RfcFisica10o13,
   RfcMoral,
   TextoLibre,
   TIPO_PERSONA_FISICA,
@@ -103,7 +102,7 @@ export class BienMuebleDto {
   denominacionRsTransmisor?: string | null;
 
   // El RFC de la persona física es opcional (10 o 13); el de la moral es obligatorio (12).
-  @RfcFisica10o13()
+  @RfcFisica()
   @Opcional()
   rfcTransmisorF?: string | null;
 

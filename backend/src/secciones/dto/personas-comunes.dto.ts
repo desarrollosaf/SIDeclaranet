@@ -11,7 +11,15 @@ import {
   ValidationOptions,
 } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  CP_EXTRANJERO,
+  FechaIso,
+  IdCatalogo,
+  MAXIMO_CP_EXTRANJERO,
+  MENSAJE_CP_EXTRANJERO,
+  Opcional,
+  RequeridoSi,
+} from './validadores';
 
 // Piezas compartidas por los DTO de pareja, dependientes, adeudos y préstamo o comodato.
 
@@ -21,13 +29,8 @@ const vacio = (v: unknown) => v === null || v === undefined || v === '';
 export const PATRON_NOMBRE_PERSONA = /^[A-ZÀ-ÖØ-ÞĀ-ž ,.'-]{2,48}$/;
 export const PATRON_CURP =
   /^[A-Z]{4}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[A-Z]{3}[0-9A-Z]\d$/;
-// RFC de persona física con homoclave opcional (10 a 13) y de persona moral (12).
-export const PATRON_RFC_FISICA = /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{0,3}$/;
-export const PATRON_RFC_FISICA_13 = /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{3}$/;
-export const PATRON_RFC_MORAL = /^[A-Z&Ñ]{3}\d{6}[A-Z0-9]{3}$/;
 export const PATRON_NUM_DOMICILIO = /^[A-Z0-9-]{1,8}$/;
 export const PATRON_CP_NACIONAL = /^\d{5}$/;
-export const PATRON_CP_EXTRANJERO = /^[A-Z0-9]{5}$/;
 
 /** AAAA-MM-DD de hoy en la hora de México (para rechazar fechas futuras). */
 export function hoyIso(): string {
@@ -205,9 +208,8 @@ export class DomicilioPersonaDto {
     'El código postal es obligatorio',
   )
   @TextoMayusculas()
-  @Matches(PATRON_CP_EXTRANJERO, {
-    message: 'El código postal debe tener 5 letras o números',
-  })
+  @Matches(CP_EXTRANJERO, { message: MENSAJE_CP_EXTRANJERO })
+  @MaxLength(MAXIMO_CP_EXTRANJERO)
   extCodigoPostal?: string | null;
 }
 

@@ -217,7 +217,7 @@ describe('EmpleoManejador', () => {
     municipio.count.mockResolvedValue(1);
     for (const mala of [
       { telefonoOficina: '123' },
-      { extension: '12' },
+      { extension: '1234567' },
       { codigoPostal: '1234' },
       { funcionPrincipal: null },
       { hack: 1 },

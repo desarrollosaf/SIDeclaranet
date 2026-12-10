@@ -9,7 +9,14 @@ import {
   UBICACION_EXTRANJERO,
   UBICACION_MEXICO,
 } from './bienes-comunes';
-import { IdCatalogo, Moneda, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_MORAL,
+  Moneda,
+  Opcional,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 
 const conTercero = (o: InversionDto) =>
   TITULARES_INVERSION_TERCERO.includes(Number(o.titularInversionId));
@@ -68,9 +75,7 @@ export class InversionDto {
 
   // RFC de la institución: solo cuando se localiza en México.
   @TextoLibre(15)
-  @Matches(/^[A-ZÑ&]{3}\d{6}[A-Z\d]{0,3}$/, {
-    message: 'El RFC de la institución no es válido',
-  })
+  @Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL })
   @RequeridoSi(
     (o: InversionDto) => Number(o.ubicacionInversionId) === UBICACION_MEXICO,
     'El RFC de la institución es obligatorio',

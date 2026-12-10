@@ -20,6 +20,12 @@ import {
   PersonasTipoPersona,
   PersonasTitularInversion,
 } from '../modelos/catalogos-personas.model';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  RFC_FISICA,
+  RFC_MORAL,
+} from '../dto/validadores';
 import { validarDto } from '../validar-dto';
 import { ManejadorTabla } from './manejador-tabla.base';
 import {
@@ -99,19 +105,9 @@ export class AdeudosManejador extends ManejadorTabla<AdeudoPasivo> {
         d.codeudorId,
         'El tipo de persona del codeudor no es válido',
       );
-      this.validarRfc(
-        d.rfcCodeudor,
-        d.codeudorId === PERSONA_MORAL,
-        'codeudor',
-        true,
-      );
+      this.validarRfc(d.rfcCodeudor, d.codeudorId === PERSONA_MORAL);
     }
-    this.validarRfc(
-      d.rfcOtorgante,
-      d.tipoOtorganteId === PERSONA_MORAL,
-      'otorgante',
-      false,
-    );
+    this.validarRfc(d.rfcOtorgante, d.tipoOtorganteId === PERSONA_MORAL);
     const mexico = d.ubicacionAdeudoId === LUGAR_MEXICO;
     const extranjero = d.ubicacionAdeudoId === LUGAR_EXTRANJERO;
     if (mexico) {
@@ -151,22 +147,13 @@ export class AdeudosManejador extends ManejadorTabla<AdeudoPasivo> {
     };
   }
 
-  // Persona moral: 12 caracteres (3 letras). Persona física: 13 (codeudor) o 10 a 13 (otorgante).
-  private validarRfc(
-    rfc: string | null | undefined,
-    moral: boolean,
-    quien: string,
-    exacto13: boolean,
-  ): void {
+  // Persona moral: 12 caracteres (3 letras). Persona física: 10 o 13 (4 letras).
+  private validarRfc(rfc: string | null | undefined, moral: boolean): void {
     if (!rfc) return;
-    const valido = moral
-      ? /^[A-Z&Ñ]{3}\d{6}[A-Z0-9]{3}$/.test(rfc)
-      : exacto13
-        ? /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{3}$/.test(rfc)
-        : /^[A-Z&Ñ]{4}\d{6}[A-Z0-9]{0,3}$/.test(rfc);
+    const valido = (moral ? RFC_MORAL : RFC_FISICA).test(rfc);
     if (!valido) {
       throw new BadRequestException(
-        `El RFC del ${quien} no corresponde al tipo de persona`,
+        moral ? MENSAJE_RFC_MORAL : MENSAJE_RFC_FISICA,
       );
     }
   }

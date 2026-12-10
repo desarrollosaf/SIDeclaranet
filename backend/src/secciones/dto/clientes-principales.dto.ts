@@ -1,13 +1,20 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  IdCatalogo,
+  MENSAJE_RFC_AMBOS,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_AMBOS,
+  RFC_FISICA,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  RFC_CUALQUIERA,
-  RFC_FISICA,
-  RFC_MORAL,
   SECTOR_OTRO,
   SI,
 } from './intereses-a.dto';
@@ -48,9 +55,7 @@ export class ClientePrincipalDto {
 
   @RequeridoSi(hayActividad, 'El RFC es obligatorio')
   @TextoMayusculas()
-  @Matches(RFC_CUALQUIERA, {
-    message: 'Ingresa un RFC válido de persona física o moral',
-  })
+  @Matches(RFC_AMBOS, { message: MENSAJE_RFC_AMBOS })
   rfc?: string | null;
 
   @RequeridoSi(hayActividad, 'El tipo de cliente principal es obligatorio')
@@ -65,7 +70,7 @@ export class ClientePrincipalDto {
 
   @RequeridoSi(fisica, 'El RFC del cliente es obligatorio')
   @TextoMayusculas()
-  @Matches(RFC_FISICA, { message: 'El formato de RFC es de 10 a 13 dígitos' })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   rfcCliente?: string | null;
 
   @RequeridoSi(moral, 'La razón social del cliente principal es obligatoria')
@@ -76,7 +81,7 @@ export class ClientePrincipalDto {
 
   @RequeridoSi(moral, 'El RFC del cliente es obligatorio')
   @TextoMayusculas()
-  @Matches(RFC_MORAL, { message: 'Ingresa RFC a 12 dígitos' })
+  @Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL })
   rfcClienteMoral?: string | null;
 
   @RequeridoSi(hayActividad, 'El sector productivo es obligatorio')

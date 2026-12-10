@@ -9,13 +9,6 @@ export const SI = 1;
 export const LUGAR_MEXICO = 1;
 export const SECTOR_OTRO = 17;
 
-/** RFC de persona moral (12) como en los formularios viejos. */
-export const RFC_MORAL = /^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$/;
-/** RFC de persona física: 4 letras, fecha y homoclave opcional (10 a 13). */
-export const RFC_FISICA = /^[A-Z]{4}[0-9]{6}[A-Z0-9]{0,3}$/;
-/** RFC de persona física o moral (clientes principales). */
-export const RFC_CUALQUIERA = /^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$/;
-
 export const MAXIMO_TEXTO = 255;
 export const MAXIMO_OBSERVACIONES = 5000;
 

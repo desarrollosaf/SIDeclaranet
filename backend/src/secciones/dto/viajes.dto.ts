@@ -1,6 +1,14 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  FechaIso,
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  Opcional,
+  RFC_FISICA,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   MAXIMO_OBSERVACIONES,
@@ -8,8 +16,6 @@ import {
   MENSAJE_NOMBRE,
   NOMBRE_PERSONA,
   PERSONA_FISICA,
-  RFC_FISICA,
-  RFC_MORAL,
 } from './intereses-b.comun';
 
 // Ids fijos del sistema viejo: parentesco_relaciones 19 no se ofrece y 23 «otro»;
@@ -52,7 +58,7 @@ export class ViajeDto {
 
   @TextoMayusculas()
   @IsString({ message: 'El RFC del beneficiario es obligatorio' })
-  @Matches(RFC_FISICA, { message: 'Ingresa RFC a 10 o 13 caracteres' })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   rfcPariente!: string;
 
   @IdCatalogo('La relación con el declarante es obligatoria')

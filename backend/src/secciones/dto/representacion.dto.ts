@@ -1,13 +1,20 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import {
+  FechaIso,
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  Opcional,
+  RFC_FISICA,
+  RFC_MORAL,
+  RequeridoSi,
+} from './validadores';
 import {
   Entero,
   LUGAR_MEXICO,
   MAXIMO_OBSERVACIONES,
   MAXIMO_TEXTO,
-  RFC_FISICA,
-  RFC_MORAL,
   SECTOR_OTRO,
   SI,
 } from './intereses-a.dto';
@@ -47,7 +54,7 @@ export class RepresentacionDto {
 
   @RequeridoSi(esFisica, 'El RFC es obligatorio')
   @TextoMayusculas()
-  @Matches(RFC_FISICA, { message: 'El formato RFC es a 10 o 13 dígitos' })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   rfcRepresentanteFisica?: string | null;
 
   @RequeridoSi(
@@ -61,7 +68,7 @@ export class RepresentacionDto {
 
   @RequeridoSi(esMoral, 'El RFC es obligatorio')
   @TextoMayusculas()
-  @Matches(RFC_MORAL, { message: 'El formato RFC es a 12 dígitos' })
+  @Matches(RFC_MORAL, { message: MENSAJE_RFC_MORAL })
   rfcRepresentanteMoral?: string | null;
 
   // Un representado no recibe remuneración: no se pregunta.

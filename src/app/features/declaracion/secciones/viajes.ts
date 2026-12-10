@@ -1,4 +1,10 @@
 import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import {
+  MENSAJE_RFC_AMBOS,
+  MENSAJE_RFC_FISICA,
+  PATRON_RFC_AMBOS,
+  PATRON_RFC_FISICA,
+} from './patrones';
 
 // tipo_monedas.id del peso mexicano (101).
 const MONEDA_MXN = 101;
@@ -87,8 +93,8 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
-      mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
+      patron: PATRON_RFC_FISICA,
+      mensajePatron: MENSAJE_RFC_FISICA,
       placeholder: 'GOLM850312AB1',
       privado: true,
     },
@@ -146,8 +152,8 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 13,
-      patron: '^([A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}|[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3})$',
-      mensajePatron: 'Persona física: 10 o 13 caracteres; persona moral: 12 caracteres',
+      patron: PATRON_RFC_AMBOS,
+      mensajePatron: MENSAJE_RFC_AMBOS,
       placeholder: 'GOLM850312AB1 o SIC150310QR5',
       privado: true,
     },

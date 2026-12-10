@@ -36,6 +36,37 @@ export function FechaHasta(
   };
 }
 
+/** Primer año admitido para un vehículo. */
+export const ANIO_MINIMO_VEHICULO = 1900;
+/** Último año admitido para un vehículo: el siguiente al actual (se calcula al validar). */
+export const anioMaximoVehiculo = (): number => anioActual() + 1;
+export const mensajeAnioVehiculo = (): string =>
+  `El año debe estar entre ${ANIO_MINIMO_VEHICULO} y ${anioMaximoVehiculo()}.`;
+
+/** Año del vehículo: entero de 1900 al año actual + 1 (acepta texto numérico). */
+export function AnioVehiculo(opciones?: ValidationOptions) {
+  return (objeto: object, propiedad: string) => {
+    Transform(({ value }: { value: unknown }) =>
+      value === '' || value == null ? null : Number(value),
+    )(objeto, propiedad);
+    registerDecorator({
+      name: 'anioVehiculo',
+      target: objeto.constructor,
+      propertyName: propiedad,
+      options: {
+        message: () => mensajeAnioVehiculo(),
+        ...opciones,
+      },
+      validator: {
+        validate: (valor: unknown) =>
+          Number.isInteger(valor) &&
+          (valor as number) >= ANIO_MINIMO_VEHICULO &&
+          (valor as number) <= anioMaximoVehiculo(),
+      },
+    });
+  };
+}
+
 /** Convierte true/false, 1/0 y "1"/"0" a 1/0 (otros valores quedan igual para que falle IsIn). */
 export const UnoOCero = () =>
   Transform(({ value }: { value: unknown }) => {

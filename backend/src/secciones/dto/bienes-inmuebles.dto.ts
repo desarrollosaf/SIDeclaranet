@@ -4,7 +4,6 @@ import {
   Entero,
   RELACION_OTRO,
   RfcFisica,
-  RfcFisica10o13,
   RfcMoral,
   TextoLibre,
   TIPO_PERSONA_FISICA,
@@ -15,8 +14,11 @@ import {
 } from './bienes-comunes';
 import { TextoLimpio } from './transformaciones';
 import {
+  CP_EXTRANJERO,
   FechaIso,
   IdCatalogo,
+  MAXIMO_CP_EXTRANJERO,
+  MENSAJE_CP_EXTRANJERO,
   Moneda,
   Opcional,
   RequeridoSi,
@@ -131,7 +133,7 @@ export class BienInmuebleDto {
   )
   nombreTransmisorF?: string | null;
 
-  @RfcFisica10o13()
+  @RfcFisica()
   @Opcional()
   rfcTransmisorF?: string | null;
 
@@ -235,10 +237,8 @@ export class BienInmuebleDto {
   @RequeridoSi(esExtranjero, 'La colonia o localidad es obligatoria')
   coloniaExt?: string | null;
 
-  @TextoLibre(10)
-  @Matches(/^[A-Za-z0-9]{5}$/i, {
-    message: 'El código postal debe tener 5 caracteres alfanuméricos',
-  })
+  @TextoLibre(MAXIMO_CP_EXTRANJERO)
+  @Matches(CP_EXTRANJERO, { message: MENSAJE_CP_EXTRANJERO })
   @RequeridoSi(esExtranjero, 'El código postal es obligatorio')
   codigoPostalExt?: string | null;
 

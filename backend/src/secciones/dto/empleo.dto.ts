@@ -6,7 +6,7 @@ import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
 
 const conOtroEmpleo = (o: EmpleoDto) => Number(o.respuestaId) === RESPUESTA_SI;
 const MSG_TELEFONO = 'El teléfono de oficina debe tener 10 dígitos';
-const MSG_EXTENSION = 'La extensión debe tener 4 dígitos';
+const MSG_EXTENSION = 'La extensión debe tener de 1 a 6 dígitos.';
 const MSG_CP = 'El código postal debe tener 5 dígitos';
 
 // Datos del empleo, cargo o comisión del declarante y, si aplica, su otro empleo público.
@@ -24,7 +24,7 @@ export class EmpleoDto {
 
   @Opcional()
   @TextoLimpio()
-  @Matches(/^\d{4}$/, { message: MSG_EXTENSION })
+  @Matches(/^\d{1,6}$/, { message: MSG_EXTENSION })
   extension?: string | null;
 
   @TextoMayusculas()
@@ -128,7 +128,7 @@ export class EmpleoDto {
 
   @TextoLimpio()
   @RequeridoSi(conOtroEmpleo, 'La extensión es obligatoria')
-  @Matches(/^\d{4}$/, { message: MSG_EXTENSION })
+  @Matches(/^\d{1,6}$/, { message: MSG_EXTENSION })
   otroExtension?: string | null;
 
   @TextoMayusculas()

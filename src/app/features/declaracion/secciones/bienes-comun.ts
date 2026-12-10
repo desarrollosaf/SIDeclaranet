@@ -31,13 +31,6 @@ export const TITULAR_TERCERO = 6;
 /** titular_inversiones: copropiedad con terceros. */
 export const TITULARES_INVERSION_TERCERO = [3, 4, 6, 8, 10, 13, 15, 18, 19, 24];
 
-export const PATRON_RFC_FISICA = /^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3}$/i;
-export const PATRON_RFC_MORAL = /^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$/i;
-export const PATRON_RFC_FISICA_10_13 = /^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$/i;
-export const MSG_RFC_FISICA = 'El RFC de persona física debe tener 13 caracteres.';
-export const MSG_RFC_MORAL = 'El RFC de persona moral debe tener 12 caracteres.';
-export const MSG_RFC_10_13 = 'El RFC debe tener 10 o 13 caracteres.';
-
 export const ETIQUETA_OBLIGATORIOS = 'Todos los campos marcados con * son obligatorios.';
 
 /** Aclaraciones / Observaciones (dato no público, como el campo resaltado del sistema viejo). */
@@ -45,6 +38,7 @@ export const campoAclaraciones = (nombre: string): CampoSeccion => ({
   nombre,
   etiqueta: 'Aclaraciones / Observaciones:',
   tipo: 'textarea',
+  maxLength: 65535,
   ancho: 'completo',
   privado: true,
 });

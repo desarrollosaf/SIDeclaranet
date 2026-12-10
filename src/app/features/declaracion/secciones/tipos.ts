@@ -44,6 +44,8 @@ export interface CampoSeccion {
   maxLength?: number;
   patron?: RegExp | string;
   mensajePatron?: string;
+  /** Número entero: rango admitido, calculado al validar (p. ej. «hasta el año actual + 1»). */
+  rango?: () => { min: number; max: number; mensaje: string };
   placeholder?: string;
   /** Texto en mayúsculas; por omisión sí en texto y textarea. */
   mayusculas?: boolean;

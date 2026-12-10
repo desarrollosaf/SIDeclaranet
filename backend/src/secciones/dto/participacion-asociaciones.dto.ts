@@ -1,15 +1,18 @@
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { FechaIso, IdCatalogo, Opcional } from './validadores';
+import {
+  FechaIso,
+  IdCatalogo,
+  MENSAJE_RFC_FISICA,
+  Opcional,
+  RFC_FISICA,
+} from './validadores';
 import {
   Entero,
   MAXIMO_OBSERVACIONES,
   MENSAJE_NOMBRE,
   NOMBRE_PERSONA,
 } from './intereses-b.comun';
-
-// RFC de persona física a 13 caracteres, como el patrón del formulario viejo.
-export const RFC_PARTICIPACION = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/;
 
 // Participación en asociaciones: como participaciones/form.blade.php.
 export class ParticipacionAsociacionDto {
@@ -34,7 +37,7 @@ export class ParticipacionAsociacionDto {
 
   @TextoMayusculas()
   @IsString({ message: 'El RFC es obligatorio' })
-  @Matches(RFC_PARTICIPACION, { message: 'Ingresa RFC a 13 caracteres' })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   rfc!: string;
 
   @IdCatalogo('El titular de la participación económica es obligatorio')

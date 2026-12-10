@@ -46,6 +46,7 @@ export class CamposFormulario {
     if (errores['email']) return 'Captura un correo válido, por ejemplo nombre@dominio.com.';
     if (errores['moneda']) return 'Captura un monto válido, sin negativos y con hasta 2 decimales.';
     if (errores['pattern']) return campo.mensajePatron ?? 'El formato no es válido.';
+    if (errores['rango']) return String(errores['rango']);
     if (errores['maxlength']) return `Máximo ${campo.maxLength} caracteres.`;
     if (errores['sinEtiquetas']) return String(errores['sinEtiquetas']);
     return 'El valor no es válido.';

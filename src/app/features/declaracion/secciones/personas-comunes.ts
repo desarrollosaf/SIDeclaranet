@@ -1,3 +1,4 @@
+import { MAXIMO_CP_EXTRANJERO, MENSAJE_CP_EXTRANJERO, PATRON_CP_EXTRANJERO } from './patrones';
 import { CampoSeccion, CondicionVisible, GrupoCampos } from './tipos';
 
 // Piezas compartidas por pareja, dependientes y préstamo o comodato (domicilio nacional o
@@ -5,8 +6,6 @@ import { CampoSeccion, CondicionVisible, GrupoCampos } from './tipos';
 
 export const PATRON_NOMBRE = "^[A-Za-zÀ-ÖØ-öø-ÿĀ-ž ,.'-]{2,48}$";
 export const MENSAJE_NOMBRE = 'Captura solo letras (de 2 a 48 caracteres).';
-export const PATRON_RFC_FISICA = '^[A-Za-z&Ññ]{4}[0-9]{6}[A-Za-z0-9]{0,3}$';
-export const MENSAJE_RFC_FISICA = 'Captura el RFC a 10 o 13 caracteres (p. ej. XAXX010101XXX).';
 export const PATRON_CURP =
   '^[A-Za-z]{4}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HMhm](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE|as|bc|bs|cc|cl|cm|cs|ch|df|dg|gt|gr|hg|jc|mc|mn|ms|nt|nl|oc|pl|qt|qr|sp|sl|sr|tc|ts|tl|vz|yn|zs|ne)[A-Za-z]{3}[0-9A-Za-z][0-9]$';
 export const MENSAJE_CURP = 'La CURP debe tener 18 caracteres válidos.';
@@ -155,9 +154,9 @@ export function gruposDomicilio(
           etiqueta: 'Código postal: *',
           tipo: 'texto' as const,
           requerido: true,
-          maxLength: 5,
-          patron: '^[A-Za-z0-9]{5}$',
-          mensajePatron: 'Captura el código postal a 5 caracteres.',
+          maxLength: MAXIMO_CP_EXTRANJERO,
+          patron: PATRON_CP_EXTRANJERO,
+          mensajePatron: MENSAJE_CP_EXTRANJERO,
           placeholder: '73301',
         },
       ].map(marca),

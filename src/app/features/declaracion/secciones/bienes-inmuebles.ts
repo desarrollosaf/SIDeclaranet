@@ -1,12 +1,6 @@
 import {
   ADQUISICION_SIN_PAGO,
   ETIQUETA_OBLIGATORIOS,
-  MSG_RFC_10_13,
-  MSG_RFC_FISICA,
-  MSG_RFC_MORAL,
-  PATRON_RFC_FISICA,
-  PATRON_RFC_FISICA_10_13,
-  PATRON_RFC_MORAL,
   RELACION_OTRO,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
@@ -15,6 +9,15 @@ import {
   campoAclaraciones,
   instruccionesBienes,
 } from './bienes-comun';
+import {
+  MAXIMO_CP_EXTRANJERO,
+  MENSAJE_CP_EXTRANJERO,
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  PATRON_CP_EXTRANJERO,
+  PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
+} from './patrones';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
 
 // tipo_inmuebles: 8 terreno (no tiene construcción) y 9 «otros (especifique)».
@@ -128,7 +131,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
           patron: PATRON_RFC_FISICA,
-          mensajePatron: MSG_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -150,7 +153,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -237,8 +240,8 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           maxLength: 13,
           placeholder: 'GOLM850312AB1',
-          patron: PATRON_RFC_FISICA_10_13,
-          mensajePatron: MSG_RFC_10_13,
+          patron: PATRON_RFC_FISICA,
+          mensajePatron: MENSAJE_RFC_FISICA,
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_FISICA] },
         },
         {
@@ -258,7 +261,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           maxLength: 12,
           placeholder: 'SIC150310QR5',
           patron: PATRON_RFC_MORAL,
-          mensajePatron: MSG_RFC_MORAL,
+          mensajePatron: MENSAJE_RFC_MORAL,
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_MORAL] },
         },
         {
@@ -443,9 +446,9 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           etiqueta: 'Código postal: *',
           tipo: 'texto',
           requerido: true,
-          maxLength: 5,
-          patron: '^[A-Za-z0-9]{5}$',
-          mensajePatron: 'Captura el código postal a 5 caracteres.',
+          maxLength: MAXIMO_CP_EXTRANJERO,
+          patron: PATRON_CP_EXTRANJERO,
+          mensajePatron: MENSAJE_CP_EXTRANJERO,
           placeholder: '73301',
         },
       ],

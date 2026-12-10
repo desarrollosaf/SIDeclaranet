@@ -1,12 +1,16 @@
-import { IsInt, Matches, Min } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { Matches } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import { AnioVehiculo } from './validadores-patrimonial';
 import {
-  DomicilioPersonaDto,
-  PATRON_RFC_FISICA,
-  TextoCorto,
-} from './personas-comunes.dto';
+  IdCatalogo,
+  MENSAJE_NUM_SERIE,
+  MENSAJE_RFC_FISICA,
+  NUM_SERIE_VEHICULO,
+  Opcional,
+  RFC_FISICA,
+  RequeridoSi,
+} from './validadores';
+import { DomicilioPersonaDto, TextoCorto } from './personas-comunes.dto';
 
 export const BIEN_INMUEBLE = 2; // tipo_bien_enajenacion_bienes.id
 export const BIEN_VEHICULO = 3;
@@ -78,18 +82,12 @@ export class PrestamoComodatoDto extends DomicilioPersonaDto {
   vModelo?: string | null;
 
   @RequeridoSi(esVehiculo, 'El año es obligatorio')
-  @Transform(({ value }: { value: unknown }) =>
-    value === '' || value == null ? null : Number(value),
-  )
-  @IsInt({ message: 'El año no es válido' })
-  @Min(1, { message: 'El año no es válido' })
+  @AnioVehiculo()
   vAno?: number | null;
 
   @RequeridoSi(esVehiculo, 'El número de serie o registro es obligatorio')
   @TextoMayusculas()
-  @Matches(PATRON_ALFANUM_VEHICULO, {
-    message: 'El número de serie o registro no es válido',
-  })
+  @Matches(NUM_SERIE_VEHICULO, { message: MENSAJE_NUM_SERIE })
   vNumSerie?: string | null;
 
   // ¿Dónde se encuentra registrado? (1 México, 2 extranjero)
@@ -128,9 +126,7 @@ export class PrestamoComodatoDto extends DomicilioPersonaDto {
 
   @Opcional()
   @TextoMayusculas()
-  @Matches(PATRON_RFC_FISICA, {
-    message: 'El RFC debe tener 10 o 13 caracteres (p. ej. XAXX010101XXX)',
-  })
+  @Matches(RFC_FISICA, { message: MENSAJE_RFC_FISICA })
   vRfcFisica?: string | null;
 
   @RequeridoSi(
