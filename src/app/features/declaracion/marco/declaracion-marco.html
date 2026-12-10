@@ -31,15 +31,6 @@
           </div>
 
           <div class="menu__pasos">
-            <a
-              class="menu__resumen"
-              [routerLink]="['/declaraciones', id()]"
-              routerLinkActive="menu__item--activa"
-              [routerLinkActiveOptions]="{ exact: true }"
-            >
-              Resumen
-            </a>
-
             @for (grupo of grupos(); track grupo.titulo) {
               <h2 class="menu__grupo">
                 <button
