@@ -77,11 +77,11 @@ describe('Home (mis declaraciones)', () => {
     expect(toast.errorHttp).toHaveBeenCalled();
   });
 
-  it('ofrece Continuar solo si es editable, PDF si fue enviada y Aclaraciones si está disponible', () => {
+  it('ofrece Ir solo si es editable, PDF si fue enviada y Aclaraciones si está disponible', () => {
     const c = crear();
     const visibles = (d: DeclaracionResumen) =>
       c.acciones.filter((a) => a.visible?.(d) ?? true).map((a) => a.etiqueta);
-    expect(visibles(resumen())).toEqual(['Continuar']);
+    expect(visibles(resumen())).toEqual(['Ir']);
     expect(visibles(resumen({ editable: false, estatusId: 3, estatus: 'Enviada' }))).toEqual([
       'Ver PDF',
     ]);
@@ -91,7 +91,7 @@ describe('Home (mis declaraciones)', () => {
     ]);
   });
 
-  it('Continuar y Aclaraciones navegan a URLs limpias', () => {
+  it('Ir y Aclaraciones navegan a URLs limpias', () => {
     const c = crear();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     c.continuar(resumen({ id: 15 }));

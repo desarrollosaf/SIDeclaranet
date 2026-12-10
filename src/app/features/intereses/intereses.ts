@@ -73,8 +73,8 @@ export class Intereses {
 
   protected readonly acciones: AccionFila<DeclaracionIntereses>[] = [
     {
-      etiqueta: 'Continuar',
-      icono: 'editar',
+      etiqueta: 'Ir',
+      icono: 'siguiente',
       ejecutar: (d) => this.continuar(d.id),
       visible: (d) => d.editable,
     },
@@ -120,7 +120,7 @@ export class Intereses {
       cellRenderer: CeldaEstatus,
       cellRendererParams: { estatus: estatusIntereses },
     },
-    columnaAcciones(this.acciones),
+    columnaAcciones(this.acciones, { directo: true }),
   ];
 
   constructor() {

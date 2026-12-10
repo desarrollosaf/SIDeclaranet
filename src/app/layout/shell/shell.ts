@@ -92,6 +92,10 @@ export class Shell {
     { initialValue: this.router.url },
   );
   protected readonly activa = computed(() => rutaActiva(this.url(), aplanarMenu(this.menu())));
+  /** Dentro de una declaración no va el menú principal: la pantalla es solo pasos y contenido. */
+  protected readonly enDeclaracion = computed(() =>
+    /^\/declaraciones\/\d+(\/|$|\?)/.test(this.url()),
+  );
 
   protected readonly colapsado = signal(leerColapsado());
   /** Celular: siempre la isla (horizontal), sin menú expandido. */

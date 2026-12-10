@@ -89,8 +89,8 @@ export class Home {
   // Acciones de la fila: las mismas en el menú ⋮ del grid y en el de las tarjetas móviles.
   protected readonly acciones: AccionFila<DeclaracionResumen>[] = [
     {
-      etiqueta: 'Continuar',
-      icono: 'editar',
+      etiqueta: 'Ir',
+      icono: 'siguiente',
       ejecutar: (d) => this.continuar(d),
       visible: (d) => d.editable,
     },
@@ -166,7 +166,7 @@ export class Home {
       sortable: false,
       valueGetter: (p) => (p.data ? textoAclaracion(p.data) : ''),
     },
-    columnaAcciones(this.acciones),
+    columnaAcciones(this.acciones, { directo: true }),
   ];
 
   constructor() {

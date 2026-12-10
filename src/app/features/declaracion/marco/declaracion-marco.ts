@@ -83,6 +83,11 @@ export class DeclaracionMarco {
       : 'Declaración de Situación Patrimonial y de Intereses',
   );
 
+  /** «Salir de la declaración» regresa a su lista: la de intereses (tipo 5) o Mis declaraciones. */
+  protected readonly rutaSalir = computed(() =>
+    this.estado.resumen()?.tipoMovimientoId === 5 ? '/intereses' : '/home',
+  );
+
   protected readonly porcentaje = computed(() => {
     const { hechas, total } = this.estado.avance();
     return total ? Math.round((hechas / total) * 100) : 0;

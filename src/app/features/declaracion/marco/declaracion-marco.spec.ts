@@ -53,14 +53,14 @@ describe('DeclaracionMarco', () => {
     expect(textos(el)).toEqual([
       'Ver declaración',
       'Enviar declaración',
-      'Volver a mis declaraciones',
+      'Salir de la declaración',
     ]);
     expect(el.querySelector('a[href="/declaraciones/5/enviar"]')).not.toBeNull();
   });
 
   it('enviada con aclaración disponible: muestra Aclaraciones y no Enviar', () => {
     const el = crear({ editable: false, aclaracion: 'disponible', tipoMovimiento: 'Inicial' });
-    expect(textos(el)).toEqual(['Ver declaración', 'Aclaraciones', 'Volver a mis declaraciones']);
+    expect(textos(el)).toEqual(['Ver declaración', 'Aclaraciones', 'Salir de la declaración']);
     expect(el.querySelector('a[href="/declaraciones/5/aclaraciones"]')).not.toBeNull();
   });
 
