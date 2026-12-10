@@ -15,7 +15,7 @@ const SI_LUCRATIVA = { campo: 'respuestasId', valores: [1] };
 export const CLIENTES_PRINCIPALES: ConfigSeccion = {
   clave: 'clientes-principales',
   titulo: 'CLIENTES PRINCIPALES',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'En caso de tener alguna empresa, negocio o actividad lucrativa, deberá señalar a sus clientes principales, siempre y cuando el beneficio o ganancia directa al declarante supere mensualmente 250 Unidades de Medida y Actualización (UMA), refiriéndose al valor diario de esta. Para 2024, el valor diario es de $108.57 (ciento ocho pesos 57/100 m.n.), por lo que deberá registrar los beneficios o ganancias directas al declarante, sí es igual o superior a $27,142.50 (veintisiete mil ciento cuarenta y dos pesos 50/100 m.n.).',
   aviso: 'Todos los datos de clientes de la pareja o dependientes económicos no serán públicos.',

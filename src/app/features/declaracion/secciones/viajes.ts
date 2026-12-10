@@ -17,7 +17,7 @@ const MENSAJE_NOMBRE = 'Solo letras, de 2 a 48 caracteres';
 export const VIAJES: ConfigSeccion = {
   clave: 'viajes',
   titulo: 'Viajes',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   aviso: AVISO_NO_PUBLICO,
   ayuda: [
     'Proporcionar los datos del o los viajes realizados por el servidor público, su cónyuge, concubina / concubinario, familiares hasta en segundo grado y / o dependientes económicos del cónyuge, dependientes económicos o familiares hasta en segundo grado, financiados por terceros. Se entiende como familiares consanguíneos hasta el segundo grado, a los siguientes: padre, madre, hijo, abuelo, hermanos y nieto. En su caso, deberá llenar los siguientes datos:',

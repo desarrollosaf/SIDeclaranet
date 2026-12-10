@@ -7,7 +7,7 @@ const AMBITO_NO_DISPONIBLE = 4;
 export const EXPERIENCIA_LABORAL: ConfigSeccion = {
   clave: 'experiencia-laboral',
   titulo: 'Experiencia laboral',
-  subtitulo: '(ÚLTIMOS CINCO EMPLEOS)',
+  subtitulo: 'Últimos cinco empleos',
   aviso: AVISO_NO_PUBLICO,
   instrucciones:
     'Deberá proporcionar la información correspondiente a los últimos cinco empleos, cargos o comisiones que haya tenido (en caso de que cuente con ellos).',

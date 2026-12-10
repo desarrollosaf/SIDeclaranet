@@ -3,8 +3,16 @@
     <p class="hint">Esta sección estará disponible pronto.</p>
   } @else {
     <header class="seccion__encabezado">
-      <h2 class="seccion__titulo">{{ cfg.titulo }}</h2>
+      <div class="seccion__cabecera">
+        <h2 class="seccion__titulo">{{ cfg.titulo }}</h2>
+        @if (subtitulo(); as sub) {
+          <span class="seccion__subtitulo">{{ sub }}</span>
+        }
+      </div>
       <app-ayuda [titulo]="cfg.titulo">
+        @if (cfg.aviso) {
+          <p class="seccion__ayuda-texto">{{ cfg.aviso }}</p>
+        }
         <ol class="seccion__ayuda">
           @for (texto of cfg.ayuda; track $index) {
             <li>{{ texto }}</li>
@@ -12,15 +20,12 @@
         </ol>
       </app-ayuda>
     </header>
-    @if (subtitulo(); as sub) {
-      <p class="seccion__subtitulo">{{ sub }}</p>
-    }
     @if (instrucciones(); as texto) {
       <p class="seccion__instrucciones">{{ texto }}</p>
     }
 
     @if (cfg.aviso) {
-      <div class="aviso" role="note">{{ cfg.aviso }}</div>
+      <div class="aviso" role="note">{{ cfg.avisoCorto ?? avisoCorto }}</div>
     }
 
     @if (cargando()) {
@@ -129,10 +134,6 @@
             </div>
           </div>
         </div>
-        @if (listaPendiente()) {
-          <p class="ninguno">Agrega al menos un registro o elige «No».</p>
-        }
-
         @if (registrosVigentes().length) {
           <div class="tabla-contenedor">
             <table class="tabla-registros">
@@ -176,15 +177,11 @@
 
         @if (!soloLectura() && !datos()?.ninguno) {
           <section id="captura" class="captura" [class.captura--edicion]="registroEnEdicion()">
-            <h3 class="captura__titulo">
-              @if (registroEnEdicion()) {
-                Editar registro
-              } @else if (registrosVigentes().length) {
-                Agregar otro registro
-              } @else {
-                Nuevo registro
-              }
-            </h3>
+            @if (registroEnEdicion()) {
+              <h3 class="captura__titulo">Editar registro</h3>
+            } @else if (registrosVigentes().length) {
+              <h3 class="captura__titulo">Agregar otro registro</h3>
+            }
             @if (erroresServidor().length && !bajaPendiente()) {
               <div class="aviso aviso--error" role="alert">
                 <ul>

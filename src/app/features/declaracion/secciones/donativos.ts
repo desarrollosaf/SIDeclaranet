@@ -7,7 +7,7 @@ const MONEDA_MXN = 101;
 export const DONATIVOS: ConfigSeccion = {
   clave: 'donativos',
   titulo: 'Donativos',
-  subtitulo: '(HASTA LOS ÚLTIMOS DOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   aviso: AVISO_NO_PUBLICO,
   ayuda: [
     'Deberá declarar los donativos realizados o recibidos por el declarante, cónyuge, concubina, concubinario, familiares hasta en segundo grado y/o dependientes económicos, así como los que hubieran realizado a fundaciones u organizaciones no lucrativas de las que forma parte el declarante.',

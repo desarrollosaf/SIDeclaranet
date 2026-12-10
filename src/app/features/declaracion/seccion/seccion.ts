@@ -26,7 +26,13 @@ import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.s
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { mensajeDeError } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
-import { CONFIG_SECCIONES, ConfigSeccion, textoPorTipo, todosLosCampos } from '../secciones';
+import {
+  AVISO_CORTO,
+  CONFIG_SECCIONES,
+  ConfigSeccion,
+  textoPorTipo,
+  todosLosCampos,
+} from '../secciones';
 import { CamposFormulario } from './campos-formulario';
 import { FormularioDinamico } from './formulario-dinamico';
 import { textoCelda } from './formulario-seccion';
@@ -115,6 +121,7 @@ export class Seccion {
     this.destroyRef,
   );
   protected readonly form = this.formulario.form;
+  protected readonly avisoCorto = AVISO_CORTO;
   protected readonly textoIncompleto = 'Completa los campos obligatorios para continuar.';
 
   protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
@@ -150,6 +157,8 @@ export class Seccion {
   }
 
   private cargar(id: number, clave: string): void {
+    // Lo que hubiera en el formulario ya se guardó o se descartó.
+    this.form().markAsPristine();
     this.cargando.set(true);
     this.errorCarga.set(false);
     this.erroresServidor.set([]);
@@ -173,6 +182,23 @@ export class Seccion {
     });
   }
 
+  // ----- Cambios sin guardar ---------------------------------------------------
+
+  /**
+   * Antes de abandonar lo capturado (cambiar de sección, editar otro registro…): sin cambios deja
+   * pasar; con cambios pregunta. No limpia nada: si la acción no se completa, se vuelve a preguntar.
+   */
+  confirmarDescarte(): boolean | Promise<boolean> {
+    if (this.soloLectura() || !this.form().dirty) return true;
+    return this.confirmacion.confirmar({
+      titulo: 'Cambios sin guardar',
+      mensaje: 'Lo que capturaste no se ha guardado y se perderá.',
+      textoConfirmar: 'Descartar',
+      textoCancelar: 'Seguir capturando',
+      tipo: 'advertencia',
+    });
+  }
+
   // ----- Guardado ---------------------------------------------------------------
 
   protected guardarUnico(): void {
@@ -188,6 +214,8 @@ export class Seccion {
     this.api.guardarUnico(id, config.clave, this.formulario.valores()).subscribe({
       next: () => {
         this.guardando.set(false);
+        // Ya quedó guardado: sin esto el guard de salida preguntaría por «cambios sin guardar».
+        this.form().markAsPristine();
         this.toast.success('Sección guardada.');
         this.estado.recargarSecciones();
         const sig = this.siguiente();
@@ -215,6 +243,7 @@ export class Seccion {
     peticion.subscribe({
       next: () => {
         this.guardando.set(false);
+        this.form().markAsPristine();
         this.toast.success('Registro guardado.');
         this.estado.recargarSecciones();
         this.cargar(id, config.clave);
@@ -235,7 +264,8 @@ export class Seccion {
   // ----- Secciones múltiples ---------------------------------------------------
 
   /** Pasa el registro al formulario en línea para editarlo. */
-  protected editar(registro: RegistroSeccion): void {
+  protected async editar(registro: RegistroSeccion): Promise<void> {
+    if (!(await this.confirmarDescarte())) return;
     this.registroEnEdicion.set(registro);
     this.erroresServidor.set([]);
     this.formulario.vaciar();
@@ -258,6 +288,7 @@ export class Seccion {
     const id = this.estado.declaracionId();
     const config = this.config();
     if (id === null || !config || !registro.id) return;
+    if (!(await this.confirmarDescarte())) return;
     // Registro ya enviado (y sección con catálogo de motivos): pide el motivo en un modal.
     if (registro.enviado && this.motivos().length > 0) {
       this.erroresServidor.set([]);
@@ -312,11 +343,14 @@ export class Seccion {
   }
 
   /** Pastilla Sí / No («No» guarda la marca «Ninguno»): elegir la opción que ya está activa no hace nada. */
-  protected elegirNinguno(ninguno: boolean): void {
+  protected async elegirNinguno(ninguno: boolean): Promise<void> {
     if (this.soloLectura() || this.procesandoNinguno()) return;
     if (ninguno === !!this.datos()?.ninguno) return;
-    if (ninguno) this.marcarNinguno();
-    else this.quitarNinguno();
+    if (ninguno) {
+      // Marcar «Ninguno» recarga y vacía el formulario: antes se pregunta por lo capturado.
+      if (!(await this.confirmarDescarte())) return;
+      this.marcarNinguno();
+    } else this.quitarNinguno();
   }
 
   private quitarNinguno(): void {

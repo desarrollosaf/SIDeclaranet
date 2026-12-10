@@ -6,7 +6,7 @@ import { ConfigSeccion } from './tipos';
 export const APOYOS_PUBLICOS: ConfigSeccion = {
   clave: 'apoyos-publicos',
   titulo: 'APOYOS O BENEFICIOS PÚBLICOS',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'Es la contribución monetaria o en especie que otorga un ente público al declarante, pareja y/o dependientes económicos. El apoyo en especie se refiere a cualquier contribución, utilizando bienes, servicios o beneficios de naturaleza diferente al dinero. Deberá señalar la información de CADA UNO de los apoyos o beneficios públicos recibidos por el declarante, pareja y/o dependientes económicos.',
   ayuda: [

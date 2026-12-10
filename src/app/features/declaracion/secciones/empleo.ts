@@ -74,10 +74,10 @@ export const EMPLEO: ConfigSeccion = {
   // El viejo titulaba "...que inicia" (inicial y reingreso), sin sufijo (modificación) y
   // "...que concluye" (conclusión).
   subtituloPorTipo: {
-    1: '(QUE INICIA)',
-    2: '(QUE INICIA)',
-    4: '(QUE CONCLUYE)',
-    5: '(QUE CONCLUYE)',
+    1: 'Que inicia',
+    2: 'Que inicia',
+    4: 'Que concluye',
+    5: 'Que concluye',
   },
   aviso: AVISO_NO_PUBLICO,
   instrucciones:

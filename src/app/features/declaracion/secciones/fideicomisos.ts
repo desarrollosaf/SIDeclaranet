@@ -11,7 +11,7 @@ import {
 export const FIDEICOMISOS: ConfigSeccion = {
   clave: 'fideicomisos',
   titulo: 'Fideicomisos',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'Este apartado solo lo llenarán las personas servidoras públicas que tengan participación en un fideicomiso, ya sea en el carácter de fideicomitente, fiduciario, fideicomisario o dentro del consejo técnico. Deberá reportar hasta los últimos dos años.',
   aviso: AVISO_NO_PUBLICO,

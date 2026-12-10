@@ -10,7 +10,7 @@ import {
 export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
   clave: 'beneficios-privados',
   titulo: 'Beneficios privados',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'Es la contribución monetaria o en especie que otorga una persona física o moral con recursos privados, al declarante, pareja y/o dependientes económicos. Deberá señalar la información de CADA BENEFICIO PRIVADO recibido por el declarante, pareja y/o dependientes económicos.',
   aviso: AVISO_NO_PUBLICO,

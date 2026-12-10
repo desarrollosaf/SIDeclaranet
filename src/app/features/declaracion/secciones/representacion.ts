@@ -13,7 +13,7 @@ export const REPRESENTACION: ConfigSeccion = {
   titulo: 'REPRESENTACIÓN',
   // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
   privadoSi: { campo: 'titularId', noVacio: true, distintoDe: [1] },
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'Es cuando el declarante actúa a nombre de otra persona física o moral (representante) o cuando una persona actúa a nombre del declarante (representado). Deberá reportar hasta los últimos dos años.',
   aviso:

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { DeclaracionMarco } from './marco/declaracion-marco';
+import { cambiosSinGuardarGuard } from './seccion/cambios-sin-guardar.guard';
 
 // Las rutas fijas (enviar, declaracion-fiscal, aclaraciones) van antes del hijo genérico `:clave`.
 export const DECLARACION_ROUTES: Routes = [
@@ -26,6 +27,7 @@ export const DECLARACION_ROUTES: Routes = [
       },
       {
         path: ':clave',
+        canDeactivate: [cambiosSinGuardarGuard],
         loadComponent: () => import('./seccion/seccion').then((m) => m.Seccion),
       },
     ],

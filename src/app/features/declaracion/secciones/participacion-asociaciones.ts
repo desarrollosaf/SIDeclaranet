@@ -8,7 +8,7 @@ const MENSAJE_NOMBRE = 'Solo letras, de 2 a 48 caracteres';
 export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
   clave: 'participacion-asociaciones',
   titulo: 'Participaciones',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   aviso: AVISO_NO_PUBLICO,
   ayuda: [
     'Participación del declarante, cónyuge, concubina, concubinario, familiares consanguíneos hasta el cuarto grado por afinidad o civil y / o dependientes económicos en asociaciones, organizaciones y asociaciones civiles, consejos y consultorías a la fecha de inicio del cargo o conclusión de este.',

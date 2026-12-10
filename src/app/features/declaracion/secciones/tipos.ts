@@ -114,6 +114,8 @@ export interface ConfigSeccion {
   instruccionesPorTipo?: Partial<Record<number, string>>;
   ayuda: string[];
   aviso?: string;
+  /** Línea corta del aviso que se ve en pantalla (el aviso completo va en la ayuda). Por omisión AVISO_CORTO. */
+  avisoCorto?: string;
   /** Resalta como no públicos todos los campos de la sección cuando se cumplen las condiciones (los que traen su propio `privadoSi` usan el suyo). */
   privadoSi?: CondicionVisible | CondicionVisible[];
   /** Campos sueltos (primero) y luego los `grupos`. Pueden usarse ambos. */
@@ -125,16 +127,19 @@ export interface ConfigSeccion {
   subListas?: SubListaSeccion[];
 }
 
+/** Aviso de una línea en pantalla; el texto completo (aviso) se lee en la ayuda. */
+export const AVISO_CORTO = 'Los datos resaltados no serán públicos.';
+
 export const AVISO_NO_PUBLICO =
   'Los datos de terceros, siempre y cuando sean personas físicas, y los datos resaltados, no serán públicos.';
 
 /** Subtítulo habitual de las secciones patrimoniales según el tipo de movimiento (del sistema viejo). */
 export const SUBTITULO_PATRIMONIAL: Partial<Record<number, string>> = {
-  1: '(A LA FECHA DE INGRESO)',
-  2: '(A LA FECHA DE INGRESO)',
-  3: '(ENTRE EL 1 DE ENERO Y EL 31 DE DICIEMBRE DEL AÑO INMEDIATO ANTERIOR)',
-  4: '(SITUACIÓN ACTUAL)',
-  5: '(SITUACIÓN ACTUAL)',
+  1: 'A la fecha de ingreso',
+  2: 'A la fecha de ingreso',
+  3: 'Del 1 de enero al 31 de diciembre del año anterior',
+  4: 'Situación actual',
+  5: 'Situación actual',
 };
 
 /** Aplana campos sueltos y de grupos; la visibilidad del grupo se suma a la de cada campo. */

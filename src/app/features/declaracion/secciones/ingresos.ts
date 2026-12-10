@@ -36,13 +36,16 @@ export const INGRESOS: ConfigSeccion = {
   clave: 'ingresos',
   titulo: 'Ingresos netos del declarante, pareja y / o dependientes económicos',
   subtituloPorTipo: {
-    1: '(SITUACIÓN ACTUAL)',
-    2: '(SITUACIÓN ACTUAL)',
-    3: '(ENTRE EL 1 DE ENERO Y EL 31 DE DICIEMBRE DEL AÑO INMEDIATO ANTERIOR)',
-    4: 'INGRESOS NETOS DEL AÑO EN CURSO A LA FECHA DE CONCLUSIÓN DEL EMPLEO, CARGO O COMISIÓN DEL DECLARANTE, PAREJA Y / O DEPENDIENTES ECONÓMICOS',
-    5: '(SITUACIÓN ACTUAL)',
+    1: 'Situación actual',
+    2: 'Situación actual',
+    3: 'Del 1 de enero al 31 de diciembre del año anterior',
+    4: 'Año en curso, hasta la conclusión',
+    5: 'Situación actual',
   },
   aviso: AVISO_NO_PUBLICO,
+  instruccionesPorTipo: {
+    4: 'Ingresos netos del año en curso a la fecha de conclusión del empleo, cargo o comisión del declarante, pareja y / o dependientes económicos. Capturar cantidades libres de impuestos, sin comas, sin puntos, sin centavos y sin ceros a la izquierda.',
+  },
   instrucciones:
     'Capturar cantidades libres de impuestos, sin comas, sin puntos, sin centavos y sin ceros a la izquierda.',
   ayuda: [

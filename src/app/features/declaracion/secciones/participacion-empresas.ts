@@ -6,9 +6,10 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
   clave: 'participacion-empresas',
   titulo:
     'PARTICIPACIÓN ECONÓMICA O FINANCIERA EN EMPRESAS, SOCIEDADES Y ASOCIACIONES, DEL DECLARANTE, CONCUBINA, CONCUBINARIO, FAMILIARES CONSANGUÍNEOS HASTA EL CUARTO GRADO, POR AFINIDAD O CIVIL Y / O DEPENDIENTES ECONÓMICOS',
-  subtitulo: '(HASTA LOS DOS ÚLTIMOS AÑOS)',
+  subtitulo: 'Últimos dos años',
   instrucciones:
     'Deberá señalar la información de CADA UNA de las empresas, sociedades o asociaciones donde el declarante, pareja y/o dependientes económicos, participan como socios, accionistas, comisarios, representantes, apoderados, colaboradores, beneficiarios u otros.',
+  avisoCorto: 'Los datos de esta sección no serán públicos.',
   aviso:
     'Todos los datos de la participación en empresas, sociedades, asociación civil, organizaciones, consejos y consultorías del declarante, cónyuge, concubina, concubinario, familiares consanguíneos hasta el cuarto grado por afinidad o civil y / o dependientes económicos, no serán públicos.',
   ayuda: [
