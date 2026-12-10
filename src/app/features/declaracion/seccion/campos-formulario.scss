@@ -150,18 +150,25 @@
   resize: vertical;
 }
 
-// Dato no público: resaltado sutil, como en el Declaranet anterior.
-.campo--privado {
+// Dato no público: resaltado en rojo, como en el Declaranet anterior. Va con `.campo` para ganarle
+// a las reglas generales de input[type=…]; el select con buscador lo toma por sus variables.
+.campo.campo--privado {
+  --ss-fondo: var(--privado-fondo);
+  --ss-borde: var(--privado-borde);
+
   input,
   select,
   textarea {
-    border-color: var(--danger-soft);
-    background: var(--danger-hover);
+    border-color: var(--privado-borde);
+    background: var(--privado-fondo);
   }
 }
 
 :host {
   display: block;
+  // Rosa de los datos no públicos, igual de visible en tema claro y oscuro.
+  --privado-fondo: color-mix(in srgb, var(--brand-danger) 14%, var(--surface));
+  --privado-borde: color-mix(in srgb, var(--brand-danger) 40%, var(--surface));
 }
 
 .bloque__titulo {
@@ -244,5 +251,5 @@
   max-width: 100%;
   padding: 0.15rem 0.55rem;
   border-radius: 6px;
-  background: var(--danger-hover);
+  background: var(--privado-fondo);
 }

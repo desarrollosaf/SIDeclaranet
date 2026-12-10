@@ -91,6 +91,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
     },
     {
       nombre: 'regimenMatrimonialId',
+      privado: true,
       etiqueta: 'Régimen matrimonial: *',
       tipo: 'select',
       requerido: true,
@@ -100,6 +101,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
     },
     {
       nombre: 'regimenEspecificar',
+      privado: true,
       etiqueta: 'Especifique: *',
       tipo: 'texto',
       requerido: true,
@@ -116,6 +118,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
     },
     {
       nombre: 'nacionalidadId',
+      privado: true,
       etiqueta: 'Nacionalidad: *',
       tipo: 'select',
       requerido: true,
@@ -123,6 +126,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
     },
     {
       nombre: 'respuestaId',
+      privado: true,
       etiqueta: '¿Te desempeñaste como servidor público el año inmediato anterior? *',
       tipo: 'select',
       requerido: true,

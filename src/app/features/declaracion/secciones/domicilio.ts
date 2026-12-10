@@ -11,6 +11,7 @@ export const DOMICILIO: ConfigSeccion = {
   campos: [
     {
       nombre: 'calle',
+      privado: true,
       etiqueta: 'Calle: *',
       tipo: 'texto',
       requerido: true,
@@ -19,6 +20,7 @@ export const DOMICILIO: ConfigSeccion = {
     },
     {
       nombre: 'numExt',
+      privado: true,
       etiqueta: 'Número exterior: *',
       tipo: 'texto',
       requerido: true,
@@ -27,6 +29,7 @@ export const DOMICILIO: ConfigSeccion = {
     },
     {
       nombre: 'numInt',
+      privado: true,
       etiqueta: 'Número interior / Piso:',
       tipo: 'texto',
       maxLength: 255,
@@ -49,6 +52,7 @@ export const DOMICILIO: ConfigSeccion = {
     },
     {
       nombre: 'colonia',
+      privado: true,
       etiqueta: 'Colonia / Localidad: *',
       tipo: 'texto',
       requerido: true,
@@ -57,6 +61,7 @@ export const DOMICILIO: ConfigSeccion = {
     },
     {
       nombre: 'codigoPostal',
+      privado: true,
       etiqueta: 'Código postal:',
       tipo: 'texto',
       maxLength: 5,
@@ -66,6 +71,7 @@ export const DOMICILIO: ConfigSeccion = {
     },
     {
       nombre: 'observaciones',
+      privado: true,
       etiqueta: 'Aclaraciones / Observaciones:',
       tipo: 'textarea',
       maxLength: 255,
