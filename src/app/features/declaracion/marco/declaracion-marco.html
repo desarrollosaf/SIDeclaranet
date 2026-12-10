@@ -9,7 +9,6 @@
       </h1>
       @if (estado.resumen(); as r) {
         <p class="marco__meta">
-          <span>Versión {{ r.version === 'completa' ? 'completa' : 'reducida' }}</span>
           <app-chip-estatus [texto]="r.estatus" [tono]="tonoEstatus()" />
         </p>
       }
@@ -80,8 +79,22 @@
           </a>
 
           @for (grupo of grupos(); track grupo.titulo) {
-            <h2 class="menu__grupo">{{ grupo.titulo }}</h2>
-            <ul class="menu__lista">
+            <h2 class="menu__grupo">
+              <button
+                type="button"
+                class="menu__grupo-boton"
+                [attr.aria-expanded]="abierto(grupo.titulo)"
+                (click)="alternarGrupo(grupo.titulo)"
+              >
+                <span>{{ grupo.titulo }}</span>
+                <app-icono
+                  nombre="chevron"
+                  class="menu__chevron"
+                  [class.menu__chevron--abierto]="abierto(grupo.titulo)"
+                />
+              </button>
+            </h2>
+            <ul class="menu__lista" [hidden]="!abierto(grupo.titulo)">
               @for (s of grupo.secciones; track s.clave) {
                 <li>
                   <a

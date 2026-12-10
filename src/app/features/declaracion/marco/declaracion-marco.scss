@@ -120,6 +120,32 @@
   color: var(--brand-muted);
 }
 
+.menu__grupo-boton {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.menu__chevron {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.menu__chevron--abierto {
+  transform: rotate(180deg);
+}
+
 .menu__lista {
   margin: 0;
   padding: 0;

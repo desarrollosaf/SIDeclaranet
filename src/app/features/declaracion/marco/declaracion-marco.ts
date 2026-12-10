@@ -83,6 +83,24 @@ export class DeclaracionMarco {
       : 'Declaración de Situación Patrimonial y de Intereses',
   );
 
+  /** Clave de la sección abierta (null en «Antes de comenzar»). */
+  private readonly claveActual = computed(
+    () => /^\/declaraciones\/\d+\/([^/?#]+)/.exec(this.url())?.[1] ?? null,
+  );
+  /** Grupos del menú desplegados: por defecto solo el de la sección en la que va. */
+  private readonly abiertos = signal<ReadonlySet<string>>(new Set());
+
+  protected abierto(titulo: string): boolean {
+    return this.abiertos().has(titulo);
+  }
+
+  protected alternarGrupo(titulo: string): void {
+    const siguiente = new Set(this.abiertos());
+    if (siguiente.has(titulo)) siguiente.delete(titulo);
+    else siguiente.add(titulo);
+    this.abiertos.set(siguiente);
+  }
+
   /** «Salir de la declaración» regresa a su lista: la de intereses (tipo 5) o Mis declaraciones. */
   protected readonly rutaSalir = computed(() =>
     this.estado.resumen()?.tipoMovimientoId === 5 ? '/intereses' : '/home',
@@ -101,6 +119,12 @@ export class DeclaracionMarco {
   });
 
   constructor() {
+    // Al cambiar de sección se pliega todo menos el grupo de la sección actual.
+    effect(() => {
+      const clave = this.claveActual();
+      const grupo = this.grupos().find((g) => g.secciones.some((s) => s.clave === clave));
+      untracked(() => this.abiertos.set(new Set(grupo ? [grupo.titulo] : [])));
+    });
     // Reacciona a cambios del id en la ruta (misma vista, otra declaración).
     effect(() => {
       const id = this.id();
