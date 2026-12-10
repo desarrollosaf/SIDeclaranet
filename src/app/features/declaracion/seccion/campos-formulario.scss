@@ -201,3 +201,50 @@
   font-weight: 700;
   text-transform: none;
 }
+
+// Datos fijos del padrón: texto de ficha, sin aspecto de campo de captura.
+.leyenda-fijos {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--brand-muted);
+
+  app-icono {
+    margin-top: 0.1rem;
+    font-size: 0.95rem;
+  }
+}
+
+.ficha__valor {
+  margin: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--brand-ink);
+  overflow-wrap: anywhere;
+
+  &--vacio {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--brand-muted);
+  }
+}
+
+// Dato fijo no público: etiqueta pequeña en lugar del fondo rosa, para que no parezca un campo.
+.ficha__no-publico {
+  display: inline-block;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--brand-danger);
+  background: var(--brand-danger-bg);
+}

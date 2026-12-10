@@ -29,6 +29,7 @@ import {
 } from '../../shared/utils/validadores';
 import { validarCurpContraDatos } from '../../shared/utils/curp-nombre';
 import { AvisoPrivacidad } from './aviso-privacidad';
+import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 
 // Mismas reglas que el backend (registro.dto.ts): CURP con mes y día válidos.
 export const CURP_REGISTRO =
@@ -104,7 +105,14 @@ const MENSAJES_FORMATO: Partial<Record<Campo, string>> = {
   selector: 'app-registro',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, AccesoLayout, Modal, AvisoPrivacidad],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AccesoLayout,
+    Modal,
+    AvisoPrivacidad,
+    SearchableSelect,
+  ],
   templateUrl: './registro.html',
   styleUrl: './registro.scss',
 })

@@ -185,33 +185,16 @@
 }
 
 // Listas desplegables con el mismo aspecto hundido que los campos de texto.
-.field select {
+.field app-searchable-select {
   flex: 1;
   min-width: 0;
-  padding: 0.62rem 2.2rem 0.62rem 0.75rem;
-  border: none;
-  outline: none;
-  background-color: transparent;
-  // Flecha dorada propia en lugar de la del navegador.
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d9b979' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.85rem center;
-  color: var(--ink);
-  font-size: 0.95rem;
-  text-overflow: ellipsis;
-  appearance: none;
-  cursor: pointer;
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-
-  // Las opciones se pintan con el tema del navegador: texto oscuro sobre blanco.
-  option {
-    background: #fff;
-    color: #2f2f32;
-  }
+  --ss-borde-ancho: 0;
+  --ss-fondo: transparent;
+  --ss-radio: 0;
+  --ss-alto: auto;
+  --ss-padding: 0.62rem 2.2rem 0.62rem 0.75rem;
+  --ss-color: var(--ink);
+  --ss-tamano: 0.95rem;
 }
 
 // Aviso de privacidad

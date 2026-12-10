@@ -1,0 +1,54 @@
+<div class="ss" [class.ss--abierto]="abierto()" [class.ss--mayusculas]="mayusculas()">
+  <input
+    type="text"
+    class="ss__input"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.id]="inputId()"
+    [value]="texto()"
+    [readOnly]="soloLectura()"
+    [disabled]="bloqueado()"
+    [attr.placeholder]="placeholder()"
+    [attr.aria-expanded]="abierto()"
+    [attr.aria-controls]="idLista"
+    [attr.aria-activedescendant]="idActivo()"
+    [attr.aria-invalid]="invalid()"
+    [class.ss__input--invalido]="invalid()"
+    (input)="alEscribir($event)"
+    (click)="alHacerClic()"
+    (blur)="alPerderFoco()"
+    (keydown)="alPresionar($event)"
+  />
+  <svg class="ss__flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="m6 9 6 6 6-6"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  @if (abierto()) {
+    <ul class="ss__lista" role="listbox" [id]="idLista">
+      @for (o of resultados(); track o.id; let i = $index) {
+        <li
+          class="ss__opcion"
+          role="option"
+          [id]="idOpcion(i)"
+          [class.ss__opcion--activa]="i === activo()"
+          [class.ss__opcion--elegida]="esSeleccionada(o)"
+          [attr.aria-selected]="esSeleccionada(o)"
+          (mousedown)="$event.preventDefault(); seleccionar(o)"
+          (mouseenter)="activo.set(i)"
+        >
+          {{ o.nombre }}
+        </li>
+      } @empty {
+        <li class="ss__vacio" role="presentation">Sin resultados</li>
+      }
+    </ul>
+  }
+</div>

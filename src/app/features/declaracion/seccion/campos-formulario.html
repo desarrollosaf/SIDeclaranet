@@ -8,16 +8,28 @@
         @if (campo.tipo === 'seccionTitulo') {
           <h4 class="campo campo--completo campo__titulo">{{ campo.etiqueta }}</h4>
         } @else {
+          @if (campo.fijo && campo.nombre === primerFijo()) {
+            <p class="leyenda-fijos">
+              <app-icono nombre="info" />
+              <span>
+                Estos datos vienen del padrón de servidores públicos. Si alguno es incorrecto,
+                solicita la corrección a Contraloría.
+              </span>
+            </p>
+          }
           <div class="campo" [class]="anchoClase(campo)" [class.campo--privado]="campo.privado">
             @if (campo.fijo) {
-              <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-              <input
-                type="text"
-                readonly
-                [id]="prefijo() + '-' + campo.nombre"
-                [value]="valorFijo(campo)"
-                [attr.aria-readonly]="true"
-              />
+              <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'"
+                >{{ campo.etiqueta }}
+                @if (campo.privado) {
+                  <span class="ficha__no-publico">No público</span>
+                }
+              </span>
+              @if (valorFijo(campo); as valor) {
+                <p class="ficha__valor">{{ valor }}</p>
+              } @else {
+                <p class="ficha__valor ficha__valor--vacio">Sin dato</p>
+              }
             } @else {
               @switch (campo.tipo) {
                 @case ('fecha') {
@@ -51,16 +63,12 @@
                 }
                 @case ('select') {
                   <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  <select
-                    [id]="prefijo() + '-' + campo.nombre"
+                  <app-searchable-select
                     [formControlName]="campo.nombre"
-                    [attr.aria-invalid]="invalido(campo.nombre)"
-                  >
-                    <option [ngValue]="null">SELECCIONE UNA OPCIÓN</option>
-                    @for (o of opciones(campo); track o.id) {
-                      <option [ngValue]="o.id">{{ o.nombre }}</option>
-                    }
-                  </select>
+                    [opciones]="opciones(campo)"
+                    [inputId]="prefijo() + '-' + campo.nombre"
+                    [invalid]="invalido(campo.nombre)"
+                  />
                 }
                 @case ('textarea') {
                   <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
@@ -94,6 +102,7 @@
                   <input
                     type="text"
                     inputmode="decimal"
+                    appSoloNumeros="monto"
                     class="sin-mayusculas"
                     [id]="prefijo() + '-' + campo.nombre"
                     [formControlName]="campo.nombre"
@@ -112,6 +121,8 @@
                       [attr.maxlength]="campo.maxLength"
                       [attr.placeholder]="campo.placeholder"
                       [attr.aria-invalid]="invalido(campo.nombre)"
+                      [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
+                      [appSoloNumeros]="soloEnteros(campo) ? 'enteros' : 'ninguno'"
                       autocomplete="off"
                       spellcheck="false"
                       appMayusculas
@@ -121,9 +132,8 @@
                       [id]="prefijo() + '-' + campo.nombre"
                       [type]="campo.tipo === 'correo' ? 'email' : 'text'"
                       [formControlName]="campo.nombre"
-                      [attr.inputmode]="
-                        campo.tipo === 'telefono' || campo.tipo === 'numero' ? 'numeric' : null
-                      "
+                      [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
+                      [appSoloNumeros]="soloEnteros(campo) ? 'enteros' : 'ninguno'"
                       [attr.maxlength]="campo.maxLength"
                       [attr.placeholder]="campo.placeholder"
                       [attr.aria-invalid]="invalido(campo.nombre)"

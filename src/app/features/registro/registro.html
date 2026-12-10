@@ -129,77 +129,70 @@
             <section class="grupo">
               <h2 class="grupo__titulo">Adscripción</h2>
 
-              <label class="field field--completo">
+              <label class="field field--completo" for="registro-tipoDependencia">
                 <span class="field__label">Adscripción</span>
                 <span
                   class="field__control"
                   [class.field__control--error]="invalido('tipoDependencia')"
                 >
-                  <select
+                  <app-searchable-select
+                    inputId="registro-tipoDependencia"
                     formControlName="tipoDependencia"
-                    [attr.aria-invalid]="invalido('tipoDependencia')"
-                  >
-                    <option [ngValue]="null">Selecciona una opción</option>
-                    @for (o of dependencias(); track o.id) {
-                      <option [ngValue]="o.id">{{ o.nombre }}</option>
-                    }
-                  </select>
+                    [opciones]="dependencias()"
+                    [placeholder]="'Selecciona una opción'"
+                    [mayusculas]="false"
+                    [invalid]="invalido('tipoDependencia')"
+                  />
                 </span>
                 @if (error('tipoDependencia', 'La adscripción'); as mensaje) {
                   <span class="field__error" role="alert">{{ mensaje }}</span>
                 }
               </label>
 
-              <label class="field field--completo">
+              <label class="field field--completo" for="registro-tipoDireccion">
                 <span class="field__label">Dirección</span>
                 <span
                   class="field__control"
                   [class.field__control--error]="invalido('tipoDireccion')"
                 >
-                  <select
+                  <app-searchable-select
+                    inputId="registro-tipoDireccion"
                     formControlName="tipoDireccion"
-                    [attr.disabled]="direcciones().length === 0 ? '' : null"
-                    [attr.aria-invalid]="invalido('tipoDireccion')"
-                  >
-                    <option [ngValue]="null">
-                      {{
-                        form.controls.tipoDependencia.value === null
-                          ? 'Primero elige la adscripción'
-                          : 'Selecciona una opción'
-                      }}
-                    </option>
-                    @for (o of direcciones(); track o.id) {
-                      <option [ngValue]="o.id">{{ o.nombre }}</option>
-                    }
-                  </select>
+                    [opciones]="direcciones()"
+                    [deshabilitado]="direcciones().length === 0"
+                    [placeholder]="
+                      form.controls.tipoDependencia.value === null
+                        ? 'Primero elige la adscripción'
+                        : 'Selecciona una opción'
+                    "
+                    [mayusculas]="false"
+                    [invalid]="invalido('tipoDireccion')"
+                  />
                 </span>
                 @if (error('tipoDireccion', 'La dirección'); as mensaje) {
                   <span class="field__error" role="alert">{{ mensaje }}</span>
                 }
               </label>
 
-              <label class="field field--completo">
+              <label class="field field--completo" for="registro-tipoDepartamento">
                 <span class="field__label">Departamento</span>
                 <span
                   class="field__control"
                   [class.field__control--error]="invalido('tipoDepartamento')"
                 >
-                  <select
+                  <app-searchable-select
+                    inputId="registro-tipoDepartamento"
                     formControlName="tipoDepartamento"
-                    [attr.disabled]="departamentos().length === 0 ? '' : null"
-                    [attr.aria-invalid]="invalido('tipoDepartamento')"
-                  >
-                    <option [ngValue]="null">
-                      {{
-                        form.controls.tipoDireccion.value === null
-                          ? 'Primero elige la dirección'
-                          : 'Selecciona una opción'
-                      }}
-                    </option>
-                    @for (o of departamentos(); track o.id) {
-                      <option [ngValue]="o.id">{{ o.nombre }}</option>
-                    }
-                  </select>
+                    [opciones]="departamentos()"
+                    [deshabilitado]="departamentos().length === 0"
+                    [placeholder]="
+                      form.controls.tipoDireccion.value === null
+                        ? 'Primero elige la dirección'
+                        : 'Selecciona una opción'
+                    "
+                    [mayusculas]="false"
+                    [invalid]="invalido('tipoDepartamento')"
+                  />
                 </span>
                 @if (error('tipoDepartamento', 'El departamento'); as mensaje) {
                   <span class="field__error" role="alert">{{ mensaje }}</span>

@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { OpcionCatalogo } from '../../../core/services/secciones.service';
 import { Fecha } from '../../../shared/fecha/fecha';
+import { Icono } from '../../../shared/icono/icono';
 import { Mayusculas } from '../../../shared/mayusculas/mayusculas';
+import { SearchableSelect } from '../../../shared/searchable-select/searchable-select';
+import { SoloNumeros, patronSoloDigitos } from '../../../shared/solo-numeros/solo-numeros';
 import { CampoSeccion } from '../secciones';
 import { BloqueCampos } from './formulario-dinamico';
 import { opcionesDeCampo } from './formulario-seccion';
@@ -12,7 +15,7 @@ import { opcionesDeCampo } from './formulario-seccion';
   selector: 'app-campos-formulario',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, Fecha, Mayusculas],
+  imports: [ReactiveFormsModule, Fecha, Icono, Mayusculas, SearchableSelect, SoloNumeros],
   templateUrl: './campos-formulario.html',
   styleUrl: './campos-formulario.scss',
 })
@@ -25,6 +28,14 @@ export class CamposFormulario {
   readonly fijos = input<Record<string, string | null> | undefined>(undefined);
   /** Prefijo de los ids (evita choques si hay dos formularios en pantalla). */
   readonly prefijo = input('campo');
+
+  /** Nombre del primer campo fijo: ahí se muestra, una sola vez, la leyenda del padrón. */
+  protected readonly primerFijo = computed(
+    () =>
+      this.bloques()
+        .flatMap((b) => b.campos)
+        .find((c) => c.fijo)?.nombre ?? null,
+  );
 
   protected opciones(campo: CampoSeccion) {
     return opcionesDeCampo(campo, this.catalogos(), this.dependientes());
@@ -58,6 +69,12 @@ export class CamposFormulario {
 
   protected mayusculas(campo: CampoSeccion): boolean {
     return campo.mayusculas ?? (campo.tipo === 'texto' || campo.tipo === 'textarea');
+  }
+
+  /** Teléfono, número o texto cuyo patrón solo admite dígitos (CP de México, extensiones). */
+  protected soloEnteros(campo: CampoSeccion): boolean {
+    if (campo.tipo === 'telefono' || campo.tipo === 'numero') return true;
+    return campo.tipo === 'texto' && patronSoloDigitos(campo.patron);
   }
 
   /** Etiqueta sin «:» ni «*» finales (el selector de fecha agrega su propio asterisco). */

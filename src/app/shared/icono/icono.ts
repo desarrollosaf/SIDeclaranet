@@ -40,6 +40,7 @@ export type NombreIcono =
   | 'flechaDer'
   | 'chevron'
   | 'ayuda'
+  | 'info'
   | 'filtro';
 
 // Trazos de un lienzo 24x24; se dibujan con currentColor.
@@ -155,6 +156,7 @@ const TRAZOS: Record<NombreIcono, readonly string[]> = {
     'M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8',
     'M12 17h.01',
   ],
+  info: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 11v5', 'M12 8h.01'],
 };
 
 /** Icono de línea en SVG en línea; hereda el color del texto. Siempre decorativo. */
