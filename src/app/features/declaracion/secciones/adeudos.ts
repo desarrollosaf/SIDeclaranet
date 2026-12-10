@@ -174,7 +174,7 @@ export const ADEUDOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Banco del Centro, S.A.',
+          placeholder: 'Banco Ejemplo, S.A.',
         },
         {
           nombre: 'rfcOtorgante',

@@ -141,7 +141,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -250,7 +250,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_MORAL] },
         },
         {
@@ -338,7 +338,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Av. Independencia',
+          placeholder: 'Calle Ejemplo',
         },
         {
           nombre: 'numExt',
@@ -346,7 +346,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: '102',
+          placeholder: '123',
         },
         {
           nombre: 'numInt',
@@ -376,7 +376,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Centro',
+          placeholder: 'Colonia Ejemplo',
         },
         {
           nombre: 'codigoPostal',
@@ -386,7 +386,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           maxLength: 5,
           patron: '^[0-9]{5}$',
           mensajePatron: 'Captura el código postal a 5 dígitos.',
-          placeholder: '50000',
+          placeholder: '00000',
         },
       ],
     },
@@ -400,7 +400,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Main Street',
+          placeholder: 'Example Street',
         },
         {
           nombre: 'numExtExt',
@@ -408,7 +408,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: '102',
+          placeholder: '123',
         },
         {
           nombre: 'numIntExt',
@@ -431,7 +431,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Texas',
+          placeholder: 'Estado Ejemplo',
         },
         {
           nombre: 'coloniaExt',
@@ -439,7 +439,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Downtown',
+          placeholder: 'Colonia Ejemplo',
         },
         {
           nombre: 'codigoPostalExt',
@@ -449,7 +449,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           maxLength: MAXIMO_CP_EXTRANJERO,
           patron: PATRON_CP_EXTRANJERO,
           mensajePatron: MENSAJE_CP_EXTRANJERO,
-          placeholder: '73301',
+          placeholder: 'A1B 2C3',
         },
       ],
     },

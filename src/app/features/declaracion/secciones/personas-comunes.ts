@@ -38,7 +38,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Av. Independencia',
+          placeholder: 'Calle Ejemplo',
         },
         {
           nombre: 'numExt',
@@ -48,7 +48,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: '102',
+          placeholder: '123',
         },
         {
           nombre: 'numInt',
@@ -65,7 +65,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Centro',
+          placeholder: 'Colonia Ejemplo',
         },
         {
           nombre: 'entidadId',
@@ -90,7 +90,7 @@ export function gruposDomicilio(
           maxLength: 5,
           patron: '^[0-9]{5}$',
           mensajePatron: 'Captura el código postal a 5 dígitos.',
-          placeholder: '50000',
+          placeholder: '00000',
         },
       ].map(marca),
     },
@@ -104,7 +104,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Main Street',
+          placeholder: 'Example Street',
         },
         {
           nombre: 'extNumExt',
@@ -114,7 +114,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: '102',
+          placeholder: '123',
         },
         {
           nombre: 'extNumInt',
@@ -139,7 +139,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Texas',
+          placeholder: 'Estado Ejemplo',
         },
         {
           nombre: 'extCiudad',
@@ -147,7 +147,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Austin',
+          placeholder: 'Ciudad Ejemplo',
         },
         {
           nombre: 'extCodigoPostal',
@@ -157,7 +157,7 @@ export function gruposDomicilio(
           maxLength: MAXIMO_CP_EXTRANJERO,
           patron: PATRON_CP_EXTRANJERO,
           mensajePatron: MENSAJE_CP_EXTRANJERO,
-          placeholder: '73301',
+          placeholder: 'A1B 2C3',
         },
       ].map(marca),
     },

@@ -101,7 +101,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoPersonaFideicomiso', valores: [2] },
         },
         {
@@ -155,7 +155,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoPersonaFideicomitente', valores: [2] },
         },
         {
@@ -209,7 +209,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoPersonaFiduciario', valores: [2] },
         },
         {
@@ -263,7 +263,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoPersonaFideicomisario', valores: [2] },
         },
         {

@@ -175,7 +175,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
         },
         {
           nombre: 'empleadorRfc',

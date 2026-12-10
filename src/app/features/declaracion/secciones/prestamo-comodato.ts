@@ -146,7 +146,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 17,
           patron: PATRON_NUM_SERIE_VEHICULO,
           mensajePatron: MENSAJE_NUM_SERIE_VEHICULO,
-          placeholder: '1HGCM82633A004352',
+          placeholder: 'ABCD1234567890123',
         },
         {
           nombre: 'lugarRegistro',
@@ -204,7 +204,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'tipoDePersona', valores: [2] },
         },
         {

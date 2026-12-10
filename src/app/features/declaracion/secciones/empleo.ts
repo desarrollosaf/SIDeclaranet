@@ -14,7 +14,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Av. Independencia',
+      placeholder: 'Calle Ejemplo',
     },
     {
       nombre: prefijo ? 'otroNumExt' : 'numeroExterior',
@@ -22,7 +22,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: '102',
+      placeholder: '123',
     },
     {
       nombre: prefijo ? 'otroNumInt' : 'numeroInterior',
@@ -52,7 +52,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Centro',
+      placeholder: 'Colonia Ejemplo',
     },
     {
       nombre: n('codigoPostal'),
@@ -63,7 +63,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       patron: CODIGO_POSTAL,
       mensajePatron: 'Ingresa el código postal a 5 dígitos.',
       mayusculas: false,
-      placeholder: '50000',
+      placeholder: '00000',
     },
   ];
 }

@@ -122,7 +122,7 @@ export const INVERSIONES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -156,7 +156,7 @@ export const INVERSIONES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Banco del Centro, S.A.',
+          placeholder: 'Banco Ejemplo, S.A.',
         },
         {
           nombre: 'rfcTitular',

@@ -61,7 +61,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Fundación Protección Canina, A.C.',
+      placeholder: 'Fundación Ejemplo, A.C.',
     },
     {
       nombre: 'rfc',

@@ -113,7 +113,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_MORAL] },
         },
@@ -168,7 +168,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
+          placeholder: 'Empresa Ejemplo, S.A. de C.V.',
           visibleSi: { campo: 'transmisorPropiedadId', valores: [TIPO_PERSONA_MORAL] },
         },
         {

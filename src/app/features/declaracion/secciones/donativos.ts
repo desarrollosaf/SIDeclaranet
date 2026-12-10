@@ -60,7 +60,7 @@ export const DONATIVOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Fundación Protección Canina, A.C.',
+      placeholder: 'Fundación Ejemplo, A.C.',
       privado: true,
       // tipo_titular_donativos 20 = fundación u organización.
       visibleSi: { campo: 'titularId', valores: [20] },

@@ -15,7 +15,7 @@ export const DOMICILIO: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Av. Independencia',
+      placeholder: 'Calle Ejemplo',
     },
     {
       nombre: 'numExt',
@@ -23,7 +23,7 @@ export const DOMICILIO: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: '102',
+      placeholder: '123',
     },
     {
       nombre: 'numInt',
@@ -53,7 +53,7 @@ export const DOMICILIO: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'Centro',
+      placeholder: 'Colonia Ejemplo',
     },
     {
       nombre: 'codigoPostal',
@@ -62,7 +62,7 @@ export const DOMICILIO: ConfigSeccion = {
       maxLength: 5,
       patron: '^[0-9]{5}$',
       mensajePatron: 'Captura el código postal a 5 dígitos.',
-      placeholder: '50000',
+      placeholder: '00000',
     },
     {
       nombre: 'observaciones',
