@@ -384,3 +384,18 @@
   text-transform: uppercase;
   color: var(--brand-ink);
 }
+
+// Formulario con obligatorios pendientes o errores: el botón se ve apagado. Sigue siendo clicable
+// para que, al pulsarlo, se marquen los campos que faltan.
+.btn--primary.btn--incompleto {
+  background: var(--surface-2);
+  color: var(--brand-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+  --bs-btn-color: var(--brand-muted);
+  --bs-btn-hover-color: var(--brand-muted);
+  --bs-btn-active-color: var(--brand-muted);
+
+  &:hover:not(:disabled) {
+    filter: none;
+  }
+}

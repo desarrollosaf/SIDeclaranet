@@ -120,6 +120,7 @@ export class Seccion {
     this.destroyRef,
   );
   protected readonly form = this.formulario.form;
+  protected readonly textoIncompleto = 'Completa los campos obligatorios para continuar.';
 
   protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
   protected readonly anterior = computed(() => this.estado.anterior(this.clave()));

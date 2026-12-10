@@ -58,7 +58,13 @@
               </a>
             }
             @if (!soloLectura()) {
-              <button type="submit" class="btn btn--primary" [disabled]="guardando()">
+              <button
+                type="submit"
+                class="btn btn--primary"
+                [class.btn--incompleto]="form().invalid"
+                [attr.title]="form().invalid ? textoIncompleto : null"
+                [disabled]="guardando()"
+              >
                 @if (guardando()) {
                   <span class="spinner" aria-hidden="true"></span>
                   <span>Guardando…</span>
@@ -240,6 +246,8 @@
                 type="submit"
                 form="seccion-form"
                 class="btn btn--primary"
+                [class.btn--incompleto]="form().invalid"
+                [attr.title]="form().invalid ? textoIncompleto : null"
                 [disabled]="guardando()"
               >
                 Guardar
