@@ -94,9 +94,9 @@
                 />
               </button>
             </h2>
-            <ul class="menu__lista" [hidden]="!abierto(grupo.titulo)">
+            <ul class="menu__lista">
               @for (s of grupo.secciones; track s.clave) {
-                <li>
+                <li [hidden]="!abierto(grupo.titulo) && s.clave !== claveActual()">
                   <a
                     class="menu__item"
                     [routerLink]="rutaSeccion(s)"

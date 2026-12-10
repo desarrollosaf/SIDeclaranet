@@ -84,10 +84,10 @@ export class DeclaracionMarco {
   );
 
   /** Clave de la sección abierta (null en «Antes de comenzar»). */
-  private readonly claveActual = computed(
+  protected readonly claveActual = computed(
     () => /^\/declaraciones\/\d+\/([^/?#]+)/.exec(this.url())?.[1] ?? null,
   );
-  /** Grupos del menú desplegados: por defecto solo el de la sección en la que va. */
+  /** Grupos desplegados a mano; plegados solo muestran la sección en la que va. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());
 
   protected abierto(titulo: string): boolean {
@@ -119,17 +119,10 @@ export class DeclaracionMarco {
   });
 
   constructor() {
-    // Al cambiar de sección se pliega todo menos el grupo de la sección actual.
+    // Al cambiar de pantalla se pliega todo: cada grupo muestra solo la sección actual.
     effect(() => {
-      const clave = this.claveActual();
-      const grupos = this.grupos();
-      // Si la pantalla no es una sección (Enviar, Aclaraciones…) se abre el grupo con la
-      // primera sección pendiente, o el primero.
-      const grupo =
-        grupos.find((g) => g.secciones.some((s) => s.clave === clave)) ??
-        grupos.find((g) => g.secciones.some((s) => s.disponible && s.estado === 'pendiente')) ??
-        grupos[0];
-      untracked(() => this.abiertos.set(new Set(grupo ? [grupo.titulo] : [])));
+      this.claveActual();
+      untracked(() => this.abiertos.set(new Set()));
     });
     // Reacciona a cambios del id en la ruta (misma vista, otra declaración).
     effect(() => {
