@@ -67,7 +67,7 @@ export const INGRESOS: ConfigSeccion = {
       etiqueta: 'Remuneración neta ($) (cantidades netas después de impuestos): *',
       tipo: 'moneda',
       requerido: true,
-      placeholder: 'SUBTOTAL I',
+      placeholder: '25,000.00',
     },
     {
       nombre: 'tituloIIOtros14',
@@ -91,7 +91,7 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'ingresoPorActividadIce',
       etiqueta: 'Monto ($):',
       tipo: 'moneda',
-      placeholder: 'P. EJ. $1000',
+      placeholder: '15,000.00',
     },
     {
       nombre: 'nombreRazonSocial',
@@ -99,7 +99,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO S.A DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
       visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
     },
     {
@@ -108,7 +108,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO Y COMERCIALIZACIÓN DE SISTEMAS',
+      placeholder: 'Venta de abarrotes',
       visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
     },
     {
@@ -120,7 +120,7 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'ingresoPorActividadFinanciera',
       etiqueta: 'Monto ($):',
       tipo: 'moneda',
-      placeholder: 'P. EJ. $1000',
+      placeholder: '15,000.00',
     },
     {
       nombre: 'tipoDeInstrumento',
@@ -136,7 +136,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'EJ. MONEDAS DIGITALES',
+      placeholder: 'Criptomonedas',
       visibleSi: [
         { campo: 'ingresoPorActividadFinanciera', noVacio: true },
         { campo: 'tipoDeInstrumento', valores: [7] },
@@ -152,7 +152,7 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'ingresoPorServiciosProfesionales',
       etiqueta: 'Monto ($):',
       tipo: 'moneda',
-      placeholder: 'P. EJ. $1000',
+      placeholder: '15,000.00',
     },
     {
       nombre: 'tipoDeServicio',
@@ -160,7 +160,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. HORAS CLASE',
+      placeholder: 'Clases particulares',
       visibleSi: { campo: 'ingresoPorServiciosProfesionales', noVacio: true },
     },
     // La enajenación no existe en la declaración inicial.
@@ -174,7 +174,7 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'ingresoEnajenacion',
       etiqueta: 'Monto ($):',
       tipo: 'moneda',
-      placeholder: 'P. EJ. $1000',
+      placeholder: '15,000.00',
       ocultoEnTipos: [1],
     },
     {
@@ -198,7 +198,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'seccionTitulo',
       ocultoEnTipos: [1],
     },
-    { nombre: 'ingresoOtros', etiqueta: 'Monto ($):', tipo: 'moneda', placeholder: 'P. EJ. $1000' },
+    { nombre: 'ingresoOtros', etiqueta: 'Monto ($):', tipo: 'moneda', placeholder: '15,000.00' },
     {
       nombre: 'tipoDeIngreso',
       etiqueta:
@@ -206,7 +206,7 @@ export const INGRESOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. HORAS CLASE',
+      placeholder: 'Renta de un local',
       visibleSi: { campo: 'ingresoOtros', noVacio: true },
     },
     {
@@ -244,7 +244,7 @@ export const INGRESOS: ConfigSeccion = {
       nombre: 'ingresoMensualNetoPareja',
       etiqueta: 'Ingreso neto de la pareja y / o dependientes ($):',
       tipo: 'moneda',
-      placeholder: 'P. EJ. $1000',
+      placeholder: '15,000.00',
     },
     ...encabezado('tituloC', {
       conclusion:

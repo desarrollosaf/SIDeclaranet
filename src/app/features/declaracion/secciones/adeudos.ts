@@ -66,7 +66,7 @@ export const ADEUDOS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 3,
-      placeholder: 'P. EJ. 24',
+      placeholder: '24',
     },
     {
       nombre: 'especifiqueAdeudo',
@@ -74,7 +74,7 @@ export const ADEUDOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. TIPO DE ADEUDO',
+      placeholder: 'Préstamo personal',
       visibleSi: { campo: 'tipoAdeudoId', valores: [7] },
     },
     {
@@ -85,7 +85,7 @@ export const ADEUDOS: ConfigSeccion = {
       maxLength: 16,
       patron: '^[0-9A-Za-zÀ-ÖØ-öø-ÿ ,.-]{1,16}$',
       mensajePatron: 'Máximo 16 letras, números o signos (, . -).',
-      placeholder: 'P. EJ. 01010101',
+      placeholder: '0123456789',
     },
     {
       nombre: 'fechaAdquisicion',
@@ -99,7 +99,7 @@ export const ADEUDOS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 9,
-      placeholder: 'P. EJ. 100000',
+      placeholder: '15000',
     },
     {
       nombre: 'tipoMoneda',
@@ -120,7 +120,7 @@ export const ADEUDOS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 9,
-      placeholder: 'P. EJ. 80000',
+      placeholder: '15000',
     },
   ],
   grupos: [
@@ -142,7 +142,7 @@ export const ADEUDOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. JUAN PÉREZ',
+          placeholder: 'Juan Pérez López',
           privado: true,
         },
         {
@@ -153,7 +153,7 @@ export const ADEUDOS: ConfigSeccion = {
           maxLength: 13,
           patron: RFC,
           mensajePatron: 'Captura el RFC (13 caracteres si es persona física, 12 si es moral).',
-          placeholder: 'P. EJ. XXXX010101XXX',
+          placeholder: 'GOLM850312AB1 o SIC150310QR5',
           privado: true,
         },
       ],
@@ -174,7 +174,7 @@ export const ADEUDOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. JUAN PÉREZ / DESARROLLO Y REDES S.A. DE C.V.',
+          placeholder: 'Banco del Centro, S.A.',
         },
         {
           nombre: 'rfcOtorgante',
@@ -184,7 +184,7 @@ export const ADEUDOS: ConfigSeccion = {
           patron: RFC,
           mensajePatron:
             'Captura el RFC (10 a 13 caracteres si es persona física, 12 si es moral).',
-          placeholder: 'P. EJ. XXXX010101XXX',
+          placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
       ],
     },

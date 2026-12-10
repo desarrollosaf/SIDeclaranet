@@ -49,7 +49,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       maxLength: 48,
       patron: PATRON_NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. CARLOS',
+      placeholder: 'María Fernanda',
     },
     {
       nombre: 'primerApellido',
@@ -59,7 +59,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       maxLength: 48,
       patron: PATRON_NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'González',
     },
     {
       nombre: 'segundoApellido',
@@ -68,7 +68,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       maxLength: 48,
       patron: PATRON_NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'López',
     },
     {
       nombre: 'fechaNacimiento',
@@ -83,7 +83,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       maxLength: 13,
       patron: PATRON_RFC_FISICA,
       mensajePatron: MENSAJE_RFC_FISICA,
-      placeholder: 'P. EJ. XAXX010101XXX',
+      placeholder: 'GOLM850312AB1',
     },
     {
       nombre: 'relacionTransmisorId',
@@ -98,7 +98,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. PARENTESCO',
+      placeholder: 'Sobrino',
       // relacion_transmisores: «otro (especifique)» es el 20.
       visibleSi: { campo: 'relacionTransmisorId', valores: [20] },
     },
@@ -117,7 +117,7 @@ export const DEPENDIENTES: ConfigSeccion = {
       maxLength: 18,
       patron: PATRON_CURP,
       mensajePatron: MENSAJE_CURP,
-      placeholder: 'P. EJ. XAXX010101XAXAXA01',
+      placeholder: 'GOLM850312MMCNPR09',
       visibleSi: { campo: 'lugarUbicacionId', valores: [1] },
     },
     {
@@ -173,7 +173,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO S.A. DE C.V.',
+          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
         },
         {
           nombre: 'empleadorRfc',
@@ -182,7 +182,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           maxLength: 13,
           patron: RFC_EMPLEADOR,
           mensajePatron: 'Captura el RFC del empleador (12 caracteres si es persona moral).',
-          placeholder: 'P. EJ. XXX010101XXX',
+          placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
         {
           nombre: 'puesto',
@@ -190,7 +190,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+          placeholder: 'Gerente de ventas',
         },
         {
           nombre: 'sectorId',
@@ -205,7 +205,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. PETROLERO',
+          placeholder: 'Energético',
           visibleSi: { campo: 'sectorId', valores: [17] },
         },
         {
@@ -241,7 +241,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. SECRETARÍA DE EDUCACIÓN',
+          placeholder: 'Secretaría de Finanzas',
         },
         {
           nombre: 'areaAdscripcion',
@@ -249,7 +249,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 199,
-          placeholder: 'P. EJ. DESARROLLO Y ACTUALIZACIÓN',
+          placeholder: 'Dirección de Recursos Humanos',
         },
         {
           nombre: 'cargoComision',
@@ -257,7 +257,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 199,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Jefe de departamento',
         },
         {
           nombre: 'funcionPricipal',
@@ -266,7 +266,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           requerido: true,
           maxLength: 2000,
           ancho: 'completo',
-          placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+          placeholder: 'Elaborar y pagar la nómina',
         },
       ]),
     },
@@ -279,7 +279,7 @@ export const DEPENDIENTES: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           maxLength: 9,
-          placeholder: 'P. EJ. 10000',
+          placeholder: '15000',
         },
         {
           nombre: 'fechaIngreso',

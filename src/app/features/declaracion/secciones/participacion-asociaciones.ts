@@ -40,7 +40,7 @@ export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. CARLOS',
+      placeholder: 'María Fernanda',
       privado: true,
     },
     {
@@ -51,7 +51,7 @@ export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'González',
       privado: true,
     },
     {
@@ -61,7 +61,7 @@ export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'López',
       privado: true,
     },
     {
@@ -79,7 +79,7 @@ export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'Ingresa RFC a 13 caracteres',
-      placeholder: 'P. EJ. XAXX010101XXX',
+      placeholder: 'GOLM850312AB1',
       privado: true,
     },
     {
@@ -111,7 +111,7 @@ export const PARTICIPACION_ASOCIACIONES: ConfigSeccion = {
       maxLength: 5,
       patron: '^[0-9]{1,5}$',
       mensajePatron: 'Captura un entero de 1 a 10000',
-      placeholder: 'P. EJ. 12',
+      placeholder: '12',
     },
     {
       nombre: 'tipoOrganizacionId',

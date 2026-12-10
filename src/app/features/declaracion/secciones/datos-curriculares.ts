@@ -42,7 +42,7 @@ export const DATOS_CURRICULARES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. UNAM',
+      placeholder: 'Universidad Autónoma del Estado de México',
     },
     {
       // Primaria, secundaria y bachillerato no tienen carrera (como el JS del viejo).
@@ -51,7 +51,7 @@ export const DATOS_CURRICULARES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. LICENCIATURA EN DERECHO',
+      placeholder: 'Licenciatura en Derecho',
       visibleSi: { campo: 'nivelId', distintoDe: NIVELES_SIN_CARRERA },
     },
     {

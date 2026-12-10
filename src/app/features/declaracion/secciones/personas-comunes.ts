@@ -39,7 +39,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. AV. INDEPENDENCIA',
+          placeholder: 'Av. Independencia',
         },
         {
           nombre: 'numExt',
@@ -49,7 +49,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: 'P. EJ. 102',
+          placeholder: '102',
         },
         {
           nombre: 'numInt',
@@ -58,7 +58,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: 'P. EJ. 5',
+          placeholder: '3B',
         },
         {
           nombre: 'colonia',
@@ -66,7 +66,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. CENTRO',
+          placeholder: 'Centro',
         },
         {
           nombre: 'entidadId',
@@ -91,7 +91,7 @@ export function gruposDomicilio(
           maxLength: 5,
           patron: '^[0-9]{5}$',
           mensajePatron: 'Captura el código postal a 5 dígitos.',
-          placeholder: 'P. EJ. 50000',
+          placeholder: '50000',
         },
       ].map(marca),
     },
@@ -105,7 +105,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. MAIN STREET',
+          placeholder: 'Main Street',
         },
         {
           nombre: 'extNumExt',
@@ -115,7 +115,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: 'P. EJ. 102',
+          placeholder: '102',
         },
         {
           nombre: 'extNumInt',
@@ -124,7 +124,7 @@ export function gruposDomicilio(
           maxLength: 8,
           patron: '^[A-Za-z0-9-]{1,8}$',
           mensajePatron: 'Máximo 8 letras, números o guiones.',
-          placeholder: 'P. EJ. 5',
+          placeholder: '3B',
         },
         {
           nombre: 'extPais',
@@ -132,7 +132,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ESTADOS UNIDOS',
+          placeholder: 'Estados Unidos',
         },
         {
           nombre: 'extEstado',
@@ -140,7 +140,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. TEXAS',
+          placeholder: 'Texas',
         },
         {
           nombre: 'extCiudad',
@@ -148,7 +148,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. AUSTIN',
+          placeholder: 'Austin',
         },
         {
           nombre: 'extCodigoPostal',
@@ -158,7 +158,7 @@ export function gruposDomicilio(
           maxLength: 5,
           patron: '^[A-Za-z0-9]{5}$',
           mensajePatron: 'Captura el código postal a 5 caracteres.',
-          placeholder: 'P. EJ. 73301',
+          placeholder: '73301',
         },
       ].map(marca),
     },

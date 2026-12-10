@@ -69,7 +69,10 @@
                     [formControlName]="campo.nombre"
                     rows="3"
                     [attr.maxlength]="campo.maxLength"
-                    [attr.placeholder]="campo.placeholder"
+                    [attr.placeholder]="
+                      campo.placeholder ??
+                      'Opcional. Escriba aquí cualquier aclaración sobre esta sección.'
+                    "
                     [attr.aria-invalid]="invalido(campo.nombre)"
                     [class.sin-mayusculas]="!mayusculas(campo)"
                     appMayusculas

@@ -40,7 +40,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. CARLOS',
+      placeholder: 'María Fernanda',
       privado: true,
     },
     {
@@ -51,7 +51,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'González',
       privado: true,
     },
     {
@@ -61,7 +61,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. JUÁREZ',
+      placeholder: 'López',
       privado: true,
     },
     {
@@ -79,7 +79,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
       mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
-      placeholder: 'P. EJ. XAXA010101XAX',
+      placeholder: 'GOLM850312AB1',
       privado: true,
     },
     {
@@ -96,7 +96,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. AHIJADO',
+      placeholder: 'Ahijado',
       privado: true,
       // parentesco_relaciones 23 = otro.
       visibleSi: { campo: 'parentescoRelacionesId', valores: [23] },
@@ -118,7 +118,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
       patron:
         '^[A-Z]{4}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[A-Z]{3}[0-9A-Z][0-9]$',
       mensajePatron: 'La CURP no es válida',
-      placeholder: 'P. EJ. XAXA010101HXXXXX01',
+      placeholder: 'GOLM850312MMCNPR09',
       privado: true,
       // respuestas 2 = no es ciudadano extranjero.
       visibleSi: { campo: 'respuestasId', valores: [2] },
@@ -158,7 +158,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. SECRETARÍA DE FINANZAS',
+          placeholder: 'Secretaría de Finanzas',
           privado: true,
         },
         {
@@ -167,7 +167,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO DE TECNOLOGÍA',
+          placeholder: 'Dirección de Recursos Humanos',
           privado: true,
         },
         {
@@ -176,7 +176,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+          placeholder: 'Jefe de departamento',
           privado: true,
         },
         {
@@ -185,7 +185,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 1000,
-          placeholder: 'P. EJ. DESARROLLO DE SISTEMAS DE INFORMACIÓN',
+          placeholder: 'Elaborar y pagar la nómina',
           privado: true,
         },
         {

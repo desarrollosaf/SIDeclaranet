@@ -66,7 +66,7 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. JUAN PÉREZ',
+      placeholder: 'Juan Pérez López',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [1] },
     },
     {
@@ -77,7 +77,7 @@ export const REPRESENTACION: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-Z]{4}[0-9]{6}[A-Z0-9]{0,3}$',
       mensajePatron: 'El formato RFC es a 10 o 13 dígitos',
-      placeholder: 'P. EJ. XXXX010101XAX',
+      placeholder: 'GOLM850312AB1',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [1] },
     },
     {
@@ -86,7 +86,7 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO S.A. DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [2] },
     },
     {
@@ -97,7 +97,7 @@ export const REPRESENTACION: ConfigSeccion = {
       maxLength: 12,
       patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'El formato RFC es a 12 dígitos',
-      placeholder: 'P. EJ. XXX010101XXX',
+      placeholder: 'SIC150310QR5',
       visibleSi: { campo: 'regimenRepresentanteId', valores: [2] },
     },
     {
@@ -115,7 +115,7 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 10,
-      placeholder: 'P. EJ. 1000000 (SIN CENTAVOS)',
+      placeholder: '15000',
       visibleSi: { campo: 'respuestaId', valores: [1] },
     },
     {
@@ -131,7 +131,7 @@ export const REPRESENTACION: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. PETROLERO',
+      placeholder: 'Energético',
       visibleSi: { campo: 'tipoSectorId', valores: [17] },
     },
     {

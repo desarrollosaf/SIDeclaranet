@@ -67,7 +67,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. HACIENDA',
+          placeholder: 'Bodega',
           visibleSi: { campo: 'tipoInmuebleId', valores: [9] },
         },
         {
@@ -102,7 +102,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. OTRO',
+          placeholder: 'Cuatrimoto',
           visibleSi: { campo: 'tipoVehiculoId', valores: [4] },
         },
         {
@@ -113,7 +113,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 48,
           patron: TEXTO_VEHICULO,
           mensajePatron: 'Captura solo letras (de 2 a 48 caracteres).',
-          placeholder: 'P. EJ. RENAULT',
+          placeholder: 'Nissan',
         },
         {
           nombre: 'vModelo',
@@ -123,7 +123,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 48,
           patron: ALFANUM_VEHICULO,
           mensajePatron: 'Captura de 2 a 48 letras, números, puntos o guiones.',
-          placeholder: 'P. EJ. CLÍO',
+          placeholder: 'Versa',
         },
         {
           nombre: 'vAno',
@@ -131,7 +131,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           maxLength: 4,
-          placeholder: 'P. EJ. 2006',
+          placeholder: '2020',
         },
         {
           nombre: 'vNumSerie',
@@ -141,7 +141,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 48,
           patron: ALFANUM_VEHICULO,
           mensajePatron: 'Captura de 2 a 48 letras, números, puntos o guiones.',
-          placeholder: 'P. EJ. 1HGCM82633A004352',
+          placeholder: '1HGCM82633A004352',
         },
         {
           nombre: 'lugarRegistro',
@@ -164,7 +164,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ESTADOS UNIDOS',
+          placeholder: 'Estados Unidos',
           visibleSi: { campo: 'lugarRegistro', valores: [2] },
         },
         {
@@ -180,7 +180,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. JUAN PÉREZ',
+          placeholder: 'Juan Pérez López',
           visibleSi: { campo: 'tipoDePersona', valores: [1] },
         },
         {
@@ -190,7 +190,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 13,
           patron: PATRON_RFC_FISICA,
           mensajePatron: MENSAJE_RFC_FISICA,
-          placeholder: 'P. EJ. XXXX010101XAX',
+          placeholder: 'GOLM850312AB1',
           visibleSi: { campo: 'tipoDePersona', valores: [1] },
         },
         {
@@ -199,7 +199,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO Y REDES S.A. DE C.V.',
+          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
           visibleSi: { campo: 'tipoDePersona', valores: [2] },
         },
         {
@@ -210,7 +210,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 12,
           patron: '^[A-Za-z&Ññ]{3}[0-9]{6}[A-Za-z0-9]{3}$',
           mensajePatron: 'Captura el RFC a 12 caracteres.',
-          placeholder: 'P. EJ. XXX010101XAX',
+          placeholder: 'SIC150310QR5',
           visibleSi: { campo: 'tipoDePersona', valores: [2] },
         },
         {
@@ -226,7 +226,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. CONOCIDO',
+          placeholder: 'Amigo',
           visibleSi: { campo: 'relacionDuenoTitularId', valores: [20] },
         },
       ]),

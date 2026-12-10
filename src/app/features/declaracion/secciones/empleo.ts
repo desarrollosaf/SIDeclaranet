@@ -14,7 +14,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. AV. INDEPENDENCIA',
+      placeholder: 'Av. Independencia',
     },
     {
       nombre: prefijo ? 'otroNumExt' : 'numeroExterior',
@@ -22,14 +22,14 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. 0101',
+      placeholder: '102',
     },
     {
       nombre: prefijo ? 'otroNumInt' : 'numeroInterior',
       etiqueta: 'Número interior / Piso:',
       tipo: 'texto',
       maxLength: 255,
-      placeholder: 'P. EJ. 02',
+      placeholder: '3B',
     },
     {
       nombre: n('entidadId'),
@@ -52,7 +52,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CENTRO',
+      placeholder: 'Centro',
     },
     {
       nombre: n('codigoPostal'),
@@ -63,7 +63,7 @@ function domicilio(prefijo: '' | 'otro'): CampoSeccion[] {
       patron: CODIGO_POSTAL,
       mensajePatron: 'Ingresa el código postal a 5 dígitos.',
       mayusculas: false,
-      placeholder: 'P. EJ. 50000',
+      placeholder: '50000',
     },
   ];
 }
@@ -152,7 +152,7 @@ export const EMPLEO: ConfigSeccion = {
       requerido: true,
       maxLength: 1000,
       ancho: 'completo',
-      placeholder: 'P. EJ. DESARROLLO DE SISTEMAS',
+      placeholder: 'Elaborar y pagar la nómina',
     },
     {
       nombre: 'telefonoOficina',
@@ -162,7 +162,7 @@ export const EMPLEO: ConfigSeccion = {
       maxLength: 10,
       patron: TELEFONO,
       mensajePatron: 'Ingresa el número a 10 dígitos.',
-      placeholder: 'P. EJ. 5555555555',
+      placeholder: '7221234567',
     },
     {
       nombre: 'extension',
@@ -172,7 +172,7 @@ export const EMPLEO: ConfigSeccion = {
       patron: EXTENSION,
       mensajePatron: 'Ingresa el número de extensión a 4 dígitos.',
       mayusculas: false,
-      placeholder: 'P. EJ. 555',
+      placeholder: '1234',
     },
     {
       nombre: 'tituloDomicilio',
@@ -218,7 +218,7 @@ export const EMPLEO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO Y ACTUALIZACIÓN',
+          placeholder: 'Secretaría de Finanzas',
         },
         {
           nombre: 'otroAreaAdscripcion',
@@ -226,7 +226,7 @@ export const EMPLEO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Dirección de Recursos Humanos',
         },
         {
           nombre: 'otroCargoComision',
@@ -234,7 +234,7 @@ export const EMPLEO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Jefe de departamento',
         },
         {
           nombre: 'otroHonorariosId',
@@ -263,7 +263,7 @@ export const EMPLEO: ConfigSeccion = {
           requerido: true,
           maxLength: 1000,
           ancho: 'completo',
-          placeholder: 'P. EJ. DESARROLLO DE SISTEMAS',
+          placeholder: 'Elaborar y pagar la nómina',
         },
         {
           nombre: 'otroTelefonoOficina',
@@ -273,7 +273,7 @@ export const EMPLEO: ConfigSeccion = {
           maxLength: 10,
           patron: TELEFONO,
           mensajePatron: 'Ingresa el número a 10 dígitos.',
-          placeholder: 'P. EJ. 5555555555',
+          placeholder: '7221234567',
         },
         {
           nombre: 'otroExtension',
@@ -284,7 +284,7 @@ export const EMPLEO: ConfigSeccion = {
           patron: EXTENSION,
           mensajePatron: 'Ingresa el número de extensión a 4 dígitos.',
           mayusculas: false,
-          placeholder: 'P. EJ. 555',
+          placeholder: '1234',
         },
         {
           nombre: 'tituloDomicilioOtro',

@@ -51,7 +51,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. NO GUBERNAMENTAL',
+      placeholder: 'Asociación de colonos',
       visibleSi: { campo: 'tipoInstitucionesId', valores: [5] },
     },
     {
@@ -60,7 +60,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. AYUDA CANICA A.C.',
+      placeholder: 'Fundación Protección Canina, A.C.',
     },
     {
       nombre: 'rfc',
@@ -70,7 +70,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       maxLength: 12,
       patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'Ingresa RFC a 12 dígitos',
-      placeholder: 'P. EJ. XAX010101XAX',
+      placeholder: 'SIC150310QR5',
     },
     {
       nombre: 'puestoRol',
@@ -80,7 +80,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       maxLength: 50,
       patron: "^[a-zA-ZÀ-ÿ∂ð ,.'-]{2,50}$",
       mensajePatron: 'El puesto o rol debe tener entre 2 y 50 letras',
-      placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+      placeholder: 'Consejero',
     },
     {
       nombre: 'fechaInicio',
@@ -104,7 +104,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 8,
-      placeholder: 'P. EJ. 1000000 (SIN CENTAVOS)',
+      placeholder: '15000',
       visibleSi: { campo: 'remuneracion', valores: [1] },
     },
     {
@@ -128,7 +128,7 @@ export const TOMA_DECISIONES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. ESTADOS UNIDOS',
+      placeholder: 'Estados Unidos',
       visibleSi: { campo: 'lugaresUbicacionId', valores: [2] },
     },
     {

@@ -50,7 +50,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. CARLOS',
+      placeholder: 'María Fernanda',
       privado: true,
     },
     {
@@ -61,7 +61,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'González',
       privado: true,
     },
     {
@@ -71,7 +71,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 48,
       patron: NOMBRE,
       mensajePatron: MENSAJE_NOMBRE,
-      placeholder: 'P. EJ. PÉREZ',
+      placeholder: 'López',
       privado: true,
     },
     {
@@ -89,7 +89,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
       mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
-      placeholder: 'P. EJ. XAXX010101XXX',
+      placeholder: 'GOLM850312AB1',
       privado: true,
     },
     {
@@ -106,7 +106,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. ABUELO',
+      placeholder: 'Abuelo',
       privado: true,
       // parentesco_relaciones 23 = otro.
       visibleSi: { campo: 'tipoResponsableId', valores: [23] },
@@ -125,7 +125,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. JUAN ROBLES ROSAS',
+      placeholder: 'Juan Pérez López',
       privado: true,
       visibleSi: { campo: 'tipoTerceroId', valores: [1] },
     },
@@ -135,7 +135,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO Y REDES S.A. DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
       privado: true,
       visibleSi: { campo: 'tipoTerceroId', valores: [2] },
     },
@@ -148,7 +148,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 13,
       patron: '^([A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}|[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3})$',
       mensajePatron: 'Persona física: 10 o 13 caracteres; persona moral: 12 caracteres',
-      placeholder: 'P. EJ. XAXX010101XXX',
+      placeholder: 'GOLM850312AB1 o SIC150310QR5',
       privado: true,
     },
     {
@@ -165,7 +165,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. PÚBLICO',
+      placeholder: 'Organismo internacional',
       privado: true,
       // ambitos_sectores 3 = otro.
       visibleSi: { campo: 'ambitoTerceroId', valores: [3] },
@@ -195,7 +195,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO DE TECNOLOGÍA',
+      placeholder: 'Dirección de Recursos Humanos',
       privado: true,
       visibleSi: { campo: 'ambitoTerceroId', valores: [1] },
     },
@@ -205,7 +205,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+      placeholder: 'Jefe de departamento',
       privado: true,
       visibleSi: { campo: 'ambitoTerceroId', valores: [1] },
     },
@@ -225,7 +225,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'ESPECIFIQUE',
+      placeholder: 'Energético',
       privado: true,
       // sectores 17 = otro.
       visibleSi: [
@@ -255,7 +255,7 @@ export const VIAJES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. EMERGENCIA',
+      placeholder: 'Atención médica',
       privado: true,
       // motivo_viajes 5 = otro.
       visibleSi: { campo: 'motivoViajeId', valores: [5] },
@@ -268,7 +268,7 @@ export const VIAJES: ConfigSeccion = {
       maxLength: 9,
       patron: '^[0-9]{1,9}$',
       mensajePatron: 'Solo números enteros, sin comas ni centavos (hasta 9 dígitos)',
-      placeholder: 'P. EJ. 5000',
+      placeholder: '15000',
       privado: true,
     },
     {

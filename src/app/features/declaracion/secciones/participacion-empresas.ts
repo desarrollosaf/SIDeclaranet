@@ -44,7 +44,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CUÑADO',
+      placeholder: 'Cuñado',
       visibleSi: { campo: 'relacionTransmisoresId', valores: [20] },
     },
     {
@@ -53,7 +53,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CONSULTORA S.A. DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
     },
     {
       nombre: 'rfcEmpresa',
@@ -63,7 +63,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       maxLength: 12,
       patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'El formato de RFC es a 12 dígitos',
-      placeholder: 'P. EJ. XAX010101010',
+      placeholder: 'SIC150310QR5',
     },
     {
       nombre: 'porcentaje',
@@ -71,7 +71,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 3,
-      placeholder: 'P. EJ. 10 (DE 1 A 100)',
+      placeholder: '50',
     },
     {
       nombre: 'tipoParticipacionId',
@@ -93,7 +93,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CAPITAL VARIABLE',
+      placeholder: 'Sociedad cooperativa',
     },
     {
       nombre: 'tipoModalidadId',
@@ -115,7 +115,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 10,
-      placeholder: 'P. EJ. 1000000 (SIN CENTAVOS)',
+      placeholder: '15000',
       visibleSi: { campo: 'tipoRespuestaId', valores: [1] },
     },
     {
@@ -138,7 +138,7 @@ export const PARTICIPACION_EMPRESAS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. SECTOR PETROLERO',
+      placeholder: 'Energético',
       visibleSi: { campo: 'sectorProductivoId', valores: [17] },
     },
     {

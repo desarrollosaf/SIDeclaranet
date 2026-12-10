@@ -51,7 +51,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO S.A. DE C.V.',
+          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
         },
         {
           nombre: 'puesto',
@@ -59,7 +59,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+          placeholder: 'Gerente de ventas',
         },
         {
           nombre: 'rfc',
@@ -68,7 +68,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           maxLength: 13,
           patron: RFC_EMPLEADOR,
           mensajePatron: 'Captura el RFC del empleador (12 caracteres si es persona moral).',
-          placeholder: 'P. EJ. XXX010101XXX',
+          placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
         {
           nombre: 'sectorId',
@@ -83,7 +83,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. SECTOR PETROLERO',
+          placeholder: 'Energético',
           visibleSi: { campo: 'sectorId', valores: [17] },
         },
         {
@@ -105,7 +105,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. SECRETARÍA DE EDUCACIÓN',
+          placeholder: 'Secretaría de Finanzas',
         },
         {
           nombre: 'areaAdscripcion',
@@ -113,7 +113,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO DE TECNOLOGÍA',
+          placeholder: 'Dirección de Recursos Humanos',
         },
         {
           nombre: 'cargoComision',
@@ -121,7 +121,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA DE SISTEMAS',
+          placeholder: 'Jefe de departamento',
         },
         {
           nombre: 'funcionPricipal',
@@ -130,7 +130,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           requerido: true,
           maxLength: 2000,
           ancho: 'completo',
-          placeholder: 'P. EJ. DESARROLLO DE SISTEMAS DE INFORMACIÓN',
+          placeholder: 'Elaborar y pagar la nómina',
         },
       ],
     },
@@ -143,7 +143,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           maxLength: 9,
-          placeholder: 'P. EJ. 10000',
+          placeholder: '15000',
         },
         {
           nombre: 'fechaIngreso',
@@ -167,7 +167,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'P. EJ. CARLOS',
+    placeholder: 'María Fernanda',
   },
   {
     nombre: 'primerApellido',
@@ -177,7 +177,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'P. EJ. PÉREZ',
+    placeholder: 'González',
   },
   {
     nombre: 'segundoApellido',
@@ -186,7 +186,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'P. EJ. PÉREZ',
+    placeholder: 'López',
   },
   {
     nombre: 'fechaNacimiento',
@@ -202,7 +202,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 13,
     patron: PATRON_RFC_FISICA,
     mensajePatron: MENSAJE_RFC_FISICA,
-    placeholder: 'P. EJ. XAXX010101XXX',
+    placeholder: 'GOLM850312AB1',
   },
   {
     nombre: 'relacionId',
@@ -226,7 +226,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 18,
     patron: PATRON_CURP,
     mensajePatron: MENSAJE_CURP,
-    placeholder: 'P. EJ. XAXX010101XAXAXA01',
+    placeholder: 'GOLM850312MMCNPR09',
     visibleSi: { campo: 'ciudadanoId', valores: [1] },
   },
   {

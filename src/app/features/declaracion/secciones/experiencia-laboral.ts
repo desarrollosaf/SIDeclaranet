@@ -71,7 +71,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO Y ACTUALIZACIÓN',
+          placeholder: 'Secretaría de Finanzas',
         },
         {
           nombre: 'areaAdscripcion',
@@ -79,7 +79,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Dirección de Recursos Humanos',
         },
         {
           nombre: 'cargoComision',
@@ -87,7 +87,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Jefe de departamento',
         },
       ],
     },
@@ -109,7 +109,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO S.A DE C.V.',
+          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
         },
         {
           nombre: 'rfc',
@@ -119,7 +119,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           maxLength: 13,
           patron: RFC,
           mensajePatron: 'Ingresa el RFC a 12 dígitos (persona moral) o 13 (persona física).',
-          placeholder: 'P. EJ. XXX010101XAX',
+          placeholder: 'GOLM850312AB1 o SIC150310QR5',
         },
         {
           nombre: 'area',
@@ -127,7 +127,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO Y ACTUALIZACIÓN',
+          placeholder: 'Dirección de Finanzas',
         },
         {
           nombre: 'puesto',
@@ -135,7 +135,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. ANALISTA EN SISTEMAS',
+          placeholder: 'Gerente de ventas',
         },
         {
           nombre: 'sectorId',
@@ -151,7 +151,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           requerido: true,
           maxLength: 255,
           ancho: 'completo',
-          placeholder: 'P. EJ. PETROLERO',
+          placeholder: 'Energético',
           visibleSi: { campo: 'sectorId', valores: [17] },
         },
       ],
@@ -167,7 +167,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           requerido: true,
           maxLength: 1000,
           ancho: 'completo',
-          placeholder: 'P. EJ. DESARROLLO DE SISTEMAS DE INFORMACIÓN',
+          placeholder: 'Elaborar y pagar la nómina',
           visibleSi: { campo: 'ambitoSectorId', distintoDe: [AMBITO_NO_DISPONIBLE] },
         },
         {

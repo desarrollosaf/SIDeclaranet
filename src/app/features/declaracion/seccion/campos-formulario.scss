@@ -108,6 +108,12 @@
     text-transform: uppercase;
   }
 
+  // El placeholder es solo un ejemplo: en minúsculas normales para no confundirlo con un dato capturado.
+  input::placeholder,
+  textarea::placeholder {
+    text-transform: none;
+  }
+
   .sin-mayusculas {
     text-transform: none;
   }

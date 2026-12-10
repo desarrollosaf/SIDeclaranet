@@ -42,7 +42,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. BECA',
+      placeholder: 'Beca',
       // tipo_beneficios 4 = otro.
       visibleSi: { campo: 'tipoBeneficioId', valores: [4] },
     },
@@ -59,7 +59,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CUÑADO',
+      placeholder: 'Sobrino',
       // beneficiarios_programas 18 = otro.
       visibleSi: { campo: 'beneficiarioId', valores: [18] },
     },
@@ -76,7 +76,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. SECTOR PETROLERO',
+      placeholder: 'Energético',
       // sectores 17 = otro.
       visibleSi: { campo: 'sectorId', valores: [17] },
     },
@@ -94,7 +94,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. JUAN PÉREZ',
+      placeholder: 'Juan Pérez López',
       privado: true,
       visibleSi: { campo: 'otorganteId', valores: [1] },
     },
@@ -106,7 +106,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{0,3}$',
       mensajePatron: 'Ingresa RFC a 10 o 13 caracteres',
-      placeholder: 'P. EJ. XXXX010101XXX',
+      placeholder: 'GOLM850312AB1',
       privado: true,
       visibleSi: { campo: 'otorganteId', valores: [1] },
     },
@@ -117,7 +117,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO Y REDES S.A. DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
       visibleSi: { campo: 'otorganteId', valores: [2] },
     },
     {
@@ -128,7 +128,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       maxLength: 12,
       patron: '^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'Ingresa RFC a 12 caracteres',
-      placeholder: 'P. EJ. XXX010101XXX',
+      placeholder: 'SIC150310QR5',
       visibleSi: { campo: 'otorganteId', valores: [2] },
     },
     {
@@ -153,7 +153,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CHEQUE',
+      placeholder: 'Uso de un vehículo',
       visibleSi: { campo: 'formaRecepcionId', valores: [2] },
     },
     {
@@ -164,7 +164,7 @@ export const BENEFICIOS_PRIVADOS: ConfigSeccion = {
       maxLength: 9,
       patron: '^[0-9]{1,9}$',
       mensajePatron: 'Solo números enteros, sin comas ni centavos (hasta 9 dígitos)',
-      placeholder: 'P. EJ. 10000',
+      placeholder: '15000',
       visibleSi: { campo: 'formaRecepcionId', valores: [1] },
     },
     {

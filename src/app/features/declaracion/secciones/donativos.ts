@@ -49,7 +49,7 @@ export const DONATIVOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. (FUNDACIÓN DE PROTECCIÓN CANINA)',
+      placeholder: 'Sobrino',
       privado: true,
       // tipo_titular_donativos 7 = dependiente.
       visibleSi: { campo: 'titularId', valores: [7] },
@@ -60,7 +60,7 @@ export const DONATIVOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ.',
+      placeholder: 'Fundación Protección Canina, A.C.',
       privado: true,
       // tipo_titular_donativos 20 = fundación u organización.
       visibleSi: { campo: 'titularId', valores: [20] },
@@ -79,7 +79,7 @@ export const DONATIVOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ.',
+      placeholder: 'Transferencia en criptomonedas',
       privado: true,
       // forma_recepcion_donativos 3 = otro.
       visibleSi: { campo: 'formaRecepcionId', valores: [3] },
@@ -90,7 +90,7 @@ export const DONATIVOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ.',
+      placeholder: 'Ropa y víveres',
       privado: true,
       // forma_recepcion_donativos 2 = en especie.
       visibleSi: { campo: 'formaRecepcionId', valores: [2] },
@@ -103,7 +103,7 @@ export const DONATIVOS: ConfigSeccion = {
       maxLength: 9,
       patron: '^[0-9]{1,9}$',
       mensajePatron: 'Solo números enteros, sin comas ni centavos (hasta 9 dígitos)',
-      placeholder: 'P. EJ. 1000',
+      placeholder: '15000',
       privado: true,
     },
     {

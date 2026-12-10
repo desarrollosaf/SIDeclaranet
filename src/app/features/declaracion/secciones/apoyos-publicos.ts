@@ -41,7 +41,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CONCUÑO',
+      placeholder: 'Sobrino',
       visibleSi: { campo: 'titularApoyoId', valores: [23] },
     },
     {
@@ -50,7 +50,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. PENSIÓN PARA ADULTOS MAYORES',
+      placeholder: 'Pensión para el Bienestar de las Personas Adultas Mayores',
     },
     {
       nombre: 'nombreInstitucion',
@@ -58,7 +58,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. SEDESOL',
+      placeholder: 'Secretaría de Bienestar',
     },
     {
       nombre: 'nivelOrdenGobiernoId',
@@ -80,7 +80,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DONACIÓN',
+      placeholder: 'Subsidio para vivienda',
       visibleSi: { campo: 'tipoApoyoId', valores: [4] },
     },
     {
@@ -104,7 +104,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. CHEQUE',
+      placeholder: 'Despensa',
       // Como el viejo: cualquier forma de recepción distinta de monetario (1) es en especie.
       visibleSi: { campo: 'formaRecepcionId', noVacio: true, distintoDe: [1] },
     },
@@ -114,7 +114,7 @@ export const APOYOS_PUBLICOS: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 10,
-      placeholder: 'P. EJ. 10000 (SIN CENTAVOS)',
+      placeholder: '15000',
     },
     {
       nombre: 'aclaracionesObservaciones',

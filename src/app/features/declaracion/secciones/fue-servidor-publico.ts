@@ -60,7 +60,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           etiqueta: 'Remuneración neta ($): *',
           tipo: 'moneda',
           requerido: true,
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tituloII',
@@ -78,7 +78,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoPorActividadIce',
           etiqueta: 'Monto ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'nombreRazonSocial',
@@ -86,7 +86,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO S.A DE C.V.',
+          placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
           visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
         },
         {
@@ -95,7 +95,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. DESARROLLO Y COMERCIALIZACIÓN DE SISTEMAS',
+          placeholder: 'Venta de abarrotes',
           visibleSi: { campo: 'ingresoPorActividadIce', noVacio: true },
         },
         {
@@ -108,7 +108,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoPorActividadFinanciera',
           etiqueta: 'Monto ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tipoDeInstrumentoId',
@@ -139,7 +139,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoPorServiciosProfesionales',
           etiqueta: 'Monto ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tipoDeServicio',
@@ -147,7 +147,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. HORAS CLASE',
+          placeholder: 'Clases particulares',
           visibleSi: { campo: 'ingresoPorServiciosProfesionales', noVacio: true },
         },
         {
@@ -159,7 +159,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoPorEnajenacionBienes',
           etiqueta: 'Monto ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tipoDeBienId',
@@ -178,7 +178,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoOtrosNoConsiderados',
           etiqueta: 'Monto ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tipoDeIngresoNoConsiderado',
@@ -187,7 +187,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'P. EJ. VENTA DE GANADO',
+          placeholder: 'Renta de un local',
           visibleSi: { campo: 'ingresoOtrosNoConsiderados', noVacio: true },
         },
         {
@@ -223,7 +223,7 @@ export const FUE_SERVIDOR_PUBLICO: ConfigSeccion = {
           nombre: 'ingresoNetoPareja',
           etiqueta: 'Ingreso neto de la pareja y / o dependientes ($):',
           tipo: 'moneda',
-          placeholder: 'P. EJ. $1000',
+          placeholder: '15,000.00',
         },
         {
           nombre: 'tituloC',

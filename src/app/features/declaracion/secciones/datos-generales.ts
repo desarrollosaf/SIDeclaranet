@@ -49,7 +49,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
       etiqueta: 'Correo electrónico institucional:',
       tipo: 'correo',
       maxLength: 191,
-      placeholder: 'P. EJ. carlosperez@cddiputados.gob.mx',
+      placeholder: 'nombre.apellido@institucion.gob.mx',
     },
     {
       nombre: 'correoPersonal',
@@ -57,7 +57,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
       tipo: 'correo',
       requerido: true,
       maxLength: 191,
-      placeholder: 'P. EJ. carlosperez@hotmail.com',
+      placeholder: 'nombre@correo.com',
       privado: true,
     },
     {
@@ -67,7 +67,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
       maxLength: 10,
       patron: TELEFONO,
       mensajePatron: 'Captura 10 dígitos.',
-      placeholder: 'P. EJ. 7225555555',
+      placeholder: '7221234567',
       privado: true,
     },
     {
@@ -78,7 +78,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
       maxLength: 10,
       patron: TELEFONO,
       mensajePatron: 'Captura 10 dígitos.',
-      placeholder: 'P. EJ. 7225555555',
+      placeholder: '7221234567',
       privado: true,
     },
     {
@@ -103,7 +103,7 @@ export const DATOS_GENERALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 100,
-      placeholder: 'P. EJ. CONCUÑO',
+      placeholder: 'Régimen mixto',
       visibleSi: { campo: 'regimenMatrimonialId', valores: [3] },
     },
     {

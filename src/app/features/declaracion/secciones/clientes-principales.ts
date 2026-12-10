@@ -53,7 +53,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. MAE S.A. DE C.V.',
+      placeholder: 'Despacho contable',
       visibleSi: SI_LUCRATIVA,
     },
     {
@@ -64,7 +64,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'Ingresa un RFC válido de persona física o moral',
-      placeholder: 'P. EJ. XAX010101010',
+      placeholder: 'GOLM850312AB1 o SIC150310QR5',
       visibleSi: SI_LUCRATIVA,
     },
     {
@@ -81,7 +81,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. JUAN PÉREZ',
+      placeholder: 'Juan Pérez López',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [1] }],
     },
     {
@@ -92,7 +92,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       maxLength: 13,
       patron: '^[A-Z]{4}[0-9]{6}[A-Z0-9]{0,3}$',
       mensajePatron: 'El formato de RFC es de 10 a 13 dígitos',
-      placeholder: 'P. EJ. XAXA010101XAX',
+      placeholder: 'GOLM850312AB1',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [1] }],
     },
     {
@@ -101,7 +101,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. DESARROLLO S.A. DE C.V.',
+      placeholder: 'Servicios Integrales del Centro, S.A. de C.V.',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [2] }],
     },
     {
@@ -112,7 +112,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       maxLength: 12,
       patron: '^[A-Z]{3}[0-9]{6}[A-Z0-9]{3}$',
       mensajePatron: 'Ingresa RFC a 12 dígitos',
-      placeholder: 'P. EJ. XAX010101XAX',
+      placeholder: 'SIC150310QR5',
       visibleSi: [SI_LUCRATIVA, { campo: 'regimenFiscalId', valores: [2] }],
     },
     {
@@ -129,7 +129,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. SECTOR PETROLERO',
+      placeholder: 'Energético',
       visibleSi: [SI_LUCRATIVA, { campo: 'sectoresId', valores: [17] }],
     },
     {
@@ -138,7 +138,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'numero',
       requerido: true,
       maxLength: 8,
-      placeholder: 'P. EJ. 10000 (SIN CENTAVOS)',
+      placeholder: '15000',
       visibleSi: SI_LUCRATIVA,
     },
     {
@@ -163,7 +163,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       tipo: 'texto',
       requerido: true,
       maxLength: 255,
-      placeholder: 'P. EJ. ESTADOS UNIDOS',
+      placeholder: 'Estados Unidos',
       visibleSi: [SI_LUCRATIVA, { campo: 'lugarDondeResidesId', valores: [2] }],
     },
     {
