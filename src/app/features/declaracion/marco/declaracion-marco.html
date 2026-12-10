@@ -13,29 +13,31 @@
         </p>
       }
     </div>
-    <div class="marco__acciones">
-      @if (estado.resumen()) {
-        <button
-          type="button"
-          class="btn btn--outline"
-          [disabled]="abriendoPdf()"
-          (click)="verDeclaracion()"
-        >
-          {{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}
-        </button>
-        @if (hayAclaracion()) {
-          <a class="btn btn--outline" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
-            Aclaraciones
-          </a>
+    @if (enResumen()) {
+      <div class="marco__acciones">
+        @if (estado.resumen()) {
+          <button
+            type="button"
+            class="btn btn--outline"
+            [disabled]="abriendoPdf()"
+            (click)="verDeclaracion()"
+          >
+            {{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}
+          </button>
+          @if (hayAclaracion()) {
+            <a class="btn btn--outline" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
+              Aclaraciones
+            </a>
+          }
+          @if (puedeEnviar()) {
+            <a class="btn btn--primary" [routerLink]="['/declaraciones', id(), 'enviar']">
+              Enviar declaración
+            </a>
+          }
         }
-        @if (puedeEnviar()) {
-          <a class="btn btn--primary" [routerLink]="['/declaraciones', id(), 'enviar']">
-            Enviar declaración
-          </a>
-        }
-      }
-      <a class="btn btn--outline" [routerLink]="rutaSalir()">Salir de la declaración</a>
-    </div>
+        <a class="btn btn--outline" [routerLink]="rutaSalir()">Salir de la declaración</a>
+      </div>
+    }
   </header>
 
   @if (estado.resumen(); as r) {
@@ -69,54 +71,88 @@
             </div>
           </div>
 
-          <a
-            class="menu__resumen"
-            [routerLink]="['/declaraciones', id()]"
-            routerLinkActive="menu__item--activa"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
-            Resumen
-          </a>
+          <div class="menu__pasos">
+            <a
+              class="menu__resumen"
+              [routerLink]="['/declaraciones', id()]"
+              routerLinkActive="menu__item--activa"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              Resumen
+            </a>
 
-          @for (grupo of grupos(); track grupo.titulo) {
-            <h2 class="menu__grupo">
-              <button
-                type="button"
-                class="menu__grupo-boton"
-                [attr.aria-expanded]="abierto(grupo.titulo)"
-                (click)="alternarGrupo(grupo.titulo)"
+            @for (grupo of grupos(); track grupo.titulo) {
+              <h2 class="menu__grupo">
+                <button
+                  type="button"
+                  class="menu__grupo-boton"
+                  [attr.aria-expanded]="abierto(grupo.titulo)"
+                  (click)="alternarGrupo(grupo.titulo)"
+                >
+                  <span>{{ grupo.titulo }}</span>
+                  <app-icono
+                    nombre="chevron"
+                    class="menu__chevron"
+                    [class.menu__chevron--abierto]="abierto(grupo.titulo)"
+                  />
+                </button>
+              </h2>
+              <ul class="menu__lista">
+                @for (s of grupo.secciones; track s.clave) {
+                  <li [hidden]="!abierto(grupo.titulo) && s.clave !== claveActual()">
+                    <a
+                      class="menu__item"
+                      [routerLink]="rutaSeccion(s)"
+                      routerLinkActive="menu__item--activa"
+                      [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
+                    >
+                      <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
+                        @if (s.disponible && s.estado === 'capturada') {
+                          <app-icono nombre="check" />
+                        } @else if (s.disponible && s.estado === 'ninguno') {
+                          <span class="menu__guion">—</span>
+                        }
+                      </span>
+                      <span class="menu__nombre">{{ s.nombre }}</span>
+                      <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="menu__acciones">
+            <button
+              type="button"
+              class="menu__accion"
+              [disabled]="abriendoPdf()"
+              (click)="verDeclaracion()"
+            >
+              <app-icono nombre="documento" />
+              <span>{{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}</span>
+            </button>
+            @if (hayAclaracion()) {
+              <a class="menu__accion" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
+                <app-icono nombre="lista" />
+                <span>Aclaraciones</span>
+              </a>
+            }
+            @if (puedeEnviar()) {
+              <a
+                class="menu__accion menu__accion--principal"
+                [routerLink]="['/declaraciones', id(), 'enviar']"
+                routerLinkActive="menu__accion--activa"
               >
-                <span>{{ grupo.titulo }}</span>
-                <app-icono
-                  nombre="chevron"
-                  class="menu__chevron"
-                  [class.menu__chevron--abierto]="abierto(grupo.titulo)"
-                />
-              </button>
-            </h2>
-            <ul class="menu__lista">
-              @for (s of grupo.secciones; track s.clave) {
-                <li [hidden]="!abierto(grupo.titulo) && s.clave !== claveActual()">
-                  <a
-                    class="menu__item"
-                    [routerLink]="rutaSeccion(s)"
-                    routerLinkActive="menu__item--activa"
-                    [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
-                  >
-                    <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
-                      @if (s.disponible && s.estado === 'capturada') {
-                        <app-icono nombre="check" />
-                      } @else if (s.disponible && s.estado === 'ninguno') {
-                        <span class="menu__guion">—</span>
-                      }
-                    </span>
-                    <span class="menu__nombre">{{ s.nombre }}</span>
-                    <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
-                  </a>
-                </li>
-              }
-            </ul>
-          }
+                <app-icono nombre="siguiente" />
+                <span>Enviar declaración</span>
+              </a>
+            }
+            <a class="menu__accion" [routerLink]="rutaSalir()">
+              <app-icono nombre="anterior" />
+              <span>Salir de la declaración</span>
+            </a>
+          </div>
         </nav>
       }
 

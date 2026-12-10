@@ -44,7 +44,7 @@ describe('DeclaracionMarco', () => {
   };
 
   const textos = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('.marco__acciones .btn')).map((b) => b.textContent?.trim());
+    Array.from(el.querySelectorAll('.menu__accion')).map((b) => b.textContent?.trim());
 
   beforeEach(() => vi.clearAllMocks());
 
@@ -70,7 +70,7 @@ describe('DeclaracionMarco', () => {
     const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
     URL.createObjectURL = vi.fn(() => 'blob:x');
     const el = crear({ editable: true, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
-    el.querySelector<HTMLButtonElement>('.marco__acciones button')!.click();
+    el.querySelector<HTMLButtonElement>('button.menu__accion')!.click();
     expect(pdf).toHaveBeenCalledWith(5);
     expect(abrir).toHaveBeenCalledWith('blob:x', '_blank');
   });
