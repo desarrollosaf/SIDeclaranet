@@ -104,14 +104,10 @@
     cursor: progress;
   }
 
-  &--principal {
-    background: var(--brand-primary);
-    color: #fff;
-
-    &:hover {
-      background: var(--brand-primary);
-      filter: brightness(1.1);
-    }
+  // Estando en Enviar se marca igual que la sección activa del menú.
+  &--activa {
+    background: var(--hover);
+    color: var(--accent-text);
   }
 }
 
