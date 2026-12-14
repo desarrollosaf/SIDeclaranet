@@ -36,7 +36,9 @@
                 <button
                   type="button"
                   class="menu__grupo-boton"
+                  [class.menu__grupo-boton--fijo]="grupo.titulo === grupoActual()"
                   [attr.aria-expanded]="abierto(grupo.titulo)"
+                  [attr.aria-disabled]="grupo.titulo === grupoActual() || null"
                   (click)="alternarGrupo(grupo.titulo)"
                 >
                   <span>{{ grupo.titulo }}</span>

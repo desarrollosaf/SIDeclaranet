@@ -46,12 +46,14 @@
   box-shadow: var(--shadow-soft);
 }
 
+/* Mismo `top` que el padding superior de `.content` en el shell (28px): así el menú
+   queda fijo desde el inicio y no se recorre hacia arriba al desplazar la sección. */
 .menu {
   position: sticky;
-  top: 1rem;
+  top: 28px;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 7rem);
+  max-height: calc(100vh - 8rem);
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -162,6 +164,11 @@
     outline: 2px solid var(--brand-primary);
     outline-offset: 2px;
     border-radius: 6px;
+  }
+
+  // El grupo de la sección actual no se puede plegar.
+  &--fijo {
+    cursor: default;
   }
 }
 

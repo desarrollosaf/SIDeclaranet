@@ -93,11 +93,18 @@ export class DeclaracionMarco {
   /** Grupos desplegados a mano; plegados solo muestran la sección en la que va. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());
 
+  /** Título del grupo que contiene la sección abierta: ese grupo siempre queda desplegado. */
+  protected readonly grupoActual = computed(() => {
+    const clave = this.claveActual();
+    return this.grupos().find((g) => g.secciones.some((s) => s.clave === clave))?.titulo ?? null;
+  });
+
   protected abierto(titulo: string): boolean {
-    return this.abiertos().has(titulo);
+    return titulo === this.grupoActual() || this.abiertos().has(titulo);
   }
 
   protected alternarGrupo(titulo: string): void {
+    if (titulo === this.grupoActual()) return;
     const siguiente = new Set(this.abiertos());
     if (siguiente.has(titulo)) siguiente.delete(titulo);
     else siguiente.add(titulo);
@@ -131,7 +138,7 @@ export class DeclaracionMarco {
     });
     inject(DestroyRef).onDestroy(() => this.encabezado.actual.set(null));
 
-    // Al cambiar de pantalla se pliega todo: cada grupo muestra solo la sección actual.
+    // Al cambiar de pantalla se pliegan los demás grupos; el de la sección actual queda abierto.
     effect(() => {
       this.claveActual();
       untracked(() => this.abiertos.set(new Set()));
