@@ -165,11 +165,6 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
-
-  // El grupo de la sección actual no se puede plegar.
-  &--fijo {
-    cursor: default;
-  }
 }
 
 .menu__chevron {

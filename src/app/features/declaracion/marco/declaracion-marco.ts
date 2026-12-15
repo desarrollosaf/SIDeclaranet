@@ -93,18 +93,17 @@ export class DeclaracionMarco {
   /** Grupos desplegados a mano; plegados solo muestran la sección en la que va. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());
 
-  /** Título del grupo que contiene la sección abierta: ese grupo siempre queda desplegado. */
+  /** Título del grupo que contiene la sección abierta: se despliega al entrar a ella. */
   protected readonly grupoActual = computed(() => {
     const clave = this.claveActual();
     return this.grupos().find((g) => g.secciones.some((s) => s.clave === clave))?.titulo ?? null;
   });
 
   protected abierto(titulo: string): boolean {
-    return titulo === this.grupoActual() || this.abiertos().has(titulo);
+    return this.abiertos().has(titulo);
   }
 
   protected alternarGrupo(titulo: string): void {
-    if (titulo === this.grupoActual()) return;
     const siguiente = new Set(this.abiertos());
     if (siguiente.has(titulo)) siguiente.delete(titulo);
     else siguiente.add(titulo);
@@ -138,10 +137,12 @@ export class DeclaracionMarco {
     });
     inject(DestroyRef).onDestroy(() => this.encabezado.actual.set(null));
 
-    // Al cambiar de pantalla se pliegan los demás grupos; el de la sección actual queda abierto.
+    // Al cambiar de sección se pliegan los demás grupos y se abre el de la sección actual;
+    // después el usuario puede plegarlo o desplegar otros a mano.
     effect(() => {
       this.claveActual();
-      untracked(() => this.abiertos.set(new Set()));
+      const grupo = this.grupoActual();
+      untracked(() => this.abiertos.set(new Set(grupo ? [grupo] : [])));
     });
     // Reacciona a cambios del id en la ruta (misma vista, otra declaración).
     effect(() => {
