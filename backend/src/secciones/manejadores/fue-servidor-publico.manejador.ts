@@ -100,8 +100,8 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
   }
 
   // Con "No" se borra todo el detalle (como el JS viejo). Con "Sí": limpia lo que no aplica
-  // (un monto vacío o en 0 no lleva datos de apoyo), deja los montos con 2 decimales (columnas
-  // DECIMAL(15,2) desde la migración 20261215160000) y recalcula los totales:
+  // (un monto vacío o en 0 no lleva datos de apoyo), redondea los montos a pesos (las columnas
+  // son enteras, como en el sistema anterior) y recalcula los totales:
   //   otros = II.1 + II.2 + II.3 + II.4 + II.5
   //   neto  = remuneración + otros
   //   total = neto + ingreso de la pareja
@@ -116,10 +116,9 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
       for (const c of COLUMNAS_DETALLE) v[c] = null;
       return { ...v, ...nulos };
     }
-    const centavos = (n: number) => Math.round(n * 100) / 100;
-    const monto = (c: string) => {
+    const entero = (c: string) => {
       const n = aNumero(v[c]);
-      return n === null ? null : centavos(n);
+      return n === null ? null : Math.round(n);
     };
     const montos = [
       'remuneracionNeta',
@@ -130,7 +129,7 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
       'ingresoOtrosNoConsiderados',
       'ingresoNetoPareja',
     ];
-    for (const c of montos) v[c] = monto(c);
+    for (const c of montos) v[c] = entero(c);
     const vacio = (c: string) => !((v[c] as number | null) ?? 0);
     if (vacio('ingresoPorActividadIce')) {
       v['nombreRazonSocial'] = null;
@@ -161,9 +160,9 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
     const neto = n('remuneracionNeta') + otros;
     return {
       ...v,
-      otrosIngresosTotal: centavos(otros),
-      ingresoNeto: centavos(neto),
-      totalIngresosDeclarantePareja: centavos(neto + n('ingresoNetoPareja')),
+      otrosIngresosTotal: otros,
+      ingresoNeto: neto,
+      totalIngresosDeclarantePareja: neto + n('ingresoNetoPareja'),
     };
   }
 

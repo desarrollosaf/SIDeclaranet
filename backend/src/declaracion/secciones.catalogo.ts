@@ -71,7 +71,7 @@ export const SECCIONES: readonly Seccion[] = [
     obligatoria: true,
   }),
   sec('datos-curriculares', 'Datos curriculares', 'patrimonial', 'multiple'),
-  sec('empleo', 'Datos del empleo, cargo o comisión', 'patrimonial', 'unico', {
+  sec('empleo', 'Datos del empleo', 'patrimonial', 'unico', {
     obligatoria: true,
   }),
   sec('experiencia-laboral', 'Experiencia laboral', 'patrimonial', 'multiple'),
@@ -87,12 +87,12 @@ export const SECCIONES: readonly Seccion[] = [
       soloCompleta: true,
     },
   ),
-  sec('ingresos', 'Ingresos netos del declarante', 'patrimonial', 'unico', {
+  sec('ingresos', 'Ingresos netos', 'patrimonial', 'unico', {
     obligatoria: true,
   }),
   sec(
     'fue-servidor-publico',
-    '¿Te desempeñaste como servidor público el año anterior?',
+    '¿Te desempeñaste como servidor público?',
     'patrimonial',
     'unico',
     { excluirEnTipos: [TIPO_MOVIMIENTO.MODIFICACION] },

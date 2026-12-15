@@ -57,10 +57,10 @@ describe('FueServidorPublicoManejador', () => {
       declaracionId: 9,
       tipoOperacionId: TIPO_OPERACION.AGREGAR,
       fueServidorPublico: true,
-      remuneracionNeta: 1000.4,
+      remuneracionNeta: 1000,
       otrosIngresosTotal: 1500,
-      ingresoNeto: 2500.4,
-      totalIngresosDeclarantePareja: 2550.4,
+      ingresoNeto: 2500,
+      totalIngresosDeclarantePareja: 2550,
       nombreRazonSocial: 'MI NEGOCIO',
       tipoDeBienId: '2',
     });
