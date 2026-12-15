@@ -4,7 +4,8 @@ import { TextoMayusculas } from './transformaciones';
 import { FechaHasta, UnoOCero, anioActual } from './validadores-patrimonial';
 import { IdCatalogo, Moneda, Opcional, RequeridoSi } from './validadores';
 
-const hay = (v: unknown) => v !== null && v !== undefined;
+// Un monto vacío o en 0 cuenta como que no hubo ese ingreso.
+const hay = (v: unknown) => typeof v === 'number' && v > 0;
 const fue = (o: FueServidorPublicoDto) => Number(o.fueServidorPublico) === 1;
 // Con "No" no se captura nada más; con "Sí" cada monto pide su dato de apoyo.
 const conMonto =

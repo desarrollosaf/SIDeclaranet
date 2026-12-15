@@ -3,7 +3,8 @@ import { INSTRUMENTO_OTRO } from '../constantes-patrimonial';
 import { TextoMayusculas } from './transformaciones';
 import { IdCatalogo, Moneda, Opcional, RequeridoSi } from './validadores';
 
-const hay = (v: unknown) => v !== null && v !== undefined;
+// Un monto vacío o en 0 cuenta como que no hubo ese ingreso.
+const hay = (v: unknown) => typeof v === 'number' && v > 0;
 
 // Ingresos netos del declarante, pareja y/o dependientes económicos. Los totales (suma, neto y
 // neto + pareja) no se reciben: el servidor los calcula.

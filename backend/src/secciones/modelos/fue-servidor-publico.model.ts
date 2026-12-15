@@ -1,7 +1,8 @@
 import { Table, Column, Model, DataType } from 'sequelize-typescript';
 
-// fue_servidor_publicos: un registro por declaración (FK declaracion_id). Los montos son
-// enteros en la base del sistema viejo (se guardan redondeados a pesos).
+// fue_servidor_publicos: un registro por declaración (FK declaracion_id). Los montos eran
+// enteros en el sistema viejo; desde la migración 20261215160000 son DECIMAL(15,2). MySQL los
+// devuelve como texto: se leen con aNumero().
 @Table({
   tableName: 'fue_servidor_publicos',
   underscored: true,
@@ -28,13 +29,13 @@ export class FueServidorPublico extends Model {
   @Column({ type: DataType.DATEONLY })
   declare fechaConclusion: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare remuneracionNeta: number | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare otrosIngresosTotal: number | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoPorActividadIce: number | null;
 
   @Column({ type: DataType.STRING })
@@ -43,7 +44,7 @@ export class FueServidorPublico extends Model {
   @Column({ type: DataType.STRING })
   declare tipoDeNegocio: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoPorActividadFinanciera: number | null;
 
   @Column({ type: DataType.BIGINT.UNSIGNED })
@@ -52,32 +53,32 @@ export class FueServidorPublico extends Model {
   @Column({ type: DataType.STRING })
   declare especifiqueInstrumento: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoPorServiciosProfesionales: number | null;
 
   @Column({ type: DataType.STRING })
   declare tipoDeServicio: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoPorEnajenacionBienes: number | null;
 
   // En la migración vieja es string (guarda el id del tipo de bien enajenado).
   @Column({ type: DataType.STRING })
   declare tipoDeBienId: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoOtrosNoConsiderados: number | null;
 
   @Column({ type: DataType.STRING })
   declare tipoDeIngresoNoConsiderado: string | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoNeto: number | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare ingresoNetoPareja: number | null;
 
-  @Column({ type: DataType.INTEGER })
+  @Column({ type: DataType.DECIMAL(15, 2) })
   declare totalIngresosDeclarantePareja: number | null;
 
   @Column({ type: DataType.TEXT })

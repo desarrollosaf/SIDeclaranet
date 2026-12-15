@@ -51,7 +51,7 @@ export class IngresosManejador extends ManejadorTabla<IngresoNeto> {
     // La enajenación no existe en la declaración inicial; en las demás pide el tipo de bien.
     if (
       declaracion.tipoMovimientoId !== TIPO_MOVIMIENTO.INICIAL &&
-      d.ingresoEnajenacion != null &&
+      (d.ingresoEnajenacion ?? 0) > 0 &&
       d.tipoBienEnajenadoId == null
     ) {
       throw new BadRequestException('El tipo de bien enajenado es obligatorio');
@@ -86,28 +86,29 @@ export class IngresosManejador extends ManejadorTabla<IngresoNeto> {
   ) {
     const v = { ...valores };
     const num = (c: string) => aNumero(v[c]);
-    // Sin monto no hay datos de apoyo.
-    if (num('ingresoPorActividadIce') === null) {
+    // Sin monto (vacío o 0) no hay datos de apoyo.
+    const sinMonto = (c: string) => !(num(c) ?? 0);
+    if (sinMonto('ingresoPorActividadIce')) {
       v['nombreRazonSocial'] = null;
       v['tipoDeNegocio'] = null;
     }
-    if (num('ingresoPorActividadFinanciera') === null) {
+    if (sinMonto('ingresoPorActividadFinanciera')) {
       v['tipoDeInstrumento'] = null;
       v['especifiqueInstrumento'] = null;
     }
     if (Number(v['tipoDeInstrumento']) !== INSTRUMENTO_OTRO) {
       v['especifiqueInstrumento'] = null;
     }
-    if (num('ingresoPorServiciosProfesionales') === null) {
+    if (sinMonto('ingresoPorServiciosProfesionales')) {
       v['tipoDeServicio'] = null;
     }
     if (declaracion.tipoMovimientoId === TIPO_MOVIMIENTO.INICIAL) {
       v['ingresoEnajenacion'] = null;
     }
-    if (num('ingresoEnajenacion') === null) {
+    if (sinMonto('ingresoEnajenacion')) {
       v['tipoBienEnajenadoId'] = null;
     }
-    if (num('ingresoOtros') === null) {
+    if (sinMonto('ingresoOtros')) {
       v['tipoDeIngreso'] = null;
     }
     const suma = sumar(

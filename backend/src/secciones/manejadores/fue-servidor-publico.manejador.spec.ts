@@ -57,16 +57,36 @@ describe('FueServidorPublicoManejador', () => {
       declaracionId: 9,
       tipoOperacionId: TIPO_OPERACION.AGREGAR,
       fueServidorPublico: true,
-      remuneracionNeta: 1000,
+      remuneracionNeta: 1000.4,
       otrosIngresosTotal: 1500,
-      ingresoNeto: 2500,
-      totalIngresosDeclarantePareja: 2550,
+      ingresoNeto: 2500.4,
+      totalIngresosDeclarantePareja: 2550.4,
       nombreRazonSocial: 'MI NEGOCIO',
       tipoDeBienId: '2',
     });
     await expect(
       manejador.guardar(declaracion, { ...si, ingresoNeto: 1 }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('Sí: un monto en 0 no pide ni guarda sus datos de apoyo', async () => {
+    modelo.findOne.mockResolvedValue(null);
+    await manejador.guardar(declaracion, {
+      ...si,
+      ingresoPorActividadIce: 0,
+      nombreRazonSocial: null,
+      tipoDeNegocio: null,
+      ingresoPorServiciosProfesionales: '0',
+      tipoDeServicio: 'se ignora',
+    });
+    expect(modelo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ingresoPorActividadIce: 0,
+        nombreRazonSocial: null,
+        tipoDeNegocio: null,
+        tipoDeServicio: null,
+      }),
+    );
   });
 
   it('No: borra todo el detalle y los totales', async () => {
