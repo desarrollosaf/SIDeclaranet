@@ -17,7 +17,7 @@
 } @else if (errorCarga()) {
   <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
 } @else {
-  <form class="fiscal" (ngSubmit)="guardar()" novalidate>
+  <form class="fiscal" (submit)="$event.preventDefault(); guardar()" novalidate>
     <div class="eleccion">
       <div class="eleccion__pregunta">
         <span id="pregunta-fiscal">¿Está usted obligado a presentar la declaración fiscal?</span>
