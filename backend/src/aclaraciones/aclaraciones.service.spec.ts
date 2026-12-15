@@ -16,7 +16,7 @@ import {
 } from './aclaraciones.service';
 
 const pdf: ArchivoSubido = {
-  buffer: Buffer.from('%PDF-1.7 aclaracion', 'latin1'),
+  buffer: Buffer.from('%PDF-1.7 aclaracion\n%%EOF', 'latin1'),
   originalname: 'a.pdf',
   mimetype: 'application/pdf',
   size: 20,

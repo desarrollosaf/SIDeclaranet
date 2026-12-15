@@ -10,7 +10,7 @@ export interface DeclaracionFiscal {
 }
 
 /** Tamaño máximo del acuse en PDF (el servidor lo vuelve a revisar con ARCHIVOS_MAX_MB). */
-export const MAX_BYTES_PDF = 10 * 1024 * 1024;
+export const MAX_BYTES_PDF = 5 * 1024 * 1024;
 
 /** Sección «Declaración fiscal»: si está obligado y el acuse del SAT en PDF. */
 @Injectable({ providedIn: 'root' })

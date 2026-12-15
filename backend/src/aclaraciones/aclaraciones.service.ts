@@ -348,7 +348,7 @@ export class AclaracionesService {
   }
 
   private get maxMb(): number {
-    return this.config.get<number>('archivos.maxMb') ?? 10;
+    return this.config.get<number>('archivos.maxMb') ?? 5;
   }
 }
 

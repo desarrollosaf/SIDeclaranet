@@ -5,7 +5,7 @@ import type { DocumentoSat } from '../database/models/documento-sat.model';
 import type { ArchivosService } from '../documentos/archivos.service';
 import { FiscalService, MENSAJE_FALTA_ACUSE } from './fiscal.service';
 
-const pdf = (contenido = '%PDF-1.7 acuse'): ArchivoSubido => ({
+const pdf = (contenido = '%PDF-1.7 acuse\n%%EOF'): ArchivoSubido => ({
   buffer: Buffer.from(contenido, 'latin1'),
   originalname: 'acuse.pdf',
   mimetype: 'application/pdf',

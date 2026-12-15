@@ -1,6 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import type { ArchivoSubido } from '../common/archivo-subido';
-import { validarPdf } from './validar-pdf';
+import {
+  MENSAJE_PDF_ACTIVO,
+  MENSAJE_PDF_INCOMPLETO,
+  validarPdf,
+} from './validar-pdf';
 
 const archivo = (
   contenido: string,
@@ -14,7 +18,36 @@ const archivo = (
 
 describe('validarPdf', () => {
   it('acepta un PDF real', () => {
-    expect(() => validarPdf(archivo('%PDF-1.7\n...'), 10)).not.toThrow();
+    expect(() =>
+      validarPdf(
+        archivo('%PDF-1.7\n1 0 obj << /Type /Catalog >>\n%%EOF\n'),
+        10,
+      ),
+    ).not.toThrow();
+  });
+
+  it('rechaza un PDF cortado (sin %%EOF) o vacío', () => {
+    expect(() => validarPdf(archivo('%PDF-1.7\n1 0 obj'), 10)).toThrow(
+      MENSAJE_PDF_INCOMPLETO,
+    );
+    expect(() => validarPdf(archivo(''), 10)).toThrow(BadRequestException);
+  });
+
+  it('rechaza PDFs con JavaScript, acciones de arranque o archivos incrustados', () => {
+    for (const activo of [
+      '/JavaScript (app.alert(1))',
+      '/S /JS (x)',
+      '/Launch << /F (cmd.exe) >>',
+      '/EmbeddedFile',
+    ]) {
+      expect(() =>
+        validarPdf(archivo(`%PDF-1.7\n<< ${activo} >>\n%%EOF`), 10),
+      ).toThrow(MENSAJE_PDF_ACTIVO);
+    }
+    // «/JSON» o «/JSFoo» no son JavaScript.
+    expect(() =>
+      validarPdf(archivo('%PDF-1.7\n<< /JSON 1 >>\n%%EOF'), 10),
+    ).not.toThrow();
   });
 
   it('rechaza lo que no empieza como PDF aunque diga .pdf', () => {

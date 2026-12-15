@@ -7,6 +7,11 @@ export interface ArchivoSubido {
   size: number;
 }
 
-// Límite duro de multer para cualquier subida; el máximo configurable
-// (ARCHIVOS_MAX_MB) lo revisa cada servicio.
-export const LIMITE_MULTER = 50 * 1024 * 1024;
+// Límite de multer: corta la subida en cuanto rebasa ARCHIVOS_MAX_MB (responde 413, «El
+// contenido enviado es demasiado grande») sin cargar en memoria archivos más grandes.
+// La pantalla ya lo impide antes de subir; validarPdf revisa el resto.
+export const ARCHIVOS_MAX_MB_DEFECTO = 5;
+export const LIMITE_MULTER =
+  (parseInt(process.env.ARCHIVOS_MAX_MB ?? '', 10) || ARCHIVOS_MAX_MB_DEFECTO) *
+  1024 *
+  1024;
