@@ -5,7 +5,6 @@ import {
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
   TITULAR_TERCERO,
-  avisoBienes,
   campoAclaraciones,
   instruccionesBienes,
 } from './bienes-comun';
@@ -29,7 +28,6 @@ export const BIENES_MUEBLES: ConfigSeccion = {
   // Como el viejo: todo se resalta cuando el titular no es el declarante (1).
   privadoSi: { campo: 'titularBienId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
-  aviso: avisoBienes('bienes'),
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los bienes muebles', 'los de su pareja'),
   ayuda: [
     'Se consideran bienes muebles los siguientes: a) Menaje de casa (muebles y accesorios de casa), el cual será declarado solamente si es mayor a 1200 UMAS que nos da la cantidad de $124,488.00 (ciento veinticuatro mil cuatrocientos ochenta y ocho pesos 00/100 m.n.). b) Aparatos electrónicos y electrodomésticos (PC, tableta electrónica, teléfono celular, televisión, refrigerador, lavadora, etc.). c) Colecciones (libros, sellos, etc.). d) Obras de arte. e) Otros (animales, antigüedades, etc.).',

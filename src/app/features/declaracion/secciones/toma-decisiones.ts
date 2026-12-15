@@ -10,8 +10,6 @@ export const TOMA_DECISIONES: ConfigSeccion = {
   subtitulo: 'Últimos dos años',
   instrucciones:
     'Refiere a la condición de pertenencia formal del declarante a alguna institución y que cuente con poder de decisión en ella. Deberá reportar hasta los últimos dos años. Instituciones: organizaciones de la sociedad civil, organizaciones benéficas, partidos políticos, gremios / sindicatos, otro (especifique).',
-  aviso:
-    'Todos los datos de la participación en alguna de estas instituciones de la pareja o dependientes económicos no serán públicos.',
   ayuda: [
     'Declarante, pareja, dependiente económico. Señalar quién tiene participación en la empresa sociedad o asociación.',
     'Tipo de institución. Señalar del catálogo, alguna de las siguientes: organizaciones de la sociedad civil, organizaciones benéficas, partidos políticos, gremios / sindicatos, otro, especifique.',
