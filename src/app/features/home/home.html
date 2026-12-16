@@ -12,16 +12,6 @@
       @if (yaCargo()) {
         <span barra-acciones class="chip-total">{{ filas().length }} registros</span>
       }
-      <app-ayuda barra-acciones titulo="Ayuda: mis declaraciones">
-        <p>Aquí aparecen tus declaraciones pendientes y las que enviaste en los últimos 60 días.</p>
-        <ol>
-          <li>Pulsa «Ir» en la fila para seguir capturando una declaración.</li>
-          <li>Cuando la declaración ya fue enviada, «Ver PDF» la abre en otra pestaña.</li>
-          <li>
-            «Aclaraciones» aparece solo durante el periodo en que se pueden aclarar apartados.
-          </li>
-        </ol>
-      </app-ayuda>
     </app-barra-acciones>
 
     <div class="cuerpo">

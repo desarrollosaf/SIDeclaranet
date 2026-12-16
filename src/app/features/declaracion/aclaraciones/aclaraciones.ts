@@ -7,7 +7,6 @@ import {
 } from '../../../core/services/aclaraciones.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AclaracionSeccion } from '../../../shared/aclaracion-seccion/aclaracion-seccion';
-import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { DeclaracionEstado } from '../declaracion-estado';
@@ -19,7 +18,7 @@ import { DeclaracionEstado } from '../declaracion-estado';
 @Component({
   selector: 'app-aclaraciones',
   standalone: true,
-  imports: [AclaracionSeccion, Ayuda, TablaSkeleton],
+  imports: [AclaracionSeccion, TablaSkeleton],
   templateUrl: './aclaraciones.html',
   styleUrls: ['../seccion/seccion.scss', './aclaraciones.scss'],
 })

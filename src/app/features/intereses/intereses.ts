@@ -14,7 +14,6 @@ import {
 import { CeldaEstatus } from '../../shared/ag-grid/celda-estatus';
 import { EstadoVisual } from '../../shared/ag-grid/estado-celda';
 import { ListaTarjetas } from '../../shared/ag-grid/lista-tarjetas';
-import { Ayuda } from '../../shared/ayuda/ayuda';
 import { BarraAcciones } from '../../shared/barra/barra-acciones';
 import { ConfirmacionService } from '../../shared/confirmacion/confirmacion.service';
 import { EstadoError, EstadoVacio } from '../../shared/estado/estado';
@@ -41,7 +40,6 @@ export function estatusIntereses(d: DeclaracionIntereses): EstadoVisual {
   imports: [
     TablaSkeleton,
     AgGridAngular,
-    Ayuda,
     BarraAcciones,
     EstadoError,
     EstadoVacio,

@@ -17,7 +17,6 @@ import {
 import { CeldaEstatus } from '../../shared/ag-grid/celda-estatus';
 import { EstadoVisual } from '../../shared/ag-grid/estado-celda';
 import { ListaTarjetas } from '../../shared/ag-grid/lista-tarjetas';
-import { Ayuda } from '../../shared/ayuda/ayuda';
 import { BarraAcciones } from '../../shared/barra/barra-acciones';
 import { EstadoError, EstadoVacio } from '../../shared/estado/estado';
 import { TablaSkeleton } from '../../shared/estado/tabla-skeleton';
@@ -53,15 +52,7 @@ export function estatusVisual(d: DeclaracionResumen): EstadoVisual {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
-    TablaSkeleton,
-    AgGridAngular,
-    Ayuda,
-    BarraAcciones,
-    EstadoError,
-    EstadoVacio,
-    ListaTarjetas,
-  ],
+  imports: [TablaSkeleton, AgGridAngular, BarraAcciones, EstadoError, EstadoVacio, ListaTarjetas],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
