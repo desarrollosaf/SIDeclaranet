@@ -24,7 +24,7 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | Base `cddiputados` (solo lectura: usuarios, servidores_publicos, roles) |
 | `DB_DECLARANET_HOST`, `DB_DECLARANET_PORT`, `DB_DECLARANET_USERNAME`, `DB_DECLARANET_PASSWORD`, `DB_DECLARANET_DATABASE` | Base propia `declaranet-v2` |
 | `JWT_SECRET` | Secreto de firma del token |
-| `JWT_EXPIRES_IN_SECONDS` | Vigencia del token en segundos |
+| `JWT_EXPIRES_IN_SECONDS` | Segundos sin actividad para cerrar la sesión (7200 = 2 h) |
 | `TRUST_PROXY_SALTOS`, `CORS_ORIGENES` | Proxy confiable y CORS |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_MINUTOS` | Límite de intentos de login |
 | `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Solo desarrollo local (`true` si MySQL lo exige sin TLS) |

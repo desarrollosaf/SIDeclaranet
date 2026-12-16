@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
+import { CABECERA_TOKEN_RENOVADO } from './auth/guards/jwt-auth.guard';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { seguridadMiddleware } from './common/middleware/seguridad.middleware';
 import { RechazarHtmlPipe } from './common/pipes/rechazar-html.pipe';
@@ -23,7 +24,12 @@ async function bootstrap() {
     .split(',')
     .map((o) => o.trim())
     .filter((o) => o !== '');
-  if (origenes.length > 0) app.enableCors({ origin: origenes });
+  if (origenes.length > 0) {
+    app.enableCors({
+      origin: origenes,
+      exposedHeaders: [CABECERA_TOKEN_RENOVADO],
+    });
+  }
 
   // Primero se rechaza HTML/scripts y luego se valida la forma de los datos.
   app.useGlobalPipes(

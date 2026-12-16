@@ -46,12 +46,41 @@ export class AuthService {
     return localStorage.getItem(TOKEN_KEY);
   }
 
+  /** Reemplaza el token por el renovado que manda el API (sesión por inactividad). */
+  guardarToken(token: string): void {
+    localStorage.setItem(TOKEN_KEY, token);
+  }
+
+  /** true si hay token y ya pasó su vencimiento (2 h sin actividad por defecto). */
+  get expirado(): boolean {
+    const exp = leerExp(this.token);
+    return exp !== null && exp * 1000 <= Date.now();
+  }
+
   get isAuthenticated(): boolean {
-    return !!this.token;
+    return !!this.token && !this.expirado;
+  }
+
+  /** Pide un token nuevo; el interceptor lo toma de la cabecera X-Token-Renovado. */
+  renovar(): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/auth/renovar`, {});
   }
 
   private readStoredUser(): AuthUser | null {
     const raw = localStorage.getItem(USER_KEY);
     return raw ? (JSON.parse(raw) as AuthUser) : null;
+  }
+}
+
+/** Lee el vencimiento (exp, en segundos) del token sin validarlo; null si no se puede. */
+function leerExp(token: string | null): number | null {
+  const parte = token?.split('.')[1];
+  if (!parte) return null;
+  try {
+    const json = atob(parte.replace(/-/g, '+').replace(/_/g, '/'));
+    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
+    return typeof exp === 'number' ? exp : null;
+  } catch {
+    return null;
   }
 }

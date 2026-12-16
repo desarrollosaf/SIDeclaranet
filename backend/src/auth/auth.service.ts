@@ -51,14 +51,25 @@ export class AuthService {
     // el rol es opcional y solo habilita módulos administrativos.
     const roles = await this.rolesDe(user.id);
 
-    const payload = { sub: user.id, email: user.email, roles };
-    const token = await this.jwtService.signAsync(payload, {
-      secret: this.configService.get<string>('auth.jwtSecret'),
-      expiresIn:
-        this.configService.get<number>('auth.jwtExpiresInSeconds') ?? 28800,
+    const token = await this.firmarToken({
+      sub: user.id,
+      email: user.email,
+      roles,
     });
 
     return { token, usuario: this.armarUsuario(user, roles) };
+  }
+
+  // Token nuevo con el plazo completo de inactividad (sesión deslizante).
+  firmarToken(payload: { sub: number; email: string; roles: string[] }) {
+    return this.jwtService.signAsync(
+      { sub: payload.sub, email: payload.email, roles: payload.roles },
+      {
+        secret: this.configService.get<string>('auth.jwtSecret'),
+        expiresIn:
+          this.configService.get<number>('auth.jwtExpiresInSeconds') ?? 7200,
+      },
+    );
   }
 
   // Una sola consulta: el usuario debe seguir existiendo; los roles son opcionales.

@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   computed,
@@ -23,6 +24,7 @@ import {
   rutaActiva,
 } from '../../core/access/menu';
 import { AuthService } from '../../core/services/auth.service';
+import { SesionInactividadService } from '../../core/services/sesion-inactividad.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { Icono, NombreIcono } from '../../shared/icono/icono';
 
@@ -118,6 +120,11 @@ export class Shell {
   });
 
   constructor() {
+    // Cierre de sesión por inactividad (2 h, cada actividad renueva el plazo).
+    const sesion = inject(SesionInactividadService);
+    sesion.iniciar();
+    inject(DestroyRef).onDestroy(() => sesion.detener());
+
     // El grupo con la ruta activa queda desplegado.
     effect(() => {
       const activa = this.activa();

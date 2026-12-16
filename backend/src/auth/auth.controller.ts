@@ -43,6 +43,13 @@ export class AuthController {
     }
   }
 
+  // Renueva el plazo de inactividad cuando el usuario trabaja sin pedir datos
+  // (p. ej. llenando un formulario largo). El token nuevo viaja en la cabecera.
+  @Post('renovar')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Autenticado()
+  renovar(): void {}
+
   @Get('me')
   @Autenticado()
   me(@Req() req: Request) {

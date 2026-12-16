@@ -2,17 +2,24 @@ import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../auth.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { CABECERA_TOKEN_RENOVADO, JwtAuthGuard } from './jwt-auth.guard';
 
 describe('JwtAuthGuard', () => {
   const jwtService = { verifyAsync: jest.fn() };
   const config = { get: jest.fn().mockReturnValue('secreto') };
-  const authService = { sesionVigente: jest.fn() };
+  const authService = {
+    sesionVigente: jest.fn(),
+    firmarToken: jest.fn().mockResolvedValue('token-nuevo'),
+  };
+  const response = { setHeader: jest.fn() };
   let guard: JwtAuthGuard;
 
   const contexto = (request: Record<string, unknown>) =>
     ({
-      switchToHttp: () => ({ getRequest: () => request }),
+      switchToHttp: () => ({
+        getRequest: () => request,
+        getResponse: () => response,
+      }),
     }) as unknown as ExecutionContext;
 
   beforeEach(() => {
@@ -63,5 +70,44 @@ describe('JwtAuthGuard', () => {
       guard.canActivate(contexto({ headers: { authorization: 'Bearer abc' } })),
     ).rejects.toThrow(new UnauthorizedException('Token inválido o expirado'));
     expect(authService.sesionVigente).not.toHaveBeenCalled();
+  });
+
+  it('renueva el token (sesión por inactividad) si ya pasó más de un minuto', async () => {
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 7,
+      email: 'a@b.com',
+      roles: [],
+      iat: Math.floor(Date.now() / 1000) - 120,
+    });
+    authService.sesionVigente.mockResolvedValue(['Consulta']);
+
+    await guard.canActivate(
+      contexto({ headers: { authorization: 'Bearer abc' } }),
+    );
+
+    expect(authService.firmarToken).toHaveBeenCalledWith(
+      expect.objectContaining({ sub: 7, roles: ['Consulta'] }),
+    );
+    expect(response.setHeader).toHaveBeenCalledWith(
+      CABECERA_TOKEN_RENOVADO,
+      'token-nuevo',
+    );
+  });
+
+  it('no renueva un token recién emitido', async () => {
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 7,
+      email: 'a@b.com',
+      roles: [],
+      iat: Math.floor(Date.now() / 1000) - 10,
+    });
+    authService.sesionVigente.mockResolvedValue([]);
+
+    await guard.canActivate(
+      contexto({ headers: { authorization: 'Bearer abc' } }),
+    );
+
+    expect(authService.firmarToken).not.toHaveBeenCalled();
+    expect(response.setHeader).not.toHaveBeenCalled();
   });
 });

@@ -82,6 +82,21 @@ describe('AuthService', () => {
     );
   });
 
+  it('firmarToken da el plazo completo y solo guarda sub, email y roles', async () => {
+    await service.firmarToken({
+      sub: 7,
+      email: 'ana@correo.com',
+      roles: ['Consulta'],
+      iat: 1,
+      exp: 2,
+    } as never);
+
+    expect(jwtService.signAsync).toHaveBeenCalledWith(
+      { sub: 7, email: 'ana@correo.com', roles: ['Consulta'] },
+      { secret: 'secreto', expiresIn: 3600 },
+    );
+  });
+
   it('rechaza una contraseña incorrecta (401)', async () => {
     userModel.findOne.mockResolvedValue(usuarioBase());
     await expect(
