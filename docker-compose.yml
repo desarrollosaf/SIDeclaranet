@@ -1,5 +1,12 @@
 name: sideclaranet
 
+# Rotación de logs para que no crezcan sin límite.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   frontend:
     image: node:26-alpine
@@ -15,20 +22,26 @@ services:
       - /app/backend
 
     environment:
-      CHOKIDAR_USEPOLLING: "true"
       BACKEND_HOST: backend
       BACKEND_PORT: "3075"
+      # Tope del heap de Node para que el GC libere memoria antes.
+      NODE_OPTIONS: "--max-old-space-size=1024"
 
+    # En Windows los cambios de archivos no llegan al contenedor: se revisan por sondeo.
+    # 2 s es suficiente para recargar y gasta la mitad de CPU que 1 s.
     command: >
-      sh -c "npm install &&
+      sh -c "npm install --prefer-offline --no-audit --no-fund &&
       npm run start --
       --host 0.0.0.0
       --port 4200
-      --poll=1000"
+      --poll=2000"
 
     depends_on:
       - backend
 
+    mem_limit: 1536m
+    cpus: 2
+    logging: *logging
     restart: unless-stopped
 
   backend:
@@ -58,17 +71,24 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3075
-      CHOKIDAR_USEPOLLING: "true"
+      # En Windows los cambios de archivos no llegan al contenedor: tsc --watch revisa por sondeo
+      # (más seguido los archivos que cambian, menos los que no).
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: DynamicPriorityPolling
       # host.docker.internal también resuelve a IPv6; se fuerza IPv4 para llegar al puerto publicado.
-      NODE_OPTIONS: "--dns-result-order=ipv4first"
+      NODE_OPTIONS: "--dns-result-order=ipv4first --max-old-space-size=768"
 
     command: >
-      sh -c "npm install &&
+      sh -c "npm install --prefer-offline --no-audit --no-fund &&
       npm run start:dev"
 
     depends_on:
       - mailpit
 
+    # Incluye margen para el Chromium que genera los PDF.
+    mem_limit: 1536m
+    cpus: 2
+    logging: *logging
     restart: unless-stopped
 
   # Buzón de pruebas: captura los correos de desarrollo (web en http://localhost:8026).
@@ -78,6 +98,9 @@ services:
     container_name: sideclaranet-mailpit
     ports:
       - "8026:8025"
+    mem_limit: 128m
+    cpus: 0.5
+    logging: *logging
     restart: unless-stopped
 
 volumes:
