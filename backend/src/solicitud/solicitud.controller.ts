@@ -29,14 +29,17 @@ export class SolicitudController {
   @HttpCode(HttpStatus.CREATED)
   async solicitar(@Body() dto: SolicitudDto, @Req() req: Request) {
     const ip = req.ip;
-    // 429 si la IP o el correo ya agotaron sus intentos fallidos.
-    this.limite.verificar(ip, dto.email);
+    // 429 si la IP o el correo ya agotaron sus intentos fallidos. El intento se cuenta desde
+    // ahora y solo se descuenta si no resulta ser un fallo.
+    const liberar = this.limite.reservar(ip, dto.email);
     try {
-      return await this.solicitudService.solicitar(dto.email);
+      const respuesta = await this.solicitudService.solicitar(dto.email);
+      liberar();
+      return respuesta;
     } catch (error) {
       // Correo o declaración que no existen cuentan como intento fallido.
       const estado = (error as { getStatus?: () => number }).getStatus?.();
-      if (estado === 404) this.limite.registrarFallo(ip, dto.email);
+      if (estado !== 404) liberar();
       throw error;
     }
   }

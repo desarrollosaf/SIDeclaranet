@@ -33,8 +33,8 @@ export class ContrasenaController {
   @Post('olvide')
   @HttpCode(HttpStatus.OK)
   async olvide(@Body() dto: OlvideDto, @Req() req: Request) {
-    this.limiteOlvide.verificar(req.ip, dto.email);
-    this.limiteOlvide.registrarFallo(req.ip, dto.email);
+    // Nunca se libera: toda solicitud cuenta.
+    this.limiteOlvide.reservar(req.ip, dto.email);
     return this.servicio.solicitar(dto.email);
   }
 
@@ -56,18 +56,18 @@ export class ContrasenaController {
   async cambiar(@Body() dto: CambiarDto, @Req() req: Request) {
     const usuario = req['user'] as JwtPayload;
     const clave = String(usuario.sub);
-    this.limiteCambio.verificar(req.ip, clave);
+    const liberar = this.limiteCambio.reservar(req.ip, clave);
     try {
       const respuesta = await this.servicio.cambiar(
         usuario.sub,
         dto.actual,
         dto.password,
       );
+      liberar();
       this.limiteCambio.reiniciar(clave);
       return respuesta;
     } catch (error) {
-      if (error instanceof BadRequestException)
-        this.limiteCambio.registrarFallo(req.ip, clave);
+      if (!(error instanceof BadRequestException)) liberar();
       throw error;
     }
   }

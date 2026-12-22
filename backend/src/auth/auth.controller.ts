@@ -26,19 +26,19 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto, @Req() req: Request) {
     const ip = req.ip;
-    // 429 si la IP o el correo ya agotaron sus intentos fallidos.
-    this.limite.verificar(ip, loginDto.email);
+    // 429 si la IP o el correo ya agotaron sus intentos fallidos. El intento se cuenta desde
+    // ahora y solo se descuenta si no resulta ser un fallo.
+    const liberar = this.limite.reservar(ip, loginDto.email);
     try {
       const respuesta = await this.authService.login(
         loginDto.email,
         loginDto.password,
       );
+      liberar();
       this.limite.reiniciar(loginDto.email);
       return respuesta;
     } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        this.limite.registrarFallo(ip, loginDto.email);
-      }
+      if (!(error instanceof UnauthorizedException)) liberar();
       throw error;
     }
   }

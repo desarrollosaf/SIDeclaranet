@@ -10,17 +10,16 @@ describe('ContrasenaController', () => {
     restablecer: jest.fn(),
     cambiar: jest.fn(),
   };
-  const limiteOlvide = { verificar: jest.fn(), registrarFallo: jest.fn() };
-  const limiteCambio = {
-    verificar: jest.fn(),
-    registrarFallo: jest.fn(),
-    reiniciar: jest.fn(),
-  };
+  const liberar = jest.fn();
+  const limiteOlvide = { reservar: jest.fn() };
+  const limiteCambio = { reservar: jest.fn(), reiniciar: jest.fn() };
   const req = { ip: '10.0.0.1', user: { sub: 9 } } as unknown as Request;
   let controlador: ContrasenaController;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    limiteOlvide.reservar.mockReturnValue(liberar);
+    limiteCambio.reservar.mockReturnValue(liberar);
     controlador = new ContrasenaController(
       servicio as unknown as ContrasenaService,
       limiteOlvide as never,
@@ -31,16 +30,13 @@ describe('ContrasenaController', () => {
   it('olvide: revisa el límite, cuenta la solicitud y llama al servicio', async () => {
     servicio.solicitar.mockResolvedValue({ mensaje: 'ok' });
     await controlador.olvide({ email: 'a@b.mx' }, req);
-    expect(limiteOlvide.verificar).toHaveBeenCalledWith('10.0.0.1', 'a@b.mx');
-    expect(limiteOlvide.registrarFallo).toHaveBeenCalledWith(
-      '10.0.0.1',
-      'a@b.mx',
-    );
+    expect(limiteOlvide.reservar).toHaveBeenCalledWith('10.0.0.1', 'a@b.mx');
+    expect(liberar).not.toHaveBeenCalled();
     expect(servicio.solicitar).toHaveBeenCalledWith('a@b.mx');
   });
 
   it('olvide: con el límite agotado no llama al servicio', async () => {
-    limiteOlvide.verificar.mockImplementationOnce(() => {
+    limiteOlvide.reservar.mockImplementationOnce(() => {
       throw new HttpException('x', 429);
     });
     await expect(
@@ -65,6 +61,7 @@ describe('ContrasenaController', () => {
       req,
     );
     expect(servicio.cambiar).toHaveBeenCalledWith(9, 'a', 'nueva1234');
+    expect(liberar).toHaveBeenCalled();
     expect(limiteCambio.reiniciar).toHaveBeenCalledWith('9');
   });
 
@@ -76,6 +73,18 @@ describe('ContrasenaController', () => {
         req,
       ),
     ).rejects.toThrow();
-    expect(limiteCambio.registrarFallo).toHaveBeenCalledWith('10.0.0.1', '9');
+    expect(limiteCambio.reservar).toHaveBeenCalledWith('10.0.0.1', '9');
+    expect(liberar).not.toHaveBeenCalled();
+  });
+
+  it('cambiar no cuenta como fallo otros errores', async () => {
+    servicio.cambiar.mockRejectedValue(new HttpException('x', 503));
+    await expect(
+      controlador.cambiar(
+        { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
+        req,
+      ),
+    ).rejects.toThrow();
+    expect(liberar).toHaveBeenCalled();
   });
 });

@@ -43,16 +43,17 @@ export class RegistroController {
   @HttpCode(HttpStatus.CREATED)
   async registrar(@Body() dto: RegistroDto, @Req() req: Request) {
     const ip = req.ip;
-    // 429 si la IP o el correo ya agotaron sus intentos fallidos.
-    this.limite.verificar(ip, dto.email);
+    // 429 si la IP o el correo ya agotaron sus intentos fallidos. El intento se cuenta desde
+    // ahora y solo se descuenta si no resulta ser un fallo.
+    const liberar = this.limite.reservar(ip, dto.email);
     try {
-      return await this.registroService.registrar(dto);
+      const respuesta = await this.registroService.registrar(dto);
+      liberar();
+      return respuesta;
     } catch (error) {
       // Datos que no coinciden o cuenta/correo repetidos cuentan como intento fallido.
       const estado = (error as { getStatus?: () => number }).getStatus?.();
-      if (estado === 422 || estado === 409) {
-        this.limite.registrarFallo(ip, dto.email);
-      }
+      if (estado !== 422 && estado !== 409) liberar();
       throw error;
     }
   }

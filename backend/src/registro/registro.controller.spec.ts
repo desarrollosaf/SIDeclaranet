@@ -10,13 +10,15 @@ import { RegistroService } from './registro.service';
 
 describe('RegistroController', () => {
   const servicio = { registrar: jest.fn() };
-  const limite = { verificar: jest.fn(), registrarFallo: jest.fn() };
+  const liberar = jest.fn();
+  const limite = { reservar: jest.fn() };
   const dto = { email: 'ana@correo.com' } as RegistroDto;
   const req = { ip: '10.0.0.1' } as Request;
   let controlador: RegistroController;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    limite.reservar.mockReturnValue(liberar);
     controlador = new RegistroController(
       servicio as unknown as RegistroService,
       limite as never,
@@ -28,8 +30,8 @@ describe('RegistroController', () => {
     await expect(controlador.registrar(dto, req)).resolves.toEqual({
       mensaje: 'ok',
     });
-    expect(limite.verificar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
-    expect(limite.registrarFallo).not.toHaveBeenCalled();
+    expect(limite.reservar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
+    expect(liberar).toHaveBeenCalled();
   });
 
   it.each([new UnprocessableEntityException('x'), new ConflictException('x')])(
@@ -37,16 +39,17 @@ describe('RegistroController', () => {
     async (error) => {
       servicio.registrar.mockRejectedValue(error);
       await expect(controlador.registrar(dto, req)).rejects.toBe(error);
-      expect(limite.registrarFallo).toHaveBeenCalledWith(
+      expect(limite.reservar).toHaveBeenCalledWith(
         '10.0.0.1',
         'ana@correo.com',
       );
+      expect(liberar).not.toHaveBeenCalled();
     },
   );
 
   it('no cuenta como fallo otros errores', async () => {
     servicio.registrar.mockRejectedValue(new HttpException('x', 500));
     await expect(controlador.registrar(dto, req)).rejects.toThrow();
-    expect(limite.registrarFallo).not.toHaveBeenCalled();
+    expect(liberar).toHaveBeenCalled();
   });
 });

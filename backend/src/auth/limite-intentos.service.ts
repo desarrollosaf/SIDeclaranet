@@ -76,6 +76,32 @@ export class LimiteIntentosService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * Verifica y cuenta el intento en el mismo paso, sin `await` en medio: así las peticiones
+   * simultáneas no pasan todas antes de que se registre el primer fallo. Devuelve `liberar()`,
+   * que descuenta ese intento (y solo ese) cuando resulta que no debía contar.
+   */
+  reservar(
+    ip: string | undefined,
+    email: string,
+    ahora = Date.now(),
+  ): () => void {
+    this.verificar(ip, email, ahora);
+    this.registrarFallo(ip, email, ahora);
+    let liberado = false;
+    return () => {
+      if (liberado) return;
+      liberado = true;
+      for (const clave of this.claves(ip, email)) {
+        const lista = this.fallos.get(clave);
+        const i = lista ? lista.lastIndexOf(ahora) : -1;
+        if (!lista || i < 0) continue;
+        lista.splice(i, 1);
+        if (lista.length === 0) this.fallos.delete(clave);
+      }
+    };
+  }
+
   /** Inicio de sesión correcto: se olvidan los fallos del correo. */
   reiniciar(email: string): void {
     this.fallos.delete(this.claveEmail(email));

@@ -62,6 +62,28 @@ describe('LimiteIntentosService', () => {
     expect(() => s.verificar('3.3.3.3', 'a@x.com')).not.toThrow();
   });
 
+  it('reservar cuenta el intento de inmediato y liberar quita solo ese', () => {
+    const s = crear({ LOGIN_MAX_INTENTOS: '2' });
+    const primera = s.reservar('1.1.1.1', 'a@x.com', 1000);
+    s.reservar('1.1.1.1', 'a@x.com', 1000);
+    expect(() => s.reservar('1.1.1.1', 'a@x.com', 1000)).toThrow(HttpException);
+
+    primera();
+    primera(); // repetirlo no descuenta otro intento
+    s.reservar('1.1.1.1', 'a@x.com', 1000);
+    expect(() => s.verificar('1.1.1.1', 'a@x.com', 1000)).toThrow(
+      HttpException,
+    );
+  });
+
+  it('liberar borra las claves que quedan vacías', () => {
+    const s = crear();
+    const liberar = s.reservar('1.1.1.1', 'a@x.com');
+    expect(s.tamano).toBe(2);
+    liberar();
+    expect(s.tamano).toBe(0);
+  });
+
   it('limpiar borra las claves vencidas para no crecer sin límite', () => {
     const s = crear();
     s.registrarFallo('1.1.1.1', 'a@x.com', 0);

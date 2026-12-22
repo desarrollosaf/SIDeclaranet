@@ -5,13 +5,15 @@ import { SolicitudService } from './solicitud.service';
 
 describe('SolicitudController', () => {
   const servicio = { solicitar: jest.fn(), detalle: jest.fn(), pdf: jest.fn() };
-  const limite = { verificar: jest.fn(), registrarFallo: jest.fn() };
+  const liberar = jest.fn();
+  const limite = { reservar: jest.fn() };
   const dto = { email: 'ana@correo.com' };
   const req = { ip: '10.0.0.1' } as Request;
   let controlador: SolicitudController;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    limite.reservar.mockReturnValue(liberar);
     controlador = new SolicitudController(
       servicio as unknown as SolicitudService,
       limite as never,
@@ -23,29 +25,27 @@ describe('SolicitudController', () => {
     await expect(controlador.solicitar(dto, req)).resolves.toEqual({
       mensaje: 'ok',
     });
-    expect(limite.verificar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
+    expect(limite.reservar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
     expect(servicio.solicitar).toHaveBeenCalledWith('ana@correo.com');
-    expect(limite.registrarFallo).not.toHaveBeenCalled();
+    expect(liberar).toHaveBeenCalled();
   });
 
   it('cuenta como fallo un 404', async () => {
     const error = new NotFoundException('x');
     servicio.solicitar.mockRejectedValue(error);
     await expect(controlador.solicitar(dto, req)).rejects.toBe(error);
-    expect(limite.registrarFallo).toHaveBeenCalledWith(
-      '10.0.0.1',
-      'ana@correo.com',
-    );
+    expect(limite.reservar).toHaveBeenCalledWith('10.0.0.1', 'ana@correo.com');
+    expect(liberar).not.toHaveBeenCalled();
   });
 
   it('no cuenta como fallo otros errores', async () => {
     servicio.solicitar.mockRejectedValue(new HttpException('x', 500));
     await expect(controlador.solicitar(dto, req)).rejects.toThrow();
-    expect(limite.registrarFallo).not.toHaveBeenCalled();
+    expect(liberar).toHaveBeenCalled();
   });
 
   it('no llama al servicio si el límite de intentos se agotó', async () => {
-    limite.verificar.mockImplementation(() => {
+    limite.reservar.mockImplementationOnce(() => {
       throw new HttpException('demasiados', 429);
     });
     await expect(controlador.solicitar(dto, req)).rejects.toThrow('demasiados');
