@@ -97,7 +97,8 @@ services:
     image: axllent/mailpit:v1.34.1
     container_name: sideclaranet-mailpit
     ports:
-      - "8026:8025"
+      # Solo desde este equipo: muestra los correos (con sus enlaces) sin pedir contraseña.
+      - "127.0.0.1:8026:8025"
     mem_limit: 128m
     cpus: 0.5
     logging: *logging

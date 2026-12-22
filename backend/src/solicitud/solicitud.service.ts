@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { SolicitudDeclaracionReporte } from '../database/models/solicitud-declaracion-reporte.model';
@@ -32,7 +33,7 @@ const ESTATUS_ENVIADA = 3;
 
 export interface RespuestaSolicitud {
   mensaje: string;
-  /** Solo fuera de producción: como no se envía correo, el enlace se devuelve para probar. */
+  /** Solo para probar, con ENLACE_EN_RESPUESTA=true y fuera de producción. */
   enlaceDesarrollo?: string;
 }
 
@@ -114,8 +115,7 @@ export class SolicitudService {
     this.logger.log(`Enlace de declaración generado para ${email}`);
 
     const respuesta: RespuestaSolicitud = { mensaje: MENSAJE_ENLACE_ENVIADO };
-    if (process.env.NODE_ENV !== 'production')
-      respuesta.enlaceDesarrollo = enlace;
+    if (enlaceEnRespuesta()) respuesta.enlaceDesarrollo = enlace;
     return respuesta;
   }
 

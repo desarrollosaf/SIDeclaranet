@@ -25,7 +25,7 @@ const argumento = <T>(fn: jest.Mock, i = 0): T =>
   (fn.mock.calls as unknown[][])[i][0] as T;
 
 describe('ContrasenaService', () => {
-  const entorno = process.env.NODE_ENV;
+  const entorno = { ...process.env };
   const userModel = {
     findOne: jest.fn(),
     findByPk: jest.fn(),
@@ -44,6 +44,7 @@ describe('ContrasenaService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    delete process.env.ENLACE_EN_RESPUESTA;
     valores = {
       FRONTEND_URL: 'http://front.local/',
       CONTRASENA_ACTUALIZAR_USERS: 'true',
@@ -60,7 +61,7 @@ describe('ContrasenaService', () => {
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = entorno;
+    process.env = { ...entorno };
   });
 
   describe('solicitar', () => {
@@ -75,6 +76,7 @@ describe('ContrasenaService', () => {
 
     it('invalida enlaces previos, guarda solo el hash y manda el correo', async () => {
       process.env.NODE_ENV = 'development';
+      process.env.ENLACE_EN_RESPUESTA = 'true';
       userModel.findOne.mockResolvedValue({
         id: 9,
         email: 'ana@correo.com',
@@ -107,8 +109,21 @@ describe('ContrasenaService', () => {
       expect(mensaje.html).toContain(token);
     });
 
+    it('sin ENLACE_EN_RESPUESTA no devuelve el enlace, aun en desarrollo', async () => {
+      process.env.NODE_ENV = 'development';
+      userModel.findOne.mockResolvedValue({
+        id: 9,
+        email: 'a@b.mx',
+        name: 'a',
+      });
+      const r = await servicio.solicitar('a@b.mx', ahora);
+      expect(r).toEqual({ mensaje: MENSAJE_OLVIDE });
+      expect(correo.enviar).toHaveBeenCalled();
+    });
+
     it('respeta RESTABLECER_VIGENCIA_MINUTOS y no devuelve el enlace en producción', async () => {
       process.env.NODE_ENV = 'production';
+      process.env.ENLACE_EN_RESPUESTA = 'true';
       valores.RESTABLECER_VIGENCIA_MINUTOS = '15';
       userModel.findOne.mockResolvedValue({
         id: 9,

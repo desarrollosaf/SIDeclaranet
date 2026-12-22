@@ -22,7 +22,7 @@ import {
 
 describe('SolicitudService', () => {
   let service: SolicitudService;
-  const entorno = process.env.NODE_ENV;
+  const entorno = { ...process.env };
 
   const servidorModel = { findOne: jest.fn(), findByPk: jest.fn() };
   const declaracionModel = { findOne: jest.fn(), findByPk: jest.fn() };
@@ -34,6 +34,7 @@ describe('SolicitudService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    delete process.env.ENLACE_EN_RESPUESTA;
     const modulo = await Test.createTestingModule({
       providers: [
         SolicitudService,
@@ -70,7 +71,7 @@ describe('SolicitudService', () => {
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = entorno;
+    process.env = { ...entorno };
   });
 
   describe('solicitar', () => {
@@ -94,8 +95,9 @@ describe('SolicitudService', () => {
       expect(reporteModel.create).not.toHaveBeenCalled();
     });
 
-    it('guarda el token, registra la solicitud y devuelve el enlace en desarrollo', async () => {
+    it('guarda el token, registra la solicitud y devuelve el enlace si se pide', async () => {
       process.env.NODE_ENV = 'development';
+      process.env.ENLACE_EN_RESPUESTA = 'true';
       const respuesta = await service.solicitar('ana@correo.com');
       expect(servidorModel.findOne).toHaveBeenCalledWith(
         expect.objectContaining({ where: { cPersonal: 'ana@correo.com' } }),
@@ -125,8 +127,15 @@ describe('SolicitudService', () => {
       expect(correo.enviar).not.toHaveBeenCalled();
     });
 
-    it('no devuelve el enlace en producción', async () => {
+    it('sin ENLACE_EN_RESPUESTA no devuelve el enlace, aun en desarrollo', async () => {
+      process.env.NODE_ENV = 'development';
+      const respuesta = await service.solicitar('ana@correo.com');
+      expect(respuesta).toEqual({ mensaje: MENSAJE_ENLACE_ENVIADO });
+    });
+
+    it('no devuelve el enlace en producción, aunque se pida', async () => {
       process.env.NODE_ENV = 'production';
+      process.env.ENLACE_EN_RESPUESTA = 'true';
       const respuesta = await service.solicitar('ana@correo.com');
       expect(respuesta).toEqual({ mensaje: MENSAJE_ENLACE_ENVIADO });
       expect(respuesta).not.toHaveProperty('enlaceDesarrollo');

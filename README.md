@@ -33,6 +33,7 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_SECURE` | Correo saliente (SMTP) |
 | `ENVIOS_HABILITADOS`, `CORREO_CAPTURA_HOST` | Solo `true` envía correos; si no, se capturan en Mailpit o en el log |
 | `RESTABLECER_VIGENCIA_MINUTOS`, `CONTRASENA_ACTUALIZAR_USERS` | Enlace de "Olvidé mi contraseña" y permiso para escribir `users.password` (vacío = apagado) |
+| `ENLACE_EN_RESPUESTA` | Solo para pruebas: `true` devuelve en la respuesta el enlace del correo (da acceso a la declaración o cuenta de otra persona). Vacío = apagado, el enlace se ve en Mailpit; en producción nunca se devuelve |
 | `FECHA_LIMITE_MODIFICACION` | Fecha desde la que se envía una modificación y se ve su PDF (vacía = sin límite) |
 | `API_SERVICIO_TOKEN` | Token de la API que consultan servidores-publicos y SIMCG (vacío = apagada) |
 

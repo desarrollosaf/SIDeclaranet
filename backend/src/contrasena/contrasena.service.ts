@@ -11,6 +11,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
+import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { RestablecimientoContrasena } from '../database/models/restablecimiento-contrasena.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { User } from '../database/models/user.model';
@@ -37,7 +38,7 @@ const VIGENCIA_PREDETERMINADA_MIN = 60;
 
 export interface RespuestaOlvide {
   mensaje: string;
-  /** Solo fuera de producción, para probar sin correo real. */
+  /** Solo para probar, con ENLACE_EN_RESPUESTA=true y fuera de producción. */
   enlaceDesarrollo?: string;
 }
 
@@ -134,8 +135,7 @@ export class ContrasenaService {
       }),
     });
 
-    if (process.env.NODE_ENV !== 'production')
-      respuesta.enlaceDesarrollo = enlace;
+    if (enlaceEnRespuesta()) respuesta.enlaceDesarrollo = enlace;
     return respuesta;
   }
 
