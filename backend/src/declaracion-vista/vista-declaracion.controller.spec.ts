@@ -20,19 +20,23 @@ describe('VistaDeclaracionController', () => {
     jest.resetAllMocks();
     acceso.obtenerEditable.mockResolvedValue({ id: 5, servidorPublicoId: 9 });
     pdf.generarHtml.mockResolvedValue({
-      html: '<!doctype html><html><body><p>datos</p></body></html>',
+      html: '<!doctype html><html><head></head><body><p>datos</p></body></html>',
       intereses: false,
     });
     plantillas.imagenBase64.mockReturnValue('data:img');
   });
 
-  it('devuelve el HTML de la declaración propia con el encabezado dentro de body', async () => {
+  it('presenta el previo como hoja A4 con el encabezado y los estilos dentro', async () => {
     const html = await controlador.vista(5, req);
     expect(acceso.obtenerEditable).toHaveBeenCalledWith(5, 7);
     expect(pdf.generarHtml).toHaveBeenCalledWith(9, 5);
     expect(plantillas.imagenBase64).toHaveBeenCalledWith('encabezado.jpg');
-    expect(html).toContain('<body><img src="data:img"');
-    expect(html).toContain('<p>datos</p></body>');
+    // La hoja envuelve el contenido y el encabezado va dentro, en su posición del PDF.
+    expect(html).toContain('<body><div class="hoja">');
+    expect(html).toContain('<div class="hoja-enc"><img src="data:img"');
+    expect(html).toContain('.hoja{');
+    // El contenido original queda dentro de la hoja.
+    expect(html).toContain('<p>datos</p></div></body>');
   });
 
   it.each([new NotFoundException(), new ConflictException()])(
