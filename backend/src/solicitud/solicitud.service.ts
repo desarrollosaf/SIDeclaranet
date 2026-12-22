@@ -1,15 +1,18 @@
 import {
+  ConflictException,
   GoneException,
   Injectable,
   Logger,
-  NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
 import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { SolicitudDeclaracionReporte } from '../database/models/solicitud-declaracion-reporte.model';
 import { TipoMovimiento } from '../database/models/tipo-movimiento.model';
+import { antesDeFechaLimite } from '../declaracion/fecha-limite-modificacion';
+import { mensajeFechaLimite } from '../declaraciones-pdf/declaracion-pdf.controller';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import { CorreoService } from '../documentos/correo.service';
 import { plantillaCorreo } from '../documentos/correo-plantilla';
@@ -18,15 +21,11 @@ import {
   VIGENCIA_TOKEN_MS,
 } from './almacen-tokens.service';
 
-export const MENSAJE_SIN_SERVIDOR =
-  'No se encontró información con el correo ingresado. Verifica la información proporcionada.';
-export const MENSAJE_SIN_DECLARACION =
-  'No se encontraron declaraciones enviadas. Consulta con tu administrador.';
 export const MENSAJE_ENLACE_CADUCADO =
   'El enlace ha caducado, solicita uno nuevo.';
 export const ASUNTO_SOLICITUD = 'Token de validación para DeclaraLegis net.';
 export const MENSAJE_ENLACE_ENVIADO =
-  'Se envió un enlace a tu correo electrónico. Revisa tu bandeja de entrada.';
+  'Si el correo está registrado y tiene una declaración enviada, recibirás un enlace en unos minutos. Revisa tu bandeja de entrada.';
 
 // Estatus "Enviada" del catálogo de estatus de declaración.
 const ESTATUS_ENVIADA = 3;
@@ -60,19 +59,49 @@ export class SolicitudService {
     private readonly tokens: AlmacenTokensService,
     private readonly correo: CorreoService,
     private readonly declaracionPdf: DeclaracionPdfService,
+    private readonly config: ConfigService,
   ) {}
+
+  /**
+   * Responde siempre lo mismo, exista o no el correo, para no revelar quién está
+   * registrado. El enlace se genera en segundo plano para que el tiempo de respuesta
+   * tampoco lo delate; solo en pruebas (enlaceEnRespuesta) se espera para devolverlo.
+   */
+  async solicitar(email: string): Promise<RespuestaSolicitud> {
+    const trabajo = this.generarEnlace(email).catch((error: unknown) => {
+      const detalle =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      // El error del correo puede traer la dirección del destinatario.
+      this.logger.error(
+        'No se pudo generar el enlace de declaración',
+        detalle.split(email).join('<correo>'),
+      );
+      return null;
+    });
+
+    const respuesta: RespuestaSolicitud = { mensaje: MENSAJE_ENLACE_ENVIADO };
+    if (enlaceEnRespuesta()) {
+      const enlace = await trabajo;
+      if (enlace) respuesta.enlaceDesarrollo = enlace;
+    }
+    return respuesta;
+  }
 
   /**
    * Busca al servidor por su correo personal y su última declaración enviada, genera un
    * enlace temporal, registra la solicitud y manda el enlace por correo (con
-   * ENVIOS_HABILITADOS apagado el correo solo se registra o va a Mailpit).
+   * ENVIOS_HABILITADOS apagado el correo solo se registra o va a Mailpit). Devuelve null
+   * si no hay a quién mandarlo.
    */
-  async solicitar(email: string): Promise<RespuestaSolicitud> {
+  private async generarEnlace(email: string): Promise<string | null> {
     const servidor = await this.servidorModel.findOne({
       attributes: ['id', 'nombre', 'primerApellido', 'segundoApellido'],
       where: { cPersonal: email },
     });
-    if (!servidor) throw new NotFoundException(MENSAJE_SIN_SERVIDOR);
+    if (!servidor) {
+      this.logger.log('Solicitud sin enlace: el correo no está registrado');
+      return null;
+    }
 
     const declaracion = await this.declaracionModel.findOne({
       attributes: ['id'],
@@ -82,7 +111,12 @@ export class SolicitudService {
       },
       order: [['updatedAt', 'DESC']],
     });
-    if (!declaracion) throw new NotFoundException(MENSAJE_SIN_DECLARACION);
+    if (!declaracion) {
+      this.logger.log(
+        `Solicitud sin enlace: el servidor ${servidor.id} no tiene declaración enviada`,
+      );
+      return null;
+    }
 
     const token = this.tokens.crear(declaracion.id, servidor.id);
     await this.reporteModel.create({ declaracionId: declaracion.id });
@@ -113,13 +147,13 @@ export class SolicitudService {
       }),
     });
     this.logger.log(`Enlace de declaración generado para ${email}`);
-
-    const respuesta: RespuestaSolicitud = { mensaje: MENSAJE_ENLACE_ENVIADO };
-    if (enlaceEnRespuesta()) respuesta.enlaceDesarrollo = enlace;
-    return respuesta;
+    return enlace;
   }
 
-  /** Datos de la declaración ligada a un enlace vigente. 410 si no existe o caducó. */
+  /**
+   * Datos de la declaración ligada a un enlace vigente. 410 si no existe o caducó; 409 si
+   * es una modificación y todavía no llega la fecha límite.
+   */
   async detalle(token: string): Promise<DetalleSolicitud> {
     const datos = this.tokens.obtener(token);
     if (!datos) throw new GoneException(MENSAJE_ENLACE_CADUCADO);
@@ -129,6 +163,7 @@ export class SolicitudService {
       { attributes: ['id', 'tipoMovimientoId', 'fechaDeclaracion'] },
     );
     if (!declaracion) throw new GoneException(MENSAJE_ENLACE_CADUCADO);
+    this.exigirFechaLimite(declaracion.tipoMovimientoId);
 
     const servidor = await this.servidorModel.findByPk(
       datos.servidorPublicoId,
@@ -161,13 +196,27 @@ export class SolicitudService {
     };
   }
 
-  /** PDF de la declaración ligada a un enlace vigente. 410 si no existe o caducó. */
+  /** PDF de la declaración ligada a un enlace vigente. Mismos errores que `detalle`. */
   async pdf(token: string): Promise<Buffer> {
     const datos = this.tokens.obtener(token);
     if (!datos) throw new GoneException(MENSAJE_ENLACE_CADUCADO);
+    const declaracion = await this.declaracionModel.findByPk(
+      datos.declaracionId,
+      { attributes: ['id', 'tipoMovimientoId'] },
+    );
+    if (!declaracion) throw new GoneException(MENSAJE_ENLACE_CADUCADO);
+    this.exigirFechaLimite(declaracion.tipoMovimientoId);
     return this.declaracionPdf.generar(
       datos.servidorPublicoId,
       datos.declaracionId,
     );
+  }
+
+  /** La misma regla de fecha límite que el PDF del declarante con sesión. */
+  private exigirFechaLimite(tipoMovimientoId: number | null | undefined) {
+    const fecha = this.config.get<string | null>('modificacion.fechaLimite');
+    if (fecha && antesDeFechaLimite(tipoMovimientoId, fecha)) {
+      throw new ConflictException(mensajeFechaLimite(fecha));
+    }
   }
 }

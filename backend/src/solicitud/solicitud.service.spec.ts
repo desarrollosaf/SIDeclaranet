@@ -1,10 +1,12 @@
-import { GoneException, NotFoundException } from '@nestjs/common';
+import { ConflictException, GoneException, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { SolicitudDeclaracionReporte } from '../database/models/solicitud-declaracion-reporte.model';
 import { TipoMovimiento } from '../database/models/tipo-movimiento.model';
+import { TIPO_MOVIMIENTO } from '../declaracion/constantes';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import {
   CorreoService,
@@ -15,8 +17,6 @@ import {
   ASUNTO_SOLICITUD,
   MENSAJE_ENLACE_CADUCADO,
   MENSAJE_ENLACE_ENVIADO,
-  MENSAJE_SIN_DECLARACION,
-  MENSAJE_SIN_SERVIDOR,
   SolicitudService,
 } from './solicitud.service';
 
@@ -31,6 +31,10 @@ describe('SolicitudService', () => {
   const tokens = { crear: jest.fn(), obtener: jest.fn() };
   const correo = { enviar: jest.fn() };
   const declaracionPdf = { generar: jest.fn() };
+  const config = { get: jest.fn() };
+
+  // Deja terminar el trabajo que `solicitar` lanza en segundo plano.
+  const segundoPlano = () => new Promise((listo) => setImmediate(listo));
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -54,6 +58,7 @@ describe('SolicitudService', () => {
         { provide: AlmacenTokensService, useValue: tokens },
         { provide: CorreoService, useValue: correo },
         { provide: DeclaracionPdfService, useValue: declaracionPdf },
+        { provide: ConfigService, useValue: config },
       ],
     }).compile();
     service = modulo.get(SolicitudService);
@@ -67,6 +72,7 @@ describe('SolicitudService', () => {
     correo.enviar.mockResolvedValue({ simulado: true });
     declaracionModel.findOne.mockResolvedValue({ id: 77 });
     tokens.crear.mockReturnValue('tok123');
+    config.get.mockReturnValue(null);
     reporteModel.create.mockResolvedValue({});
   });
 
@@ -75,24 +81,72 @@ describe('SolicitudService', () => {
   });
 
   describe('solicitar', () => {
-    it('lanza 404 si no hay servidor con ese correo', async () => {
-      servidorModel.findOne.mockResolvedValue(null);
-      const intento = service.solicitar('ana@correo.com');
-      await expect(intento).rejects.toBeInstanceOf(NotFoundException);
-      await expect(intento).rejects.toThrow(
-        'No se encontró información con el correo ingresado. Verifica la información proporcionada.',
-      );
-      expect(MENSAJE_SIN_SERVIDOR).toContain('No se encontró información');
-      expect(reporteModel.create).not.toHaveBeenCalled();
+    const casos: [string, () => void][] = [
+      [
+        'el correo no existe',
+        () => servidorModel.findOne.mockResolvedValue(null),
+      ],
+      [
+        'no hay declaración enviada',
+        () => declaracionModel.findOne.mockResolvedValue(null),
+      ],
+      ['todo es válido', () => undefined],
+      [
+        'falla el correo',
+        () => correo.enviar.mockRejectedValue(new Error('SMTP caído')),
+      ],
+      [
+        'falla la base',
+        () => servidorModel.findOne.mockRejectedValue(new Error('sin base')),
+      ],
+    ];
+
+    it.each(casos)('responde lo mismo cuando %s', async (_caso, preparar) => {
+      preparar();
+      await expect(service.solicitar('ana@correo.com')).resolves.toEqual({
+        mensaje: MENSAJE_ENLACE_ENVIADO,
+      });
+      await segundoPlano();
     });
 
-    it('lanza 404 si no hay declaración enviada', async () => {
-      declaracionModel.findOne.mockResolvedValue(null);
-      const intento = service.solicitar('ana@correo.com');
-      await expect(intento).rejects.toBeInstanceOf(NotFoundException);
-      await expect(intento).rejects.toThrow(MENSAJE_SIN_DECLARACION);
-      expect(tokens.crear).not.toHaveBeenCalled();
-      expect(reporteModel.create).not.toHaveBeenCalled();
+    it.each(casos.slice(0, 2))(
+      'no genera token, reporte ni correo cuando %s',
+      async (_caso, preparar) => {
+        preparar();
+        await service.solicitar('ana@correo.com');
+        await segundoPlano();
+        expect(tokens.crear).not.toHaveBeenCalled();
+        expect(reporteModel.create).not.toHaveBeenCalled();
+        expect(correo.enviar).not.toHaveBeenCalled();
+      },
+    );
+
+    it('responde sin esperar a que salga el correo', async () => {
+      correo.enviar.mockReturnValue(new Promise(() => undefined));
+      await expect(service.solicitar('ana@correo.com')).resolves.toEqual({
+        mensaje: MENSAJE_ENLACE_ENVIADO,
+      });
+      await segundoPlano();
+      expect(correo.enviar).toHaveBeenCalledTimes(1);
+    });
+
+    it('registra el error del correo sin la dirección', async () => {
+      const error = jest.spyOn(Logger.prototype, 'error');
+      correo.enviar.mockRejectedValue(new Error('rechazado ana@correo.com'));
+      await service.solicitar('ana@correo.com');
+      await segundoPlano();
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(error.mock.calls)).not.toContain('ana@correo.com');
+      error.mockRestore();
+    });
+
+    it('con ENLACE_EN_RESPUESTA, un fallo da el mensaje común', async () => {
+      process.env.NODE_ENV = 'development';
+      process.env.ENLACE_EN_RESPUESTA = 'true';
+      correo.enviar.mockRejectedValue(new Error('SMTP caído'));
+      await expect(service.solicitar('ana@correo.com')).resolves.toEqual({
+        mensaje: MENSAJE_ENLACE_ENVIADO,
+      });
     });
 
     it('guarda el token, registra la solicitud y devuelve el enlace si se pide', async () => {
@@ -110,6 +164,7 @@ describe('SolicitudService', () => {
 
     it('manda el enlace por correo al correo personal', async () => {
       await service.solicitar('ana@correo.com');
+      await segundoPlano();
       expect(correo.enviar).toHaveBeenCalledTimes(1);
       const mensaje = (
         correo.enviar.mock.calls as unknown[][]
@@ -119,12 +174,6 @@ describe('SolicitudService', () => {
       expect(mensaje.html).toContain('ANA LOPEZ');
       expect(mensaje.html).toMatch(/\/solicitud\/tok123/);
       expect(mensaje.html).toContain('Ver declaración');
-    });
-
-    it('no manda correo si no hay declaración enviada', async () => {
-      declaracionModel.findOne.mockResolvedValue(null);
-      await expect(service.solicitar('ana@correo.com')).rejects.toThrow();
-      expect(correo.enviar).not.toHaveBeenCalled();
     });
 
     it('sin ENLACE_EN_RESPUESTA no devuelve el enlace, aun en desarrollo', async () => {
@@ -213,10 +262,65 @@ describe('SolicitudService', () => {
         declaracionId: 77,
         servidorPublicoId: 5,
       });
+      declaracionModel.findByPk.mockResolvedValue({
+        id: 77,
+        tipoMovimientoId: 1,
+      });
       const buffer = Buffer.from('%PDF');
       declaracionPdf.generar.mockResolvedValue(buffer);
       await expect(service.pdf('ok')).resolves.toBe(buffer);
       expect(declaracionPdf.generar).toHaveBeenCalledWith(5, 77);
+    });
+
+    it('lanza 410 si la declaración ya no existe', async () => {
+      tokens.obtener.mockReturnValue({
+        declaracionId: 77,
+        servidorPublicoId: 5,
+      });
+      declaracionModel.findByPk.mockResolvedValue(null);
+      await expect(service.pdf('ok')).rejects.toBeInstanceOf(GoneException);
+      expect(declaracionPdf.generar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('fecha límite de modificación', () => {
+    const { MODIFICACION } = TIPO_MOVIMIENTO;
+    const preparar = (tipoMovimientoId: number, fecha: string | null) => {
+      tokens.obtener.mockReturnValue({
+        declaracionId: 77,
+        servidorPublicoId: 5,
+      });
+      declaracionModel.findByPk.mockResolvedValue({
+        id: 77,
+        tipoMovimientoId,
+        fechaDeclaracion: null,
+      });
+      config.get.mockReturnValue(fecha);
+      declaracionPdf.generar.mockResolvedValue(Buffer.from('%PDF'));
+    };
+
+    it('detalle y PDF responden 409 antes de la fecha', async () => {
+      preparar(MODIFICACION, '2999-05-01');
+      const mensaje =
+        'Podrá visualizar su declaración a partir del 1 de mayo de 2999';
+      for (const intento of [service.detalle('ok'), service.pdf('ok')]) {
+        await expect(intento).rejects.toBeInstanceOf(ConflictException);
+        await expect(intento).rejects.toThrow(mensaje);
+      }
+      expect(config.get).toHaveBeenCalledWith('modificacion.fechaLimite');
+      expect(declaracionPdf.generar).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['sin fecha límite', MODIFICACION, null],
+      ['después de la fecha', MODIFICACION, '2000-05-01'],
+      ['con otro tipo de movimiento', MODIFICACION + 1, '2999-05-01'],
+    ])('detalle y PDF normales %s', async (_caso, tipo, fecha) => {
+      preparar(tipo, fecha);
+      await expect(service.detalle('ok')).resolves.toMatchObject({
+        declaracionId: 77,
+      });
+      await expect(service.pdf('ok')).resolves.toBeInstanceOf(Buffer);
     });
   });
 });

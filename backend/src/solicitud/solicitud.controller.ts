@@ -25,23 +25,13 @@ export class SolicitudController {
     @Inject(LIMITE_SOLICITUD) private readonly limite: LimiteIntentosService,
   ) {}
 
+  /** Toda solicitud cuenta para el límite (evita inundar un buzón). */
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async solicitar(@Body() dto: SolicitudDto, @Req() req: Request) {
-    const ip = req.ip;
-    // 429 si la IP o el correo ya agotaron sus intentos fallidos. El intento se cuenta desde
-    // ahora y solo se descuenta si no resulta ser un fallo.
-    const liberar = this.limite.reservar(ip, dto.email);
-    try {
-      const respuesta = await this.solicitudService.solicitar(dto.email);
-      liberar();
-      return respuesta;
-    } catch (error) {
-      // Correo o declaración que no existen cuentan como intento fallido.
-      const estado = (error as { getStatus?: () => number }).getStatus?.();
-      if (estado !== 404) liberar();
-      throw error;
-    }
+    // Nunca se libera: toda solicitud cuenta.
+    this.limite.reservar(req.ip, dto.email);
+    return this.solicitudService.solicitar(dto.email);
   }
 
   /** PDF de la declaración del enlace (se muestra dentro de la página). */

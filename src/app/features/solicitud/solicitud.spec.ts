@@ -72,9 +72,9 @@ describe('Solicitud', () => {
   });
 
   it('muestra el mensaje del servidor cuando falla', () => {
-    const mensaje = 'No se encontraron declaraciones enviadas. Consulta con tu administrador.';
+    const mensaje = 'Demasiados intentos. Espera unos minutos e intenta de nuevo.';
     servicio.solicitar.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 404, error: { message: mensaje } })),
+      throwError(() => new HttpErrorResponse({ status: 429, error: { message: mensaje } })),
     );
     const { fixture, componente, form } = crear();
     form.controls['email'].setValue('ana@correo.com');
