@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule, SequelizeModuleOptions } from '@nestjs/sequelize';
+import { BcryptModule } from './common/bcrypt/bcrypt.module';
 import databaseConfig from './config/database.config';
 import authConfig from './config/auth.config';
 import archivosConfig from './config/archivos.config';
@@ -39,6 +40,7 @@ function dialectOptions(config: ConfigService) {
 
 @Module({
   imports: [
+    BcryptModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [
@@ -59,6 +61,7 @@ function dialectOptions(config: ConfigService) {
           dialect: 'mysql',
           ...db,
           dialectOptions: dialectOptions(config),
+          pool: config.get('database.pool'),
           models: [],
           autoLoadModels: true,
           synchronize: false,
@@ -75,6 +78,7 @@ function dialectOptions(config: ConfigService) {
           dialect: 'mysql',
           ...db,
           dialectOptions: dialectOptions(config),
+          pool: config.get('database.pool'),
           models: [],
           autoLoadModels: true,
           synchronize: false,

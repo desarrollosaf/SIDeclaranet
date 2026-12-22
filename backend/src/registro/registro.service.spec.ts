@@ -6,6 +6,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import { UniqueConstraintError } from 'sequelize';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { TipoDependencia } from '../database/models/tipo-dependencia.model';
 import { TipoDepartamento } from '../database/models/tipo-departamento.model';
@@ -69,6 +70,13 @@ describe('RegistroService', () => {
         {
           provide: getModelToken(TipoDepartamento),
           useValue: departamentoModel,
+        },
+        {
+          provide: BcryptService,
+          useValue: {
+            hash: (p: string, c: number) => bcrypt.hash(p, c),
+            compare: (p: string, h: string) => bcrypt.compare(p, h),
+          },
         },
       ],
     }).compile();

@@ -13,7 +13,7 @@ import {
   where,
   WhereOptions,
 } from 'sequelize';
-import * as bcrypt from 'bcryptjs';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { User } from '../database/models/user.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { TipoDependencia } from '../database/models/tipo-dependencia.model';
@@ -50,6 +50,7 @@ export class RegistroService {
     private readonly direccionModel: typeof TipoDireccion,
     @InjectModel(TipoDepartamento)
     private readonly departamentoModel: typeof TipoDepartamento,
+    private readonly bcrypt: BcryptService,
   ) {}
 
   dependencias(): Promise<OpcionCatalogo[]> {
@@ -84,7 +85,7 @@ export class RegistroService {
    */
   async registrar(dto: RegistroDto): Promise<{ mensaje: string }> {
     // El hash se calcula antes de abrir la transacción para no retenerla durante bcrypt.
-    const hash = await bcrypt.hash(dto.password, COSTO_BCRYPT);
+    const hash = await this.bcrypt.hash(dto.password, COSTO_BCRYPT);
 
     await this.sequelize.transaction(async (transaction) => {
       const servidor = await this.servidorModel.findOne({

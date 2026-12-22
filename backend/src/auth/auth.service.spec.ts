@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { ModelHasRole } from '../database/models/model-has-role.model';
 import { User } from '../database/models/user.model';
 import { AuthService } from './auth.service';
@@ -55,6 +56,13 @@ describe('AuthService', () => {
         { provide: getModelToken(ModelHasRole), useValue: modelHasRoleModel },
         { provide: JwtService, useValue: jwtService },
         { provide: ConfigService, useValue: config },
+        {
+          provide: BcryptService,
+          useValue: {
+            hash: (p: string, c: number) => bcrypt.hash(p, c),
+            compare: (p: string, h: string) => bcrypt.compare(p, h),
+          },
+        },
       ],
     }).compile();
     service = modulo.get(AuthService);

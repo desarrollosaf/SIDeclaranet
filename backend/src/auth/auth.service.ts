@@ -4,7 +4,7 @@ import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { QueryTypes } from 'sequelize';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcryptjs';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { User } from '../database/models/user.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import {
@@ -35,6 +35,7 @@ export class AuthService {
     private readonly modelHasRoleModel: typeof ModelHasRole,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly bcrypt: BcryptService,
   ) {}
 
   async login(email: string, password: string) {
@@ -42,7 +43,7 @@ export class AuthService {
 
     // Laravel guarda los hashes como $2y$; bcryptjs los entiende como $2b$.
     const hash = user?.password.replace(/^\$2y\$/, '$2b$') ?? HASH_RELLENO;
-    const passwordValida = await bcrypt.compare(password, hash);
+    const passwordValida = await this.bcrypt.compare(password, hash);
     if (!user || !passwordValida) {
       throw new UnauthorizedException(CREDENCIALES_INVALIDAS);
     }

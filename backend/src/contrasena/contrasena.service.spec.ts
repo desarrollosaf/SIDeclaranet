@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import {
   ASUNTO_RESTABLECER,
   ContrasenaService,
@@ -37,6 +38,11 @@ describe('ContrasenaService', () => {
     findOne: jest.fn(),
   };
   const correo = { enviar: jest.fn() };
+  // Delega en bcryptjs directo (sin workers) para que la prueba no abra hilos.
+  const bcryptService: BcryptService = {
+    hash: (p: string, c: number) => bcrypt.hash(p, c),
+    compare: (p: string, h: string) => bcrypt.compare(p, h),
+  } as unknown as BcryptService;
   let valores: Record<string, string>;
   const config = { get: (k: string) => valores[k] } as unknown as ConfigService;
   let servicio: ContrasenaService;
@@ -54,6 +60,7 @@ describe('ContrasenaService', () => {
       restablecimientoModel as never,
       correo as never,
       config,
+      bcryptService,
     );
     restablecimientoModel.update.mockResolvedValue([1]);
     userModel.update.mockResolvedValue([1]);

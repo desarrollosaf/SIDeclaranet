@@ -1,6 +1,29 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import puppeteer, { Browser } from 'puppeteer-core';
 import { rutaChromium } from './chromium-path.util';
+
+const PDF_MAX_SIMULTANEOS_DEFECTO = 2;
+const PDF_MAX_COLA_DEFECTO = 20;
+
+const MENSAJE_COLA_LLENA =
+  'El sistema está generando otros documentos, intente de nuevo en un momento.';
+
+// Entero > 0 de la variable de entorno dada, o el valor por defecto si no lo es.
+function enteroPositivo(valor: string | undefined, defecto: number): number {
+  const n = parseInt(valor ?? '', 10);
+  return Number.isInteger(n) && n > 0 ? n : defecto;
+}
+
+// Entero >= 0 de la variable de entorno dada, o el valor por defecto si no lo es.
+function enteroNoNegativo(valor: string | undefined, defecto: number): number {
+  const n = parseInt(valor ?? '', 10);
+  return Number.isInteger(n) && n >= 0 ? n : defecto;
+}
 
 export interface OpcionesPdf {
   formato: 'letter' | 'A4';
@@ -15,6 +38,10 @@ export class PdfService implements OnModuleDestroy {
   private readonly logger = new Logger(PdfService.name);
   private navegador: Browser | null = null;
   private lanzando: Promise<Browser> | null = null;
+
+  // Semáforo simple: cuántos generar() corren a la vez y cuántos esperan en cola.
+  private activos = 0;
+  private readonly enEspera: Array<() => void> = [];
 
   // Navegador único y perezoso; se vuelve a lanzar si se desconectó.
   private async obtenerNavegador(): Promise<Browser> {
@@ -41,6 +68,50 @@ export class PdfService implements OnModuleDestroy {
   }
 
   async generar(html: string, opciones: OpcionesPdf): Promise<Buffer> {
+    await this.adquirirPermiso();
+    try {
+      return await this.generarSinLimite(html, opciones);
+    } finally {
+      this.liberarPermiso();
+    }
+  }
+
+  // Espera su turno (o lanza 503 si la cola ya está llena) antes de generar.
+  private adquirirPermiso(): Promise<void> {
+    const maxSimultaneos = enteroPositivo(
+      process.env.PDF_MAX_SIMULTANEOS,
+      PDF_MAX_SIMULTANEOS_DEFECTO,
+    );
+    if (this.activos < maxSimultaneos) {
+      this.activos++;
+      return Promise.resolve();
+    }
+    const maxCola = enteroNoNegativo(
+      process.env.PDF_MAX_COLA,
+      PDF_MAX_COLA_DEFECTO,
+    );
+    if (maxCola > 0 && this.enEspera.length >= maxCola) {
+      throw new ServiceUnavailableException(MENSAJE_COLA_LLENA);
+    }
+    return new Promise((resolver) => {
+      this.enEspera.push(() => {
+        this.activos++;
+        resolver();
+      });
+    });
+  }
+
+  // Libera el permiso y deja pasar al siguiente en espera, si lo hay.
+  private liberarPermiso(): void {
+    this.activos--;
+    const siguiente = this.enEspera.shift();
+    if (siguiente) siguiente();
+  }
+
+  private async generarSinLimite(
+    html: string,
+    opciones: OpcionesPdf,
+  ): Promise<Buffer> {
     const navegador = await this.obtenerNavegador();
     const pagina = await navegador.newPage();
     try {

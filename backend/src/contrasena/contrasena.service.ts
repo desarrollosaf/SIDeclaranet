@@ -8,9 +8,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
-import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
+import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { RestablecimientoContrasena } from '../database/models/restablecimiento-contrasena.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -60,6 +60,7 @@ export class ContrasenaService {
     private readonly restablecimientoModel: typeof RestablecimientoContrasena,
     private readonly correo: CorreoService,
     private readonly config: ConfigService,
+    private readonly bcrypt: BcryptService,
   ) {}
 
   private vigenciaMinutos(): number {
@@ -184,7 +185,7 @@ export class ContrasenaService {
     );
     if (marcadas === 0) throw new GoneException(MENSAJE_ENLACE_INVALIDO);
 
-    const hash = await bcrypt.hash(password, COSTO_BCRYPT);
+    const hash = await this.bcrypt.hash(password, COSTO_BCRYPT);
     const [actualizados] = await this.userModel.update(
       { password: hash },
       { where: { id: fila.userId } },
@@ -205,14 +206,14 @@ export class ContrasenaService {
       attributes: ['id', 'password'],
     });
     if (!user) throw new UnauthorizedException('Sesión no válida');
-    const coincide = await bcrypt.compare(
+    const coincide = await this.bcrypt.compare(
       actual,
       normalizarHash(user.password),
     );
     if (!coincide) throw new BadRequestException(MENSAJE_ACTUAL_INCORRECTA);
     if (actual === nueva) throw new BadRequestException(MENSAJE_IGUAL_A_ACTUAL);
 
-    const hash = await bcrypt.hash(nueva, COSTO_BCRYPT);
+    const hash = await this.bcrypt.hash(nueva, COSTO_BCRYPT);
     await this.userModel.update({ password: hash }, { where: { id: userId } });
     // Un enlace de "Olvidé mi contraseña" pendiente ya no debe servir.
     await this.restablecimientoModel.update(

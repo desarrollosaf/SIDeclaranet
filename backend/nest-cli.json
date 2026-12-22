@@ -13,6 +13,10 @@
       {
         "include": "plantillas/**/*",
         "outDir": "dist"
+      },
+      {
+        "include": "common/bcrypt/bcrypt.worker.js",
+        "outDir": "dist"
       }
     ],
     "watchAssets": true
