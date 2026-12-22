@@ -358,19 +358,19 @@ export class SeccionesService {
 
   // ----- Listas anidadas (.../:clave/:registroId/:sub) ------------------------------
 
-  // Resuelve sección múltiple, padre dentro de la declaración (404 si no) y manejador de la sublista.
+  // Resuelve la sección (única o múltiple: `pareja` es única y tiene la sublista `empleos`), el
+  // padre dentro de la declaración (404 si no) y el manejador de la sublista.
   private async resolverSub(
     declaracion: Declaracion,
     clave: string,
     registroId: number,
     sub: string,
   ) {
-    const { seccion, manejador } = await this.resolver(declaracion, clave);
+    const { manejador } = await this.resolver(declaracion, clave);
     const manejadorSub = this.sublistas.find(
       (m) => m.clave === clave && m.sub === sub,
     );
     if (
-      seccion.cardinalidad !== 'multiple' ||
       !manejadorSub ||
       !manejador.existeRegistro ||
       !(await manejador.existeRegistro(declaracion, registroId))

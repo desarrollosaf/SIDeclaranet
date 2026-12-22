@@ -325,6 +325,62 @@ describe('SeccionesService', () => {
     });
   });
 
+  describe('lista anidada de una sección única (pareja)', () => {
+    const pareja = {
+      clave: 'pareja',
+      obtener: jest.fn(),
+      guardar: jest.fn(),
+      existeRegistro: jest.fn(),
+      tieneDatos: jest.fn(),
+    };
+    const empleos = {
+      clave: 'pareja',
+      sub: 'empleos',
+      obtenerSub: jest.fn(),
+      crearSub: jest.fn(),
+      actualizarSub: jest.fn(),
+      bajaSub: jest.fn(),
+    };
+    let conPareja: SeccionesService;
+
+    beforeEach(() => {
+      conPareja = new SeccionesService(
+        acceso as never,
+        [datosGenerales, pareja] as never,
+        servidorModel as never,
+        datosModel as never,
+        ningunoModel as never,
+        [empleos] as never,
+      );
+      // Casado: la sección de la pareja es visible.
+      datosModel.findByPk.mockResolvedValue({ situacionPersonalId: 2 });
+      pareja.existeRegistro.mockResolvedValue(true);
+      empleos.obtenerSub.mockResolvedValue({ registros: [], catalogos: {} });
+    });
+
+    it('lee y crea empleos de la pareja', async () => {
+      await expect(
+        conPareja.detalleSub(9, 1, 'pareja', 5, 'empleos'),
+      ).resolves.toMatchObject({ clave: 'pareja', sub: 'empleos' });
+      expect(empleos.obtenerSub).toHaveBeenCalledWith(declaracion, 5);
+      await conPareja.crearSub(9, 1, 'pareja', 5, 'empleos', { a: 1 });
+      expect(pareja.existeRegistro).toHaveBeenCalledWith(declaracion, 5);
+      expect(empleos.crearSub).toHaveBeenCalledWith(declaracion, 5, { a: 1 });
+    });
+
+    it('404 si la pareja no es de la declaración', async () => {
+      pareja.existeRegistro.mockResolvedValue(false);
+      await expect(
+        conPareja.detalleSub(9, 1, 'pareja', 999, 'empleos'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(
+        conPareja.crearSub(9, 1, 'pareja', 999, 'empleos', {}),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(empleos.obtenerSub).not.toHaveBeenCalled();
+      expect(empleos.crearSub).not.toHaveBeenCalled();
+    });
+  });
+
   describe('marcarNinguno', () => {
     it('guarda la marca en una sección múltiple sin registros', async () => {
       await service.marcarNinguno(9, 1, 'datos-curriculares');
