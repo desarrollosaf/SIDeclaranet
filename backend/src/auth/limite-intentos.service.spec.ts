@@ -95,7 +95,7 @@ describe('LimiteIntentosService', () => {
   it('usa los valores por defecto si el .env trae basura', () => {
     const s = crear({ LOGIN_MAX_INTENTOS: 'x', LOGIN_VENTANA_MINUTOS: '-3' });
     expect(s.maxIntentos).toBe(5);
-    expect(s.maxIntentosIp).toBe(30);
+    expect(s.maxIntentosIp).toBe(1000);
     expect(s.ventanaMs).toBe(15 * 60_000);
   });
 });

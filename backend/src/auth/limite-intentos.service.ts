@@ -25,13 +25,14 @@ export class LimiteIntentosService implements OnModuleInit, OnModuleDestroy {
   private readonly fallos = new Map<string, number[]>();
   private temporizador?: NodeJS.Timeout;
   readonly maxIntentos: number;
-  // Toda la oficina sale por la misma IP: su tope es más alto que el de un correo.
+  // Toda la oficina sale por la misma IP: su tope es mucho más alto (solo frena un ataque
+  // masivo); el límite que manda en la práctica es el del correo o cuenta.
   readonly maxIntentosIp: number;
   readonly ventanaMs: number;
 
   constructor(config: ConfigService) {
     this.maxIntentos = this.entero(config.get('LOGIN_MAX_INTENTOS'), 5);
-    this.maxIntentosIp = this.entero(config.get('LOGIN_MAX_INTENTOS_IP'), 30);
+    this.maxIntentosIp = this.entero(config.get('LOGIN_MAX_INTENTOS_IP'), 1000);
     this.ventanaMs =
       this.entero(config.get('LOGIN_VENTANA_MINUTOS'), 15) * 60_000;
   }
