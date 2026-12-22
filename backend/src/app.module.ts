@@ -21,6 +21,7 @@ import { ContrasenaModule } from './contrasena/contrasena.module';
 import { ApiExternaModule } from './api-externa/api-externa.module';
 import { EnvioModule } from './envio/envio.module';
 import { SeccionesModule } from './secciones/secciones.module';
+import { VistaDeclaracionModule } from './declaracion-vista/vista-declaracion.module';
 
 interface MysqlConnectionConfig {
   host: string;
@@ -99,6 +100,7 @@ function dialectOptions(config: ConfigService) {
     ApiExternaModule,
     EnvioModule,
     SeccionesModule,
+    VistaDeclaracionModule,
   ],
 })
 export class AppModule {}
