@@ -12,6 +12,12 @@ import {
   TIPO_DECLARACION,
 } from '../constantes-patrimonial';
 import { ExperienciaLaboralDto } from '../dto/experiencia-laboral.dto';
+import {
+  MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
+  RFC_FISICA,
+  RFC_MORAL,
+} from '../dto/validadores';
 import { MotivoBaja } from '../modelos/catalogos.model';
 import {
   AmbitoPublico,
@@ -98,13 +104,12 @@ export class ExperienciaLaboralManejador extends ManejadorTabla<ExperienciaLabor
         'La fecha de egreso no puede ser anterior a la de ingreso',
       );
     }
-    // Persona física: RFC de 13 caracteres; persona moral: de 12.
+    // Persona física: RFC de 10 o 13 caracteres (la homoclave es opcional); moral: de 12.
     if (d.rfc) {
-      const largo =
-        Number(d.regimenFiscalId) === REGIMEN_PERSONA_FISICA ? 13 : 12;
-      if (d.rfc.length !== largo) {
+      const fisica = Number(d.regimenFiscalId) === REGIMEN_PERSONA_FISICA;
+      if (!(fisica ? RFC_FISICA : RFC_MORAL).test(d.rfc)) {
         throw new BadRequestException(
-          `El RFC debe tener ${largo} caracteres para este tipo de empleador`,
+          fisica ? MENSAJE_RFC_FISICA : MENSAJE_RFC_MORAL,
         );
       }
     }

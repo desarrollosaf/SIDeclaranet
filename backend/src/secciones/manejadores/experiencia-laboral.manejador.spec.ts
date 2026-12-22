@@ -124,7 +124,7 @@ describe('ExperienciaLaboralManejador', () => {
     expect(modelo.create).not.toHaveBeenCalled();
   });
 
-  it('RFC de 13 solo para persona física y de 12 para moral', async () => {
+  it('RFC de 10 o 13 para persona física y de 12 para moral', async () => {
     await expect(
       manejador.crear(declaracion, { ...privado, regimenFiscalId: 1 }),
     ).rejects.toBeInstanceOf(BadRequestException);
@@ -134,6 +134,19 @@ describe('ExperienciaLaboralManejador', () => {
       rfc: 'abcd010101ab1',
     });
     expect(modelo.create).toHaveBeenCalledTimes(1);
+    // Sin homoclave (10) también vale para persona física, pero no para moral.
+    await manejador.crear(declaracion, {
+      ...privado,
+      regimenFiscalId: 1,
+      rfc: 'abcd010101',
+    });
+    expect(modelo.create).toHaveBeenCalledTimes(2);
+    for (const rfc of ['abcd010101', 'abcd010101ab1']) {
+      await expect(
+        manejador.crear(declaracion, { ...privado, rfc }),
+      ).rejects.toThrow('El RFC de una empresa tiene 12 caracteres');
+    }
+    expect(modelo.create).toHaveBeenCalledTimes(2);
   });
 
   it('400 con fechas futuras, egreso anterior al ingreso o ámbito inválido', async () => {
