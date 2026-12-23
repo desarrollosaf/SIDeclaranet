@@ -17,17 +17,16 @@ import {
   SeccionesService,
 } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { Icono } from '../../../shared/icono/icono';
 import { Modal } from '../../../shared/modal/modal';
 import { mensajeDeError } from '../../../shared/utils/descarga';
 import { SubListaSeccion, todosLosCampos } from '../secciones';
 import { CamposFormulario } from './campos-formulario';
+import { FichasRegistros, subtituloFicha, tituloFicha } from './fichas-registros';
 import { FormularioDinamico } from './formulario-dinamico';
 import { textoCelda } from './formulario-seccion';
 import { ModalBaja } from './modal-baja';
-import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
 
 /**
  * Lista anidada dentro de un registro (p. ej. empleos de la pareja) con su propio alta,
@@ -37,9 +36,9 @@ import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
   selector: 'app-sub-lista',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CamposFormulario, ChipEstatus, Icono, Modal, ModalBaja],
+  imports: [CamposFormulario, FichasRegistros, Icono, Modal, ModalBaja],
   templateUrl: './sub-lista.html',
-  styleUrl: './lista-registros.scss',
+  styleUrl: './sub-lista.scss',
 })
 export class SubLista {
   private readonly api = inject(SeccionesService);
@@ -114,11 +113,10 @@ export class SubLista {
     );
   }
 
-  protected tipoOperacion = estadoOperacion;
-
-  protected esBaja(registro: RegistroSeccion): boolean {
-    return registro.tipoOperacionId === TIPO_BAJA;
-  }
+  protected readonly titulo = (r: RegistroSeccion) =>
+    tituloFicha(this.definicion().config.columnas, (c) => this.celda(r, c));
+  protected readonly subtitulo = (r: RegistroSeccion) =>
+    subtituloFicha(this.definicion().config.columnas, (c) => this.celda(r, c));
 
   protected agregar(): void {
     this.enEdicion.set(null);

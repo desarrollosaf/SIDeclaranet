@@ -28,6 +28,8 @@ describe('Seccion', () => {
     obtener: vi.fn(),
     catalogoDependiente: vi.fn(),
     guardarUnico: vi.fn(),
+    agregar: vi.fn(),
+    actualizar: vi.fn(),
     marcarNinguno: vi.fn(),
     quitarNinguno: vi.fn(),
     baja: vi.fn(),
@@ -72,11 +74,13 @@ describe('Seccion', () => {
   interface Interno {
     form: () => FormGroup;
     guardarUnico: () => void;
+    guardarRegistro: () => void;
     elegirNinguno: (ninguno: boolean) => Promise<void>;
     editar: (registro: Record<string, unknown>) => Promise<void>;
     registroEnEdicion: () => unknown;
     confirmarDescarte: () => boolean | Promise<boolean>;
-    cancelarEdicion: () => Promise<void>;
+    cancelarCaptura: () => Promise<void>;
+    capturaAbierta: () => boolean;
     procesandoNinguno: () => boolean;
     guardando: () => boolean;
     datos: () => { clave: string } | null;
@@ -173,7 +177,7 @@ describe('Seccion', () => {
     ]);
     fixture.detectChanges();
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(texto).toContain('Sección anterior');
+    expect(texto).toContain('Ir a la sección anterior');
     const enlaces = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
         'a.navegacion__atras',
@@ -194,7 +198,9 @@ describe('Seccion', () => {
     );
     const fixture = crear('datos-generales', true, [menu('datos-generales'), menu('domicilio')]);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Sección anterior');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Ir a la sección anterior',
+    );
   });
 
   it('sin información capturada abre directo el formulario', () => {
@@ -232,55 +238,75 @@ describe('Seccion', () => {
     };
     const lista = (...args: Parameters<typeof listaFx>) =>
       listaFx(...args).nativeElement as HTMLElement;
-    const opciones = (el: HTMLElement) =>
-      Array.from(el.querySelectorAll<HTMLButtonElement>('.eleccion .pastilla__opcion'));
-
-    it('con «No» muestra el renglón verde y sin «No» no', () => {
-      const con = lista(true);
-      expect(con.querySelector('.sin-informacion[role="status"]')?.textContent).toContain(
-        'Sección marcada sin información.',
+    const botonLeyenda = (el: HTMLElement, texto: 'Agregar' | 'Ninguno') =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.leyendas__opcion')).find(
+        (b) => b.querySelector('.leyendas__etiqueta')?.textContent?.trim() === texto,
       );
+
+    it('con «Ninguno» ese renglón queda marcado como seleccionado', () => {
+      const con = lista(true);
+      const elegido = con.querySelector('.leyendas__opcion--elegida');
+      expect(elegido?.textContent).toContain('No se registró información en este apartado.');
+      expect(elegido?.textContent).toContain('Seleccionado');
+      expect(elegido?.getAttribute('aria-pressed')).toBe('true');
+      expect(botonLeyenda(con, 'Agregar')).toBeDefined();
       TestBed.resetTestingModule();
       const sin = lista(false);
-      expect(sin.querySelector('.sin-informacion')).toBeNull();
+      expect(sin.querySelector('.leyendas__opcion--elegida')).toBeNull();
     });
 
-    it('lista sin respuesta: nada elegido, sin formulario ni aviso, con la instrucción de elegir', () => {
+    it('lista sin respuesta: renglones «Agregar» y «Ninguno», sin formulario', () => {
       const el = lista(false);
-      expect(opciones(el).map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'false']);
-      expect(el.querySelector('.eleccion__pista')?.textContent).toContain(
-        'Elige una opción para continuar.',
+      expect(botonLeyenda(el, 'Agregar')?.textContent).toContain(
+        'Seleccione si desea registrar información de participación en empresas.',
       );
+      expect(botonLeyenda(el, 'Ninguno')?.textContent).toContain(
+        'Seleccione si no tiene participación en empresas, sociedades o asociaciones.',
+      );
+      expect(el.querySelector('.leyendas')?.textContent).not.toContain('pulse');
+      expect(botonLeyenda(el, 'Agregar')).toBeDefined();
+      expect(botonLeyenda(el, 'Ninguno')).toBeDefined();
+      expect(el.querySelector('.pastilla')).toBeNull();
       expect(el.querySelector('#captura')).toBeNull();
       expect(el.querySelector('.aviso-texto')).toBeNull();
-      expect(el.querySelector('.sin-informacion')).toBeNull();
       expect(el.textContent).toContain('Deberá señalar la información de CADA UNA');
     });
 
-    it('clic en «Sí» sin respuesta abre el formulario y el aviso, sin llamar a la API', async () => {
+    it('«Agregar» sin respuesta abre el formulario y el aviso, sin llamar a la API', async () => {
       const fixture = listaFx(false);
       const el = fixture.nativeElement as HTMLElement;
-      opciones(el)[0].click();
+      botonLeyenda(el, 'Agregar')!.click();
       await fixture.whenStable();
       fixture.detectChanges();
 
       expect(api.quitarNinguno).not.toHaveBeenCalled();
       expect(api.marcarNinguno).not.toHaveBeenCalled();
-      expect(opciones(el)[0].getAttribute('aria-checked')).toBe('true');
       expect(el.querySelector('#captura')).not.toBeNull();
-      expect(el.querySelector('.eleccion__pista')).toBeNull();
       const aviso = el.querySelector('.aviso-texto[role="note"]');
       expect(aviso?.textContent).toContain('Todos los datos de la participación en empresas');
-      expect(aviso?.closest('.eleccion')).toBeNull();
     });
 
-    it('con registros vigentes es «Sí»', () => {
+    it('«Ninguno» marca la sección por la API', async () => {
+      api.marcarNinguno.mockReturnValue(of({}));
+      const fixture = listaFx(false);
+      botonLeyenda(fixture.nativeElement as HTMLElement, 'Ninguno')!.click();
+      await fixture.whenStable();
+      expect(api.marcarNinguno).toHaveBeenCalled();
+    });
+
+    it('con registros vigentes la leyenda solo ofrece «Agregar»', () => {
       const el = lista(false, ['participacion-empresas'], [{ id: 3, nombreEmpresa: 'UNA' }]);
-      expect(opciones(el).map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
-      expect(el.querySelector('#captura')).not.toBeNull();
+      expect(el.querySelector('.leyendas')?.textContent).toContain(
+        'de lo contrario, vaya al siguiente apartado.',
+      );
+      expect(botonLeyenda(el, 'Agregar')).toBeDefined();
+      expect(botonLeyenda(el, 'Ninguno')).toBeUndefined();
+      // Con registros el formulario queda cerrado hasta pulsar «Agregar».
+      expect(el.querySelector('#captura')).toBeNull();
+      expect(el.querySelector('.ficha')).not.toBeNull();
     });
 
-    it('desde «No», «Sí» quita la marca por la API y queda en «Sí» con el formulario', async () => {
+    it('desde «Ninguno», «Agregar» quita la marca por la API y abre el formulario', async () => {
       api.quitarNinguno.mockReturnValue(of({}));
       const fixture = listaFx(true);
       const el = fixture.nativeElement as HTMLElement;
@@ -293,20 +319,22 @@ describe('Seccion', () => {
           catalogos: {},
         }),
       );
-      opciones(el)[0].click();
+      botonLeyenda(el, 'Agregar')!.click();
       await fixture.whenStable();
       fixture.detectChanges();
 
       expect(api.quitarNinguno).toHaveBeenCalled();
-      expect(opciones(el)[0].getAttribute('aria-checked')).toBe('true');
       expect(el.querySelector('#captura')).not.toBeNull();
     });
 
-    it('en solo lectura sin respuesta: sin opción, deshabilitada y sin el texto de elegir', () => {
+    it('en solo lectura no hay leyendas ni botones', () => {
       const el = lista(false, ['participacion-empresas'], [], false);
-      expect(opciones(el).every((b) => b.disabled)).toBe(true);
-      expect(opciones(el).map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'false']);
-      expect(el.querySelector('.eleccion__pista')).toBeNull();
+      expect(el.querySelector('.leyendas')).toBeNull();
+      TestBed.resetTestingModule();
+      const no = lista(true, ['participacion-empresas'], [], false);
+      expect(no.querySelector('.sin-informacion')?.textContent).toContain(
+        'No se registró información en este apartado.',
+      );
     });
 
     it('«Siguiente sección» apagado en lista: avisa en vez de navegar', () => {
@@ -316,12 +344,12 @@ describe('Seccion', () => {
       const boton = el.querySelector<HTMLButtonElement>('.navegacion .btn');
       expect(boton?.getAttribute('aria-disabled')).toBe('true');
       boton?.click();
-      expect(info).toHaveBeenLastCalledWith('Elige «Sí» o «No» para continuar.');
+      expect(info).toHaveBeenLastCalledWith('Pulsa «Agregar» o «Ninguno» para continuar.');
 
-      opciones(el)[0].click();
+      botonLeyenda(el, 'Agregar')!.click();
       fixture.detectChanges();
       el.querySelector<HTMLButtonElement>('.navegacion .btn')?.click();
-      expect(info).toHaveBeenLastCalledWith('Guarda al menos un registro o elige «No».');
+      expect(info).toHaveBeenLastCalledWith('Guarda al menos un registro o pulsa «Ninguno».');
     });
 
     it('con «No» o con registros «Siguiente» es un enlace libre', () => {
@@ -337,9 +365,15 @@ describe('Seccion', () => {
 
     it('en sección única sale el aviso completo y sin caja', () => {
       api.obtener.mockReturnValue(
-        of({ clave: 'empleo', editable: true, ninguno: false, registros: [], catalogos: {} }),
+        of({
+          clave: 'datos-generales',
+          editable: true,
+          ninguno: false,
+          registros: [],
+          catalogos: {},
+        }),
       );
-      const fixture = crear('empleo', true, [menu('empleo')]);
+      const fixture = crear('datos-generales', true, [menu('datos-generales')]);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('.aviso-texto')?.textContent).toContain('no serán públicos');
@@ -349,13 +383,33 @@ describe('Seccion', () => {
     it('sin sección anterior solo sale el botón de la derecha', () => {
       const el = lista(false, ['participacion-empresas', 'empleo']);
       expect(el.querySelector('.navegacion__atras')).toBeNull();
-      expect(el.querySelector('.navegacion .btn')?.textContent).toContain('Siguiente sección');
+      expect(el.querySelector('.navegacion .btn')?.textContent).toContain(
+        'Ir a la siguiente sección',
+      );
+    });
+
+    it('en la última sección salen «Ver declaración» y «Enviar declaración»', () => {
+      const el = lista(false, ['datos-generales', 'participacion-empresas']);
+      const texto = el.querySelector('.navegacion')?.textContent ?? '';
+      expect(texto).toContain('Ir a la sección anterior');
+      expect(texto).toContain('Ver declaración');
+      expect(texto).toContain('Enviar declaración');
+      expect(texto).not.toContain('Ir a la siguiente sección');
+    });
+
+    it('fuera de la última sección no salen «Ver» ni «Enviar»', () => {
+      const el = lista(false, ['participacion-empresas', 'empleo']);
+      expect(el.querySelector('app-fin-declaracion')).toBeNull();
     });
 
     it('con sección anterior salen ambos extremos', () => {
       const el = lista(false, ['datos-generales', 'participacion-empresas', 'empleo']);
-      expect(el.querySelector('.navegacion__atras')?.textContent).toContain('Sección anterior');
-      expect(el.querySelector('.navegacion .btn')?.textContent).toContain('Siguiente sección');
+      expect(el.querySelector('.navegacion__atras')?.textContent).toContain(
+        'Ir a la sección anterior',
+      );
+      expect(el.querySelector('.navegacion .btn')?.textContent).toContain(
+        'Ir a la siguiente sección',
+      );
     });
 
     it('en sección única editable el submit dice «Guardar y continuar»', () => {
@@ -371,22 +425,161 @@ describe('Seccion', () => {
   });
 
   describe('en pantalla', () => {
-    it('deja la descripción, sin «Nuevo registro» y con el aviso completo', () => {
+    it('al capturar oculta la descripción (como el viejo), sin «Nuevo registro» y con el aviso', () => {
       api.obtener.mockReturnValue(datosLista());
       const fixture = crear('participacion-empresas', true, [
         menu('participacion-empresas', { cardinalidad: 'multiple' }),
       ]);
       fixture.detectChanges();
       (fixture.nativeElement as HTMLElement)
-        .querySelector<HTMLButtonElement>('.eleccion .pastilla__opcion')
+        .querySelector<HTMLButtonElement>('.leyendas__opcion')
         ?.click();
       fixture.detectChanges();
       const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(texto).toContain('Deberá señalar la información de CADA UNA');
+      expect(texto).not.toContain('Deberá señalar la información de CADA UNA');
       expect(texto).not.toContain('Nuevo registro');
       expect(texto).not.toContain('Agrega al menos un registro');
       expect(texto).toContain('Todos los datos de la participación en empresas');
-      expect(texto).toContain('Últimos dos años');
+      expect(texto).toContain('Hasta los dos últimos años');
+    });
+  });
+
+  describe('lista con fichas y formulario cerrado', () => {
+    const registro = {
+      id: 7,
+      nombreEmpresa: 'EMPRESA UNO',
+      tipoParticipacionId: 'ACCIONES',
+      sectorProductivoId: '',
+      partUbicacionId: 'TOLUCA',
+    };
+    const abrir = (registros: Record<string, unknown>[] = [registro]) => {
+      api.obtener.mockReturnValue(datosLista(registros));
+      const fixture = crear('participacion-empresas', true, [
+        menu('participacion-empresas', { cardinalidad: 'multiple' }),
+      ]);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const boton = (texto: string) =>
+        Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
+          (b) =>
+            b.textContent?.trim() === texto ||
+            b.getAttribute('aria-label') === texto ||
+            b.querySelector('.leyendas__etiqueta')?.textContent?.trim() === texto,
+        );
+      return { fixture, el, boton };
+    };
+    const quitarObligatorios = (form: FormGroup) => {
+      for (const c of Object.values(form.controls)) {
+        c.clearValidators();
+        c.updateValueAndValidity();
+      }
+    };
+
+    it('muestra fichas con título y subtítulo, sin tabla', () => {
+      const { el } = abrir();
+      expect(el.querySelector('table')).toBeNull();
+      expect(el.querySelector('.registros__titulo')?.textContent).toContain('Tus registros (1)');
+      expect(el.querySelector('.ficha__titulo')?.textContent).toContain('EMPRESA UNO');
+      expect(el.querySelector('.ficha__subtitulo')?.textContent?.trim()).toBe('ACCIONES · TOLUCA');
+    });
+
+    it('con registros el formulario está cerrado', () => {
+      const { el } = abrir();
+      expect(el.querySelector('#captura')).toBeNull();
+      expect(el.querySelector('form')).toBeNull();
+    });
+
+    const registro2 = { ...registro, id: 8, nombreEmpresa: 'EMPRESA DOS' };
+    const registro3 = { ...registro, id: 9, nombreEmpresa: 'EMPRESA TRES' };
+    const tres = [registro, registro2, registro3];
+    const enVistaLista = (el: HTMLElement) => {
+      expect(el.querySelector('.leyendas')).not.toBeNull();
+      expect(el.querySelectorAll('.ficha').length).toBeGreaterThan(0);
+      expect(el.querySelector('.navegacion')).not.toBeNull();
+      expect(el.querySelector('#captura')).toBeNull();
+      expect(el.querySelector('.contexto')).toBeNull();
+    };
+    const enVistaRegistro = (el: HTMLElement) => {
+      expect(el.querySelector('.leyendas')).toBeNull();
+      expect(el.querySelector('.ficha')).toBeNull();
+      expect(el.querySelector('.navegacion')).toBeNull();
+      expect(el.querySelector('#captura')).not.toBeNull();
+      expect(el.querySelector('.seccion__intro')).not.toBeNull();
+    };
+    const pulsar = async (
+      fixture: { whenStable: () => Promise<unknown>; detectChanges: () => void },
+      b?: HTMLButtonElement,
+    ) => {
+      b?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it('«Agregar» abre la vista de registro limpia de alta', async () => {
+      const { fixture, el, boton } = abrir();
+      await pulsar(fixture, boton('Agregar'));
+      enVistaRegistro(el);
+      expect(el.querySelector('.contexto__texto')?.textContent?.trim()).toBe('Nuevo registro');
+      expect(interno(fixture).registroEnEdicion()).toBeNull();
+      expect(boton('Agregar')).toBeUndefined();
+    });
+
+    it('«Editar» abre el registro con sus datos y la posición en la barra', async () => {
+      const { fixture, el, boton } = abrir(tres);
+      const editar = el.querySelectorAll<HTMLButtonElement>('button[aria-label="Editar"]')[1];
+      await pulsar(fixture, editar);
+      enVistaRegistro(el);
+      expect(el.querySelector('.contexto__texto')?.textContent?.trim()).toBe(
+        'Editando 2 de 3: EMPRESA DOS',
+      );
+      expect(interno(fixture).form().controls['nombreEmpresa'].value).toBe('EMPRESA DOS');
+      expect(boton('Volver a tus registros')).toBeDefined();
+    });
+
+    it('«Volver a tus registros» regresa a la lista', async () => {
+      const { fixture, el, boton } = abrir(tres);
+      await pulsar(fixture, boton('Editar'));
+      enVistaRegistro(el);
+      await pulsar(fixture, boton('Volver a tus registros'));
+      enVistaLista(el);
+      expect(el.querySelectorAll('.ficha').length).toBe(3);
+    });
+
+    it('«Cancelar» regresa a la lista', async () => {
+      const { fixture, el, boton } = abrir();
+      await pulsar(fixture, boton('Agregar'));
+      await pulsar(fixture, boton('Cancelar'));
+      enVistaLista(el);
+      expect(boton('Agregar')).toBeDefined();
+    });
+
+    it('guardar con éxito regresa a la lista', () => {
+      const { fixture, el } = abrir();
+      return (async () => {
+        await interno(fixture).editar(registro);
+        fixture.detectChanges();
+        enVistaRegistro(el);
+        api.actualizar.mockReturnValue(of({}));
+        quitarObligatorios(interno(fixture).form());
+        interno(fixture).guardarRegistro();
+        fixture.detectChanges();
+        expect(api.actualizar).toHaveBeenCalled();
+        expect(interno(fixture).capturaAbierta()).toBe(false);
+        enVistaLista(el);
+      })();
+    });
+
+    it('con «Agregar» y sin registros: se ocultan las leyendas y «Cancelar» regresa a ellas', async () => {
+      const { fixture, el, boton } = abrir([]);
+      await pulsar(fixture, boton('Agregar'));
+      expect(el.querySelector('.leyendas')).toBeNull();
+      expect(el.querySelector('#captura')).not.toBeNull();
+      expect(el.querySelector('.navegacion')).not.toBeNull();
+      expect(el.querySelector('.contexto')).toBeNull();
+      await pulsar(fixture, boton('Cancelar'));
+      expect(el.querySelector('#captura')).toBeNull();
+      expect(el.querySelector('.leyendas')).not.toBeNull();
+      expect(el.querySelector('.leyendas__opcion--elegida')).toBeNull();
     });
   });
 
@@ -674,7 +867,7 @@ describe('Seccion', () => {
       expect(con.defaultPrevented).toBe(true);
     });
 
-    it('«Cancelar edición» pregunta cuando hay cambios', async () => {
+    it('«Cancelar» pregunta cuando hay cambios', async () => {
       const registro = { id: 7, nombreEmpresa: 'OTRA EMPRESA' };
       api.obtener.mockReturnValue(datosLista([registro]));
       const fixture = crear('participacion-empresas', true, [
@@ -684,86 +877,47 @@ describe('Seccion', () => {
       capturar(interno(fixture).form(), 'nombreEmpresa', 'CAMBIADA');
       const confirmar = preguntar(false);
 
-      await interno(fixture).cancelarEdicion();
+      await interno(fixture).cancelarCaptura();
       expect(confirmar).toHaveBeenCalled();
       expect(interno(fixture).registroEnEdicion()).toBe(registro);
 
       confirmar.mockResolvedValue(true);
-      await interno(fixture).cancelarEdicion();
+      await interno(fixture).cancelarCaptura();
       expect(interno(fixture).registroEnEdicion()).toBeNull();
     });
 
-    it('«No» con registros guardados explica y no llama a la API', async () => {
-      api.obtener.mockReturnValue(datosLista([{ id: 7, nombreEmpresa: 'UNA EMPRESA' }]));
-      const fixture = crear('participacion-empresas', true, [
-        menu('participacion-empresas', { cardinalidad: 'multiple' }),
-      ]);
-      const info = vi.spyOn(TestBed.inject(ToastService), 'info');
-      const botones = Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-          '.pastilla__opcion',
-        ),
-      );
-      const no = botones[1];
-      expect(no.getAttribute('aria-disabled')).toBe('true');
-      expect(no.disabled).toBe(false);
-
-      no.click();
-      await esperar();
-
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('primero dalos de baja'));
-      expect(api.marcarNinguno).not.toHaveBeenCalled();
-      expect(api.obtener).toHaveBeenCalledTimes(1);
-    });
-
-    describe('pregunta sin respuesta inicial', () => {
+    describe('servidor público año anterior: «No» por defecto, como el sistema anterior', () => {
       const abrirSin = (editable: boolean, registros: Record<string, unknown>[] = []) => {
         api.obtener.mockReturnValue(of(vacio('fue-servidor-publico', { editable, registros })));
         const fixture = crear('fue-servidor-publico', editable, [menu('fue-servidor-publico')]);
         fixture.detectChanges();
         return { fixture, form: interno(fixture).form(), el: fixture.nativeElement as HTMLElement };
       };
-      const textosSi = ['Capturar cantidades libres', 'no serán públicos'];
+      const textosSi = ['Capturar cantidades libres de impuestos'];
 
-      it('sin respuesta no hay opción elegida, ni detalle, ni textos', () => {
+      it('sin registro arranca en «No», sin detalle ni textos y sin cambios pendientes', () => {
         const { fixture, form, el } = abrirSin(true);
-        expect(form.controls['fueServidorPublico'].value).toBeNull();
+        expect(form.controls['fueServidorPublico'].value).toBe(0);
         expect(form.dirty).toBe(false);
         expect(interno(fixture).confirmarDescarte()).toBe(true);
         const radios = el.querySelectorAll<HTMLInputElement>('.eleccion input[type="radio"]');
-        expect(Array.from(radios).some((r) => r.checked)).toBe(false);
-        expect(el.querySelector('.eleccion__pista')?.textContent).toContain(
-          'Elige una opción para continuar.',
-        );
+        expect(radios[1].checked).toBe(true);
+        expect(el.querySelector('.eleccion__pista')).toBeNull();
         expect(el.querySelector('#campo-remuneracionNeta')).toBeNull();
         for (const t of textosSi) expect(el.textContent).not.toContain(t);
-        expect(el.querySelector('.aviso-texto')).toBeNull();
-        expect(el.querySelector('button[type="submit"]')?.classList).toContain('btn--incompleto');
       });
 
       it('con «Sí» aparecen el detalle y los textos', () => {
         const { fixture, form, el } = abrirSin(true);
         form.controls['fueServidorPublico'].setValue(1);
         fixture.detectChanges();
-        expect(el.querySelector('.eleccion__pista')).toBeNull();
         expect(el.querySelector('#campo-remuneracionNeta')).not.toBeNull();
         for (const t of textosSi) expect(el.textContent).toContain(t);
-        expect(el.querySelector('.aviso-texto[role="note"]')).not.toBeNull();
       });
 
-      it('con «No» guardado queda en «No» y sin textos', () => {
-        const { el, form } = abrirSin(true, [{ id: 1, fueServidorPublico: 0 }]);
-        expect(form.controls['fueServidorPublico'].value).toBe(0);
-        const radios = el.querySelectorAll<HTMLInputElement>('.eleccion input[type="radio"]');
-        expect(radios[1].checked).toBe(true);
-        for (const t of textosSi) expect(el.textContent).not.toContain(t);
-        expect(el.querySelector('.eleccion__pista')).toBeNull();
-      });
-
-      it('en solo lectura sin respuesta no preselecciona ni muestra el texto de elegir', () => {
-        const { form, el } = abrirSin(false);
-        expect(form.controls['fueServidorPublico'].value).toBeNull();
-        expect(el.querySelector('.eleccion__pista')).toBeNull();
+      it('con «Sí» guardado se respeta', () => {
+        const { form } = abrirSin(true, [{ id: 1, fueServidorPublico: 1 }]);
+        expect(form.controls['fueServidorPublico'].value).toBe(1);
       });
     });
 
@@ -784,43 +938,9 @@ describe('Seccion', () => {
         return { fixture, form, radios };
       };
 
-      it('cancelar conserva la selección y los datos', async () => {
+      it('cambiar a «No» no pregunta y limpia lo capturado, como el sistema anterior', async () => {
         const { fixture, form, radios } = abrir();
         capturar(form, 'remuneracionNeta', '1500');
-        const confirmar = preguntar(false);
-
-        radios()[1].click();
-        await esperar();
-        fixture.detectChanges();
-
-        expect(confirmar).toHaveBeenCalledWith(
-          expect.objectContaining({
-            titulo: 'Cambiar a «No»',
-            textoConfirmar: 'Cambiar a No',
-            textoCancelar: 'Conservar',
-          }),
-        );
-        expect(form.controls['fueServidorPublico'].value).toBe(1);
-        expect(form.controls['remuneracionNeta'].value).toBe('1500');
-        expect(radios()[0].checked).toBe(true);
-      });
-
-      it('aceptar cambia a «No» y limpia lo capturado', async () => {
-        const { fixture, form, radios } = abrir();
-        capturar(form, 'remuneracionNeta', '1500');
-        preguntar(true);
-
-        radios()[1].click();
-        await esperar();
-        fixture.detectChanges();
-
-        expect(form.controls['fueServidorPublico'].value).toBe(0);
-        expect(form.controls['remuneracionNeta'].value).toBeNull();
-        expect(radios()[1].checked).toBe(true);
-      });
-
-      it('sin datos capturados no pregunta', async () => {
-        const { fixture, form, radios } = abrir();
         const confirmar = preguntar(false);
 
         radios()[1].click();
@@ -829,6 +949,8 @@ describe('Seccion', () => {
 
         expect(confirmar).not.toHaveBeenCalled();
         expect(form.controls['fueServidorPublico'].value).toBe(0);
+        expect(form.controls['remuneracionNeta'].value).toBeNull();
+        expect(radios()[1].checked).toBe(true);
       });
     });
   });

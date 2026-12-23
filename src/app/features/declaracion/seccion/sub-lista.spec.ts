@@ -54,6 +54,9 @@ describe('SubLista', () => {
     const fixture = crear([{ id: 8, empresa: 'ACME', tipoOperacionId: 1, enviado: false }]);
     expect(api.obtenerSub).toHaveBeenCalledWith(5, 'pareja', 2, 'empleos');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('ACME');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.ficha__titulo')?.textContent,
+    ).toBe('ACME');
   });
 
   it('baja de un registro no enviado: solo confirmación, sin motivo', async () => {

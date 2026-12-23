@@ -1,6 +1,5 @@
 import {
   ADQUISICION_SIN_PAGO,
-  ETIQUETA_OBLIGATORIOS,
   RELACION_OTRO,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
@@ -29,16 +28,32 @@ export const BIENES_MUEBLES: ConfigSeccion = {
   privadoSi: { campo: 'titularBienId', noVacio: true, distintoDe: [1] },
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los bienes muebles', 'los de su pareja'),
+  encabezadoLista: 'Se consideran bienes muebles los siguientes:',
+  instruccionesLista: [
+    'Menaje de casa (muebles y accesorios de casa). El cual será declarado solamente si es mayor a 1200 UMAS que nos da la cantidad de $124,488.00 (ciento veinticuatro mil cuatrocientos ochenta y ocho pesos 00/100 m.n.).',
+    'Aparatos electrónicos y electrodomésticos (PC, tableta electrónica, teléfono celular, televisión, refrigerador, lavadora, etc.)',
+    'Colecciones (libros, sellos, etc.)',
+    'Obras de arte',
+    'Otros (animales, antigüedades, etc.)',
+  ],
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de bienes muebles.',
+    ninguno: 'Seleccione si no tiene bienes muebles.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de bienes muebles; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
-    'Se consideran bienes muebles los siguientes: a) Menaje de casa (muebles y accesorios de casa), el cual será declarado solamente si es mayor a 1200 UMAS que nos da la cantidad de $124,488.00 (ciento veinticuatro mil cuatrocientos ochenta y ocho pesos 00/100 m.n.). b) Aparatos electrónicos y electrodomésticos (PC, tableta electrónica, teléfono celular, televisión, refrigerador, lavadora, etc.). c) Colecciones (libros, sellos, etc.). d) Obras de arte. e) Otros (animales, antigüedades, etc.).',
     'Se refiere a la información que el Declarante reportará sobre bienes que conforme a la normatividad aplicable se consideran muebles, que por su naturaleza de manera individual o en conjunto representan una parte considerable del patrimonio del servidor público de acuerdo con su situación socioeconómica y que para efectos de referencia el monto de su valor comercial sea mayor a 1200 Unidades de Medida y Actualización (UMA) por lo que se refiere al menaje de casa. En el caso de los demás bienes dicho valor será en lo individual.',
     'Titular del bien. Seleccionar alguna de las opciones del catálogo desplegable. En caso de señalar copropiedad deberá indicar el nombre del tercero o terceros.',
     'Tipo de bien. Seleccionar de la lista desplegable: menaje de casa (muebles y accesorios de casa), aparatos electrónicos y electrodomésticos, joyas, colecciones, obras de arte y otros, especifique.',
+    'Descripción general del bien. Referir brevemente el bien reportado.',
     'Tercero. En caso de copropiedad con un tercero, seleccionar si es persona física o persona moral.',
     'Nombre del tercero. En caso de señalar copropiedad, escribir el nombre o nombres completos, así como apellidos completos sin abreviaturas y sin acentos ni signos especiales. Si se trata de persona moral deberá proporcionar la denominación o razón social de la institución tal y como se encuentra en el documento con el que se acredita la adquisición.',
     'RFC. En caso de personas físicas proporcionar los trece dígitos. En caso de personas morales establecer los doce dígitos.',
     'Transmisor de la propiedad. Seleccionar si es persona física o persona moral.',
     'Nombre o razón social del transmisor. Escribir el nombre o nombres completos, así como apellidos completos sin abreviaturas y sin acentos ni signos especiales, como se encuentra en el documento con el que se acredita la propiedad.',
+    'RFC. En caso de personas físicas proporcionar los trece dígitos. En caso de personas morales establecer los doce dígitos.',
     'Relación del transmisor del mueble con el titular. Elegir del catálogo qué relación tiene el titular del mueble con el transmisor.',
     'Descripción general del bien. Referir brevemente el bien reportado.',
     'Forma de adquisición. Seleccionar alguna de las opciones del catálogo.',
@@ -48,7 +63,6 @@ export const BIENES_MUEBLES: ConfigSeccion = {
     'Fecha de adquisición. Señalar la fecha de adquisición del mueble.',
     'En caso de baja del inmueble incluir motivo. Elegir la razón por la cual se da de baja venta, donación, siniestro u otro. Especifique.',
     'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
-    ETIQUETA_OBLIGATORIOS,
   ],
   columnas: [
     { campo: 'tipoBienId', titulo: 'Tipo de bien' },
@@ -57,35 +71,40 @@ export const BIENES_MUEBLES: ConfigSeccion = {
     { campo: 'formaPagoId', titulo: 'Forma de pago' },
     { campo: 'valorAdquisicion', titulo: 'Valor' },
   ],
-  campos: [
-    {
-      nombre: 'titularBienId',
-      etiqueta: 'Titular del bien: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'titulares',
-    },
-    {
-      nombre: 'tipoBienId',
-      etiqueta: 'Tipo de bien: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposBien',
-    },
-    {
-      nombre: 'especifique',
-      etiqueta: 'Especifique:',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Colección de monedas',
-      visibleSi: { campo: 'tipoBienId', valores: [MUEBLE_OTRO] },
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Datos del bien',
+      campos: [
+        {
+          nombre: 'titularBienId',
+          etiqueta: 'Titular del bien: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'titulares',
+        },
+        {
+          nombre: 'tipoBienId',
+          etiqueta: 'Tipo de bien: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposBien',
+        },
+        {
+          nombre: 'especifique',
+          etiqueta: 'Especifique:',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Colección de monedas',
+          visibleSi: { campo: 'tipoBienId', valores: [MUEBLE_OTRO] },
+        },
+      ],
+    },
     {
       // Copropiedad con terceros: datos del tercero (no públicos).
       visibleSi: { campo: 'titularBienId', valores: [TITULAR_TERCERO] },
+      titulo: 'Copropiedad con terceros',
       campos: [
         {
           nombre: 'tipoTerceroId',
@@ -101,7 +120,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -143,6 +162,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
     },
     {
       // Transmisor de la propiedad (1 persona física, 2 persona moral).
+      titulo: 'Transmisor',
       campos: [
         {
           nombre: 'transmisorPropiedadId',
@@ -157,7 +177,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           visibleSi: { campo: 'transmisorPropiedadId', valores: [TIPO_PERSONA_FISICA] },
         },
         {
@@ -206,6 +226,11 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           placeholder: 'Cuñado',
           visibleSi: { campo: 'relacionTransmisorId', valores: [RELACION_OTRO] },
         },
+      ],
+    },
+    {
+      titulo: 'Descripción, adquisición y valor',
+      campos: [
         {
           nombre: 'descripcionBien',
           etiqueta: 'Descripción del bien:',
@@ -235,8 +260,8 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           nombre: 'valorAdquisicion',
           etiqueta: 'Valor de adquisición del mueble:',
           tipo: 'moneda',
+          enteros: true,
           requerido: true,
-          placeholder: '15,000.00',
           visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
@@ -255,8 +280,11 @@ export const BIENES_MUEBLES: ConfigSeccion = {
           tipo: 'fecha',
           requerido: true,
         },
-        campoAclaraciones('aclaraciones'),
       ],
+    },
+    {
+      titulo: 'Aclaraciones u observaciones',
+      campos: [campoAclaraciones('aclaraciones')],
     },
   ],
 };

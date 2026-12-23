@@ -152,6 +152,24 @@ describe('paridad con el sistema viejo', () => {
     expect(CONFIG_SECCIONES['inversiones'].instruccionesPorTipo?.[3]).not.toMatch(/Saldo al 31/);
   });
 
+  it('solo ingresos, inversiones y donativos admiten centavos (DOUBLE); los demás montos son enteros', () => {
+    const conCentavos = new Set(['ingresos', 'inversiones', 'donativos']);
+    for (const [clave, config] of Object.entries(CONFIG_SECCIONES)) {
+      for (const campo of todosLosCampos(config)) {
+        if (campo.tipo !== 'moneda') continue;
+        expect(!!campo.enteros, `${clave}.${campo.nombre}`).toBe(!conCentavos.has(clave));
+      }
+    }
+    expect(campoDe('donativos', 'montoDonativo').tipo).toBe('moneda');
+    for (const [clave, nombre] of [
+      ['bienes-inmuebles', 'valorAdquisicion'],
+      ['bienes-muebles', 'valorAdquisicion'],
+      ['vehiculos', 'valor'],
+    ] as const) {
+      expect(campoDe(clave, nombre).enteros).toBe(true);
+    }
+  });
+
   it('la moneda empieza en MXN (101) en muebles, donativos y viajes', () => {
     expect(campoDe('bienes-muebles', 'tipoMonedaId').valorInicial).toBe(101);
     expect(campoDe('donativos', 'tipoMondedaId').valorInicial).toBe(101);

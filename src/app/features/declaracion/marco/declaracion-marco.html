@@ -15,86 +15,110 @@
     <div class="marco__cuerpo" [class.marco__cuerpo--solo]="enResumen()">
       @if (!enResumen()) {
         <nav class="menu" aria-label="Secciones de la declaración">
-          <div class="avance" role="group" aria-label="Avance de la declaración">
-            <p class="avance__texto">
-              {{ estado.avance().hechas }} de {{ estado.avance().total }} secciones
-            </p>
-            <div
-              class="avance__barra"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              [attr.aria-valuenow]="porcentaje()"
-            >
-              <span class="avance__relleno" [style.width.%]="porcentaje()"></span>
-            </div>
-          </div>
-
           <div class="menu__pasos">
             @for (grupo of grupos(); track grupo.titulo) {
-              <h2 class="menu__grupo">
-                <button
-                  type="button"
-                  class="menu__grupo-boton"
-                  [attr.aria-expanded]="abierto(grupo.titulo)"
-                  (click)="alternarGrupo(grupo.titulo)"
-                >
-                  <span>{{ grupo.titulo }}</span>
-                  <app-icono
-                    nombre="chevron"
-                    class="menu__chevron"
-                    [class.menu__chevron--abierto]="abierto(grupo.titulo)"
-                  />
-                </button>
-              </h2>
-              <ul class="menu__lista">
-                @for (s of grupo.secciones; track s.clave) {
-                  <li [hidden]="!abierto(grupo.titulo) && s.clave !== claveActual()">
-                    <a
-                      class="menu__item"
-                      [routerLink]="rutaSeccion(s)"
-                      routerLinkActive="menu__item--activa"
-                      [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
+              <div class="tarjeta-menu grupo" [class.grupo--completo]="grupo.completo">
+                <h2 class="grupo__titulo">
+                  @if (grupo.completo) {
+                    <!-- Completo: se puede plegar; mientras falten secciones queda siempre abierto. -->
+                    <button
+                      type="button"
+                      class="grupo__boton"
+                      [attr.aria-expanded]="abierto(grupo)"
+                      (click)="alternarGrupo(grupo.titulo)"
                     >
-                      <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
-                        @if (s.disponible && s.estado === 'capturada') {
-                          <app-icono nombre="check" />
-                        } @else if (s.disponible && s.estado === 'ninguno') {
-                          <span class="menu__guion">—</span>
-                        }
-                      </span>
-                      <span class="menu__nombre">{{ s.nombre }}</span>
-                      <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
-                    </a>
-                  </li>
+                      <span class="grupo__nombre">{{ grupo.titulo }}</span>
+                      <!-- Desplegado: en lugar del contador va el botón para plegarlo. -->
+                      @if (abierto(grupo)) {
+                        <span class="grupo__plegar" title="Plegar">
+                          <app-icono nombre="chevron" />
+                          <span class="visually-hidden">Plegar</span>
+                        </span>
+                      } @else {
+                        <span class="grupo__contador">{{ grupo.hechas }} de {{ grupo.total }}</span>
+                      }
+                    </button>
+                  } @else {
+                    <span class="grupo__boton">
+                      <span class="grupo__nombre">{{ grupo.titulo }}</span>
+                      <span class="grupo__contador">{{ grupo.hechas }} de {{ grupo.total }}</span>
+                    </span>
+                  }
+                </h2>
+                <div
+                  class="grupo__barra"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  [attr.aria-valuemax]="grupo.total"
+                  [attr.aria-valuenow]="grupo.hechas"
+                  [attr.aria-label]="'Avance de ' + grupo.titulo"
+                >
+                  <span class="grupo__relleno" [style.width.%]="grupo.porcentaje"></span>
+                </div>
+                @if (abierto(grupo)) {
+                  <ul class="menu__lista">
+                    @for (s of grupo.secciones; track s.clave) {
+                      <li>
+                        <a
+                          class="menu__item"
+                          [routerLink]="rutaSeccion(s)"
+                          routerLinkActive="menu__item--activa"
+                          [attr.data-estado]="s.disponible ? s.estado : 'pronto'"
+                        >
+                          <span class="menu__icono" [title]="etiquetaEstado(s)" aria-hidden="true">
+                            <!-- «Ninguno» también es una sección terminada: lleva la misma palomita. -->
+                            @if (
+                              s.disponible && (s.estado === 'capturada' || s.estado === 'ninguno')
+                            ) {
+                              <app-icono nombre="check" />
+                            }
+                          </span>
+                          <span class="menu__nombre">{{ s.nombre }}</span>
+                          <span class="visually-hidden">{{ etiquetaEstado(s) }}</span>
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <button
+                    type="button"
+                    class="grupo__plegado"
+                    (click)="alternarGrupo(grupo.titulo)"
+                  >
+                    <span>Todas capturadas</span>
+                    <app-icono nombre="chevron" />
+                  </button>
                 }
-              </ul>
+              </div>
             }
           </div>
 
-          <div class="menu__acciones">
+          <div class="tarjeta-menu menu__acciones">
             <button
               type="button"
-              class="menu__accion"
-              [disabled]="abriendoPdf()"
+              class="menu__accion menu__accion--suave"
+              [disabled]="abriendoVista()"
               (click)="verDeclaracion()"
             >
-              <app-icono nombre="documento" />
-              <span>{{ abriendoPdf() ? 'Abriendo…' : 'Ver declaración' }}</span>
+              <app-icono nombre="ver" />
+              <span>{{ abriendoVista() ? 'Abriendo…' : 'Ver declaración' }}</span>
             </button>
             @if (hayAclaracion()) {
-              <a class="menu__accion" [routerLink]="['/declaraciones', id(), 'aclaraciones']">
+              <a
+                class="menu__accion menu__accion--suave"
+                [routerLink]="['/declaraciones', id(), 'aclaraciones']"
+              >
                 <app-icono nombre="lista" />
                 <span>Aclaraciones</span>
               </a>
             }
             @if (puedeEnviar()) {
               <a
-                class="menu__accion"
+                class="menu__accion menu__accion--suave"
                 [routerLink]="['/declaraciones', id(), 'enviar']"
                 routerLinkActive="menu__accion--activa"
               >
-                <app-icono nombre="siguiente" />
+                <app-icono nombre="enviar" />
                 <span>Enviar declaración</span>
               </a>
             }
@@ -106,7 +130,7 @@
         </nav>
       }
 
-      <div class="marco__contenido"><router-outlet /></div>
+      <div class="marco__contenido" #contenido><router-outlet /></div>
     </div>
   }
 </section>

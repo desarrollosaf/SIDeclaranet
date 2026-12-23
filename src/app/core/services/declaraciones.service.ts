@@ -37,6 +37,11 @@ export class DeclaracionesService {
     return this.http.get<DeclaracionResumen>(`${this.url}/${id}`);
   }
 
+  /** Previo en HTML de la declaración en captura (solo dueño). */
+  vista(id: number): Observable<string> {
+    return this.http.get(`${this.url}/${id}/vista`, { responseType: 'text' });
+  }
+
   /** PDF de la declaración enviada (solo dueño). */
   pdf(id: number): Observable<Blob> {
     return this.http.get(`${this.url}/${id}/pdf`, { responseType: 'blob' }).pipe(leerErrorDeBlob());

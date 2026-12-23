@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -66,17 +68,28 @@ export class DeclaracionMarco {
   protected readonly enResumen = computed(() =>
     /^\/declaraciones\/\d+\/?(\?.*)?$/.test(this.url()),
   );
-  protected readonly abriendoPdf = signal(false);
+  protected readonly abriendoVista = signal(false);
+  /** Área de la sección: en pantallas anchas tiene su propio scroll. */
+  private readonly contenido = viewChild<ElementRef<HTMLElement>>('contenido');
   protected readonly puedeEnviar = computed(() => this.estado.resumen()?.editable === true);
   protected readonly hayAclaracion = computed(
     () => this.estado.resumen()?.aclaracion === 'disponible',
   );
 
   protected readonly grupos = computed(() =>
-    GRUPOS.map((g) => ({
-      titulo: g.titulo,
-      secciones: this.estado.visibles().filter((s) => s.grupo === g.clave),
-    })).filter((g) => g.secciones.length > 0),
+    GRUPOS.map((g) => {
+      const secciones = this.estado.visibles().filter((s) => s.grupo === g.clave);
+      const hechas = secciones.filter((s) => s.estado !== 'pendiente').length;
+      const total = secciones.length;
+      return {
+        titulo: g.titulo,
+        secciones,
+        hechas,
+        total,
+        porcentaje: total ? Math.round((hechas / total) * 100) : 0,
+        completo: total > 0 && hechas === total,
+      };
+    }).filter((g) => g.total > 0),
   );
 
   /** Como el encabezado del sistema viejo: el tipo 5 es solo de intereses. */
@@ -90,7 +103,7 @@ export class DeclaracionMarco {
   protected readonly claveActual = computed(
     () => /^\/declaraciones\/\d+\/([^/?#]+)/.exec(this.url())?.[1] ?? null,
   );
-  /** Grupos desplegados a mano; plegados solo muestran la sección en la que va. */
+  /** Grupos completos desplegados a mano; los incompletos siempre van abiertos. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());
 
   /** Título del grupo que contiene la sección abierta: se despliega al entrar a ella. */
@@ -99,8 +112,9 @@ export class DeclaracionMarco {
     return this.grupos().find((g) => g.secciones.some((s) => s.clave === clave))?.titulo ?? null;
   });
 
-  protected abierto(titulo: string): boolean {
-    return this.abiertos().has(titulo);
+  /** Mientras falten secciones el grupo no se pliega: así siempre se ven las pendientes. */
+  protected abierto(grupo: { titulo: string; completo: boolean }): boolean {
+    return !grupo.completo || this.abiertos().has(grupo.titulo);
   }
 
   protected alternarGrupo(titulo: string): void {
@@ -114,11 +128,6 @@ export class DeclaracionMarco {
   protected readonly rutaSalir = computed(() =>
     this.estado.resumen()?.tipoMovimientoId === 5 ? '/intereses' : '/home',
   );
-
-  protected readonly porcentaje = computed(() => {
-    const { hechas, total } = this.estado.avance();
-    return total ? Math.round((hechas / total) * 100) : 0;
-  });
 
   private readonly encabezado = inject(EncabezadoDeclaracionService);
 
@@ -137,7 +146,12 @@ export class DeclaracionMarco {
     });
     inject(DestroyRef).onDestroy(() => this.encabezado.actual.set(null));
 
-    // Al cambiar de sección se pliegan los demás grupos y se abre el de la sección actual;
+    // Al cambiar de sección, la sección nueva empieza desde arriba (su área tiene scroll propio).
+    effect(() => {
+      this.claveActual();
+      untracked(() => this.contenido()?.nativeElement.scrollTo?.({ top: 0 }));
+    });
+    // Al cambiar de sección los grupos completos se pliegan, menos el de la sección actual;
     // después el usuario puede plegarlo o desplegar otros a mano.
     effect(() => {
       this.claveActual();
@@ -151,17 +165,45 @@ export class DeclaracionMarco {
     });
   }
 
-  /** Abre el PDF de la declaración en otra pestaña. */
+  /**
+   * Abre la declaración en otra pestaña: en captura como página web (no gasta Chromium en el
+   * servidor); ya enviada, en PDF.
+   */
   protected verDeclaracion(): void {
-    if (this.abriendoPdf()) return;
-    this.abriendoPdf.set(true);
+    if (this.abriendoVista()) return;
+    if (this.estado.resumen()?.editable === false) {
+      this.verPdf();
+      return;
+    }
+    // La pestaña se abre antes de la petición para que no la detenga el bloqueador.
+    const ventana = window.open('', '_blank');
+    this.abriendoVista.set(true);
+    this.declaraciones.vista(this.id()).subscribe({
+      next: (html) => {
+        this.abriendoVista.set(false);
+        if (ventana) {
+          ventana.document.open();
+          ventana.document.write(html);
+          ventana.document.close();
+        }
+      },
+      error: (err) => {
+        this.abriendoVista.set(false);
+        if (ventana) ventana.close();
+        this.toast.errorHttp(err, 'No se pudo abrir la declaración.');
+      },
+    });
+  }
+
+  private verPdf(): void {
+    this.abriendoVista.set(true);
     this.declaraciones.pdf(this.id()).subscribe({
       next: (blob) => {
-        this.abriendoPdf.set(false);
+        this.abriendoVista.set(false);
         abrirPdf(blob);
       },
       error: (err) => {
-        this.abriendoPdf.set(false);
+        this.abriendoVista.set(false);
         this.toast.errorHttp(err, 'No se pudo abrir la declaración.');
       },
     });

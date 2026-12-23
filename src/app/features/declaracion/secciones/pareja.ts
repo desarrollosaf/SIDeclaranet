@@ -6,7 +6,7 @@ import {
   PATRON_NOMBRE,
   privados,
 } from './personas-comunes';
-import { AVISO_NO_PUBLICO, CampoSeccion, ConfigSeccion } from './tipos';
+import { CampoSeccion, ConfigSeccion } from './tipos';
 import {
   MENSAJE_RFC_AMBOS,
   MENSAJE_RFC_FISICA,
@@ -25,24 +25,28 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
     { campo: 'cargo', titulo: 'Cargo / Puesto' },
     { campo: 'fechaIngreso', titulo: 'Fecha de ingreso' },
   ],
-  campos: [
-    {
-      nombre: 'ambitoSectorId',
-      etiqueta: 'Actividad laboral: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'ambitosSectores',
-    },
-    {
-      nombre: 'regimenFiscalId',
-      etiqueta: 'Tipo de empleador: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'regimenesFiscales',
-      visibleSi: { campo: 'ambitoSectorId', valores: [2, 3] },
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Actividad laboral',
+      campos: [
+        {
+          nombre: 'ambitoSectorId',
+          etiqueta: 'Actividad laboral: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'ambitosSectores',
+        },
+        {
+          nombre: 'regimenFiscalId',
+          etiqueta: 'Tipo de empleador: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'regimenesFiscales',
+          visibleSi: { campo: 'ambitoSectorId', valores: [2, 3] },
+        },
+      ],
+    },
     {
       titulo: 'Sector privado / otro',
       visibleSi: { campo: 'ambitoSectorId', valores: [2, 3] },
@@ -107,7 +111,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Secretaría de Finanzas',
+          placeholder: 'Dependencia Ejemplo',
         },
         {
           nombre: 'areaAdscripcion',
@@ -115,7 +119,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Dirección de Recursos Humanos',
+          placeholder: 'Área Ejemplo',
         },
         {
           nombre: 'cargoComision',
@@ -137,6 +141,7 @@ export const EMPLEOS_PAREJA: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Salario y fecha de ingreso',
       visibleSi: { campo: 'ambitoSectorId', valores: [1, 2, 3] },
       campos: [
         {
@@ -169,7 +174,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'María Fernanda',
+    placeholder: 'Nombre',
   },
   {
     nombre: 'primerApellido',
@@ -179,7 +184,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'González',
+    placeholder: 'Apellido',
   },
   {
     nombre: 'segundoApellido',
@@ -188,7 +193,7 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
     maxLength: 48,
     patron: PATRON_NOMBRE,
     mensajePatron: MENSAJE_NOMBRE,
-    placeholder: 'López',
+    placeholder: 'Apellido',
   },
   {
     nombre: 'fechaNacimiento',
@@ -258,26 +263,50 @@ const CAMPOS_PAREJA: CampoSeccion[] = privados([
 export const PAREJA: ConfigSeccion = {
   clave: 'pareja',
   titulo: 'Datos de la pareja',
-  aviso: AVISO_NO_PUBLICO,
   ayuda: [
-    'Proporcionar los datos del cónyuge, concubina/concubinario, con quien tenga una relación de sociedad de convivencia o cualquier otro similar a los anteriores. Para llenar este rubro es necesario tener a la vista el acta de nacimiento del cónyuge o pareja, concubina/concubinario o sociedad de convivencia, o cualquier otro documento donde se incluya la información.',
+    'Proporcionar los datos del cónyuge, concubina/concubinario, con quien tenga una relación de sociedad de convivencia o cualquier otro similar a los anteriores. Para llenar este rubro es necesario tener a la vista acta de nacimiento del cónyuge o pareja, concubina/concubinario o sociedad de convivencia o cualquier otro documento donde se incluya la información.',
     'Nombre(s), primer y segundo apellido. Escribir el nombre o nombres, así como los apellidos completos, sin abreviaturas, sin acentos, ni signos especiales. Si tiene un solo apellido, deberá colocarse en el espacio del primer apellido y dejar el espacio del segundo apellido en blanco.',
     'Fecha de nacimiento. Señalar la fecha de nacimiento de la pareja en el formato de día, mes y año.',
     'Registro Federal de Contribuyentes (RFC). Escribir los diez caracteres básicos con los tres caracteres de la homoclave.',
-    'Relación con el declarante. Seleccionar el tipo de relación entre las siguientes opciones: cónyuge, concubina/concubinario/unión libre o sociedad de convivencia.',
+    'Relación con el Declarante. Seleccionar el tipo de relación entre las siguientes opciones: cónyuge, concubina/concubinario/unión libre o sociedad de convivencia.',
     '¿Es ciudadano extranjero? Deberá responder sí o no, según el caso.',
     'Clave Única de Registro de Población (CURP). Anotar los dieciocho caracteres que integran la CURP. En caso de no contar con esta información, podrá consultarla en la dirección electrónica: https://www.gob.mx/curp/.',
     '¿Es dependiente económico? Si la manutención depende principalmente de los ingresos del declarante, señalará sí, en caso contrario señalará no.',
     'Habita en el domicilio del declarante. Indicar si la pareja habita en el domicilio del declarante.',
-    'Lugar donde reside. En caso de que la pareja no viva en el domicilio del declarante, indicar si vive en México, en el extranjero o si se desconoce.',
-    'Domicilio de la pareja. Seleccionar México y proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), ciudad/localidad, estado o provincia, país y código postal.',
-    'Actividad laboral. Indicar si el cónyuge, concubina/concubinario o sociedad de convivencia se encuentra trabajando actualmente, seleccionando alguno de los siguientes campos: privado, público, otro (especificar). Sector público: nivel / orden de gobierno, ámbito público, nombre del ente público (ente al cual se encuentra adscrita la plaza), área de adscripción (unidad administrativa en la que está adscrito o adscrita), empleo, cargo o comisión (como se establece en su recibo de nómina, nombramiento, contrato u oficio de comisión), función principal que desempeña su pareja, salario neto (cantidad final que percibe después de todas las retenciones; se obtiene restando al salario bruto las aportaciones de seguridad social y retenciones de impuestos establecidos según la ley mexicana) y fecha de ingreso al empleo. Sector privado / otro: nombre de la empresa, sociedad o asociación, empleo o cargo, RFC (12 dígitos de la empresa en que labora), fecha de ingreso al empleo, sector al que pertenece (en caso de señalar otro, especifique), salario neto y si es proveedor o contratista del gobierno.',
+    'Lugar donde reside. En caso de que la Pareja, no viva en el domicilio del Declarante, indicar si vive en México, en el extranjero o si se desconoce.',
+    'Domicilio de la pareja. Seleccionar México, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), ciudad/localidad, estado o provincia, país y código postal.',
+    'Actividad laboral. Indicar si el cónyuge, concubina/concubinario o sociedad de convivencia, se encuentra trabajando actualmente, seleccionando alguno de los siguientes campos: privado, público, otro (especificar).',
+    'Sector público.',
+    [
+      'Nivel / Orden de gobierno. Seleccionar el orden de gobierno en el que se encuentra: federal, estatal o municipal/alcaldía.',
+      'Ámbito público. Señalar la naturaleza jurídica al que pertenece: ejecutivo, legislativo, judicial u órgano autónomo.',
+      'Nombre del ente público. Señalar el ente público al cual se encuentra adscrita la plaza.',
+      'Área de adscripción. Especificar el nombre de la Unidad Administrativa u homóloga superior inmediata en la que está adscrito. (Superior jerárquico).',
+      'Empleo, cargo o comisión. Señalar el nombre del empleo, cargo o comisión que se establece en su recibo de nómina, nombramiento, contrato u oficio de comisión.',
+      'Especifique función principal. señalar cuál es la función o actividad principal que desempeña su pareja.',
+      'El salario neto es la cantidad final que percibe el trabajador después de todas las retenciones, este se obtiene restando al salario bruto las aportaciones de seguridad social y retenciones de impuestos establecidos según la ley mexicana (no incluye descuentos de caja de ahorro o cualquier préstamo y descuentos de estancia).',
+      'Fecha de ingreso al empleo. Señalar la fecha en que inició empleo, cargo o comisión.',
+    ],
+    'Sector privado / Otro.',
+    [
+      'Nombre de la empresa, sociedad o asociación. Proporcionar el nombre de la empresa, sociedad o asociación en la que labora.',
+      'Puesto. Proporcionar el nombre del puesto que desempeña.',
+      'RFC. Proporcionar los 12 dígitos de la empresa en que labora su cónyuge, concubina / concubinario o sociedad de convivencia.',
+      'Fecha de ingreso al empleo. Señalar la fecha en que inició empleo, cargo o comisión.',
+      'Sector al que pertenece. Elegir el sector al que pertenece la empresa, sociedad o asociación. En caso de señalar otros, especifique.',
+      'El salario neto es la cantidad final que percibe el trabajador después de todas las retenciones, este se obtiene restando al salario bruto las aportaciones de seguridad social y retenciones de impuestos establecidos según la ley mexicana (no incluye descuentos de caja de ahorro o cualquier préstamo y descuentos de estancia).',
+      '¿Es proveedor o contratista del gobierno? Señalar sí o no, la Pareja vende o presta algún servicio al gobierno.',
+    ],
     'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
   ],
-  campos: CAMPOS_PAREJA,
+  campos: [],
   grupos: [
+    // Datos de la persona (hasta la CURP) y dependencia / residencia.
+    { titulo: 'Datos de la pareja', campos: CAMPOS_PAREJA.slice(0, 8) },
+    { titulo: 'Dependencia y residencia', campos: CAMPOS_PAREJA.slice(8) },
     ...gruposDomicilio('Domicilio de la pareja', DOMICILIO_NO_HABITA, 'lugarResideId', true),
     {
+      titulo: 'Aclaraciones u observaciones',
       campos: privados([
         {
           nombre: 'observaciones',

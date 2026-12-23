@@ -1,15 +1,5 @@
 <header class="seccion__encabezado">
-  <h2 class="seccion__titulo">Declaración fiscal</h2>
-  <app-ayuda titulo="Declaración fiscal">
-    <ol class="seccion__ayuda">
-      <li>Indique si está obligado a presentar la declaración anual de impuestos federales.</li>
-      <li>
-        Si está obligado, adjunte en PDF el acuse de recibo de la Declaración del Ejercicio de
-        Impuestos Federales (máximo 5 MB).
-      </li>
-      <li>Si ya había subido el acuse, solo suba otro si quiere reemplazarlo.</li>
-    </ol>
-  </app-ayuda>
+  <h2 class="seccion__titulo">Comprobante de situación fiscal</h2>
 </header>
 
 @if (cargando()) {
@@ -18,6 +8,51 @@
   <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
 } @else {
   <form class="fiscal" (submit)="$event.preventDefault(); guardar()" novalidate>
+    <!-- Texto tal cual el sistema anterior (documentosat/create). -->
+    <div class="fiscal__supuestos">
+      <p>
+        Se presenta declaración anual durante el mes de abril de cada ejercicio en los siguientes
+        supuestos:
+      </p>
+      <ul>
+        <li>Si obtuviste ingresos mayores a $400,000.00 M.N pesos en el año.</li>
+        <li>
+          Si trabajaste para dos o más patrones en el mismo año, aun cuando no hayas rebasado los
+          $400,000.00 M.N. pesos
+        </li>
+        <li>
+          Si dejaste de prestar tus servicios antes del 31 de diciembre del año de que se trate.
+        </li>
+        <li>
+          Si prestaste servicios por salarios a personas que no efectúan retención como embajadas u
+          organismos internacionales.
+        </li>
+        <li>
+          Si obtuviste otros ingresos acumulables (honorarios, arrendamiento, actividades
+          empresariales, entre otros) además de salarios.
+        </li>
+        <li>
+          Si percibiste ingresos por concepto de jubilación, pensión, liquidación o algún tipo de
+          indemnización laboral.
+        </li>
+      </ul>
+      <p>
+        Está exento de presentar declaración anual, si se ubica en cualquiera de los siguientes
+        supuestos:
+      </p>
+      <ul>
+        <li>
+          Obtuviste ingresos exclusivamente por salarios de un solo patrón (incluso si dichos
+          ingresos rebasaron los $400,000.00 M.N pesos), siempre que te haya emitido CFDI de nómina
+          por la totalidad de los ingresos y no te resulte impuesto a cargo en la declaración anual.
+        </li>
+        <li>
+          Obtuviste ingresos por salarios y también por intereses nominales que no hayan excedido de
+          $20,000.00 M.N de Instituciones que componen el Sistema Financiero.
+        </li>
+      </ul>
+    </div>
+
     <div class="eleccion">
       <div class="eleccion__pregunta">
         <span id="pregunta-fiscal">¿Está usted obligado a presentar la declaración fiscal?</span>
@@ -44,9 +79,6 @@
           </label>
         </div>
       </div>
-      @if (obligado() === null && !soloLectura()) {
-        <span class="eleccion__pista">Elige una opción para continuar.</span>
-      }
     </div>
 
     @if (obligado() === true) {
@@ -80,6 +112,15 @@
 
     @if (!soloLectura()) {
       <div class="navegacion">
+        @if (anterior(); as ant) {
+          <a
+            class="btn btn--outline"
+            [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+          >
+            <app-icono nombre="anterior" />
+            <span>Ir a la sección anterior</span>
+          </a>
+        }
         <button
           type="submit"
           class="btn btn--primary"
@@ -96,11 +137,20 @@
       </div>
     } @else if (siguiente(); as sig) {
       <div class="navegacion">
+        @if (anterior(); as ant) {
+          <a
+            class="btn btn--outline"
+            [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+          >
+            <app-icono nombre="anterior" />
+            <span>Ir a la sección anterior</span>
+          </a>
+        }
         <a
           class="btn btn--primary"
           [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
         >
-          <span>Siguiente sección</span>
+          <span>Ir a la siguiente sección</span>
           <app-icono nombre="siguiente" />
         </a>
       </div>

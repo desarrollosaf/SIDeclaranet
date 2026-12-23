@@ -2,7 +2,7 @@
   <div class="barra">
     <h3 class="sub-lista__titulo">{{ definicion().titulo }}</h3>
     @if (!soloLectura()) {
-      <button type="button" class="btn btn--primary" (click)="agregar()">
+      <button type="button" class="btn btn--outline" (click)="agregar()">
         <app-icono nombre="agregar" />
         <span>Agregar</span>
       </button>
@@ -14,39 +14,14 @@
   } @else if (errorCarga()) {
     <div class="aviso" role="alert">No se pudo cargar la lista.</div>
   } @else if (registros().length) {
-    <div class="tabla-contenedor">
-      <table class="tabla-registros">
-        <thead>
-          <tr>
-            @for (col of definicion().config.columnas ?? []; track col.campo) {
-              <th scope="col">{{ col.titulo }}</th>
-            }
-            <th scope="col">Operación</th>
-            <th scope="col"><span class="visually-hidden">Acciones</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of registros(); track r.id) {
-            <tr>
-              @for (col of definicion().config.columnas ?? []; track col.campo) {
-                <td [attr.data-etiqueta]="col.titulo">{{ celda(r, col.campo) }}</td>
-              }
-              <td data-etiqueta="Operación">
-                <app-chip-estatus [texto]="tipoOperacion(r).texto" [tono]="tipoOperacion(r).tono" />
-              </td>
-              <td class="acciones-fila">
-                @if (!soloLectura() && !esBaja(r)) {
-                  <button type="button" class="btn btn--outline" (click)="editar(r)">Editar</button>
-                  <button type="button" class="btn btn--outline" (click)="darDeBaja(r)">
-                    Baja
-                  </button>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-fichas-registros
+      [registros]="registros()"
+      [titulo]="titulo"
+      [subtitulo]="subtitulo"
+      [soloLectura]="soloLectura()"
+      (editar)="editar($event)"
+      (baja)="darDeBaja($event)"
+    />
   } @else {
     <p class="hint">Aún no hay registros capturados.</p>
   }

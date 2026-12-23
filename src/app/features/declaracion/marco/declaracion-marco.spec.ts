@@ -10,12 +10,13 @@ import { DeclaracionMarco } from './declaracion-marco';
 
 describe('DeclaracionMarco', () => {
   const pdf = vi.fn();
+  const vista = vi.fn();
   const resumen = signal<object | null>(null);
   const estado = {
     iniciar: vi.fn(),
     resumen,
     secciones: signal([]),
-    visibles: signal([]),
+    visibles: signal<object[]>([]),
     avance: signal({ hechas: 0, total: 0 }),
     error: signal(false),
   };
@@ -25,7 +26,7 @@ describe('DeclaracionMarco', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: DeclaracionesService, useValue: { pdf } },
+        { provide: DeclaracionesService, useValue: { pdf, vista } },
         { provide: ToastService, useValue: { errorHttp: vi.fn() } },
         {
           provide: ActivatedRoute,
@@ -47,7 +48,56 @@ describe('DeclaracionMarco', () => {
   const textos = (el: HTMLElement) =>
     Array.from(el.querySelectorAll('.menu__accion')).map((b) => b.textContent?.trim());
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    estado.visibles.set([]);
+  });
+
+  const sec = (clave: string, grupo: string, estadoSec: string) => ({
+    clave,
+    nombre: clave,
+    grupo,
+    estado: estadoSec,
+    disponible: true,
+    visible: true,
+  });
+
+  it('cada grupo es una tarjeta con su contador; el incompleto queda abierto sin poder plegarse', () => {
+    estado.visibles.set([
+      sec('datos-generales', 'patrimonial', 'capturada'),
+      sec('domicilio', 'patrimonial', 'ninguno'),
+      sec('donativos', 'intereses', 'capturada'),
+      sec('viajes', 'intereses', 'pendiente'),
+    ]);
+    const el = crear({ editable: true, aclaracion: 'no-disponible' });
+    const grupos = Array.from(el.querySelectorAll('.grupo'));
+    expect(grupos.map((g) => g.querySelector('.grupo__contador')?.textContent?.trim())).toEqual([
+      '2 de 2',
+      '1 de 2',
+    ]);
+    // Patrimonial completo: plegado, con botón para desplegarlo.
+    expect(grupos[0].classList).toContain('grupo--completo');
+    expect(grupos[0].querySelector('.menu__lista')).toBeNull();
+    expect(grupos[0].textContent).toContain('Todas capturadas');
+    // Intereses incompleto: siempre abierto y sin botón para plegarlo.
+    expect(grupos[1].querySelectorAll('.menu__item').length).toBe(2);
+    expect(grupos[1].querySelector('button.grupo__boton')).toBeNull();
+  });
+
+  it('un grupo completo se despliega y se vuelve a plegar a mano', () => {
+    estado.visibles.set([sec('datos-generales', 'patrimonial', 'capturada')]);
+    const el = crear({ editable: true, aclaracion: 'no-disponible' });
+    el.querySelector<HTMLButtonElement>('.grupo__plegado')!.click();
+    TestBed.tick();
+    expect(el.querySelector('.grupo .menu__lista')).not.toBeNull();
+    // Desplegado: el contador cambia por el botón de plegar.
+    expect(el.querySelector('.grupo__contador')).toBeNull();
+    expect(el.querySelector('.grupo__plegar')).not.toBeNull();
+    el.querySelector<HTMLButtonElement>('button.grupo__boton')!.click();
+    TestBed.tick();
+    expect(el.querySelector('.grupo .menu__lista')).toBeNull();
+    expect(el.querySelector('.grupo__contador')?.textContent?.trim()).toBe('1 de 1');
+  });
 
   it('editable: Ver declaración y Enviar declaración; sin Aclaraciones', () => {
     const el = crear({ editable: true, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
@@ -65,13 +115,27 @@ describe('DeclaracionMarco', () => {
     expect(el.querySelector('a[href="/declaraciones/5/aclaraciones"]')).not.toBeNull();
   });
 
-  it('Ver declaración pide el PDF y lo abre', () => {
+  it('Ver declaración en captura abre la página web en otra pestaña, sin pedir el PDF', () => {
+    const html = '<html><body>datos</body></html>';
+    vista.mockReturnValue(of(html));
+    const document = { open: vi.fn(), write: vi.fn(), close: vi.fn() };
+    const abrir = vi.spyOn(window, 'open').mockReturnValue({ document } as unknown as Window);
+    const el = crear({ editable: true, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
+    el.querySelector<HTMLButtonElement>('button.menu__accion')!.click();
+    expect(abrir).toHaveBeenCalledWith('', '_blank');
+    expect(vista).toHaveBeenCalledWith(5);
+    expect(document.write).toHaveBeenCalledWith(html);
+    expect(pdf).not.toHaveBeenCalled();
+  });
+
+  it('Ver declaración ya enviada pide el PDF y lo abre', () => {
     const blob = new Blob(['x'], { type: 'application/pdf' });
     pdf.mockReturnValue(of(blob));
     const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
     URL.createObjectURL = vi.fn(() => 'blob:x');
-    const el = crear({ editable: true, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
+    const el = crear({ editable: false, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
     el.querySelector<HTMLButtonElement>('button.menu__accion')!.click();
+    expect(vista).not.toHaveBeenCalled();
     expect(pdf).toHaveBeenCalledWith(5);
     expect(abrir).toHaveBeenCalledWith('blob:x', '_blank');
   });

@@ -1,166 +1,199 @@
 <div [formGroup]="form()">
   @for (bloque of bloques(); track $index) {
-    @if (bloque.titulo) {
-      <h3 class="bloque__titulo">{{ bloque.titulo }}</h3>
-    }
-    <div class="rejilla">
-      @for (campo of bloque.campos; track campo.nombre) {
-        @if (campo.tipo === 'seccionTitulo') {
-          <h4 class="campo campo--completo campo__titulo">{{ campo.etiqueta }}</h4>
-        } @else {
-          @if (campo.fijo && campo.nombre === primerFijo()) {
-            <p class="leyenda-fijos">
-              <app-icono nombre="info" />
-              <span>
-                Estos datos vienen del padrón de servidores públicos. Si alguno es incorrecto,
-                solicita la corrección a Contraloría.
-              </span>
-            </p>
-          }
-          <div class="campo" [class]="anchoClase(campo)" [class.campo--privado]="campo.privado">
-            @if (campo.fijo) {
-              <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
-                campo.etiqueta
-              }}</span>
-              @if (valorFijo(campo); as valor) {
-                <p class="ficha__valor">{{ valor }}</p>
-              } @else {
-                <p class="ficha__valor ficha__valor--vacio">Sin dato</p>
+    <section class="bloque" [class.bloque--tarjeta]="tarjetas()">
+      @if (bloque.titulo) {
+        <h3 class="bloque__titulo">{{ bloque.titulo }}</h3>
+      }
+      <div class="rejilla" [class.rejilla--montos]="montosEnColumna() && conMontos(bloque.campos)">
+        @for (campo of bloque.campos; track campo.nombre) {
+          @if (campo.tipo === 'seccionTitulo') {
+            <h4
+              class="campo campo--completo campo__titulo"
+              [class.campo__titulo--destacado]="campo.destacado"
+            >
+              {{ campo.etiqueta }}
+              @if (campo.nota) {
+                <span class="campo__nota">{{ campo.nota }}</span>
               }
-            } @else {
-              @switch (campo.tipo) {
-                @case ('fecha') {
-                  <app-fecha
-                    [formControlName]="campo.nombre"
-                    [etiqueta]="etiquetaLimpia(campo)"
-                    [requerido]="!!campo.requerido"
-                    [permitirFuturos]="!!campo.permitirFuturos"
-                    [enLinea]="true"
-                    [idCampo]="prefijo() + '-' + campo.nombre"
-                    [invalido]="invalido(campo.nombre)"
-                  />
+            </h4>
+          } @else {
+            @if (campo.fijo && campo.nombre === primerFijo()) {
+              <p class="leyenda-fijos">
+                <app-icono nombre="info" />
+                <span>
+                  Estos datos vienen del padrón de servidores públicos. Si alguno es incorrecto,
+                  solicita la corrección a Contraloría.
+                </span>
+              </p>
+            }
+            <div
+              class="campo"
+              [class]="anchoClase(campo)"
+              [class.campo--privado]="campo.privado"
+              [class.campo--monto]="campo.tipo === 'moneda' || campo.tipo === 'calculado'"
+              [class.campo--etiqueta-oculta]="campo.etiquetaOculta"
+            >
+              @if (campo.fijo) {
+                <span class="etiqueta" [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
+                  campo.etiqueta
+                }}</span>
+                @if (valorFijo(campo); as valor) {
+                  <p class="ficha__valor">{{ valor }}</p>
+                } @else {
+                  <p class="ficha__valor ficha__valor--vacio">Sin dato</p>
                 }
-                @case ('radio') {
-                  <div class="eleccion">
-                    <div class="eleccion__pregunta">
-                      <span [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
-                        campo.etiqueta
-                      }}</span>
-                      <div
-                        class="pastilla"
-                        [class.pastilla--invalida]="invalido(campo.nombre)"
-                        role="radiogroup"
-                        [attr.aria-labelledby]="prefijo() + '-' + campo.nombre + '-etiqueta'"
-                        [attr.aria-invalid]="invalido(campo.nombre)"
-                      >
-                        @for (o of opciones(campo); track o.id) {
-                          <label class="pastilla__opcion">
-                            <input
-                              type="radio"
-                              [formControlName]="campo.nombre"
-                              [value]="o.id"
-                              (click)="alElegirRadio($event, campo, o)"
-                            />
-                            <span>{{ textoOpcion(o.nombre) }}</span>
-                          </label>
-                        }
-                      </div>
-                    </div>
-                    @if (sinRespuesta(campo.nombre)) {
-                      <span class="eleccion__pista">Elige una opción para continuar.</span>
-                    }
-                  </div>
-                }
-                @case ('select') {
-                  <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  <app-searchable-select
-                    [formControlName]="campo.nombre"
-                    [opciones]="opciones(campo)"
-                    [inputId]="prefijo() + '-' + campo.nombre"
-                    [invalid]="invalido(campo.nombre)"
-                  />
-                }
-                @case ('textarea') {
-                  <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  <textarea
-                    [id]="prefijo() + '-' + campo.nombre"
-                    [formControlName]="campo.nombre"
-                    rows="3"
-                    [attr.maxlength]="campo.maxLength"
-                    [attr.placeholder]="
-                      campo.placeholder ??
-                      'Opcional. Escriba aquí cualquier aclaración sobre esta sección.'
-                    "
-                    [attr.aria-invalid]="invalido(campo.nombre)"
-                    [class.sin-mayusculas]="!mayusculas(campo)"
-                    appMayusculas
-                  ></textarea>
-                }
-                @case ('calculado') {
-                  <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  <input
-                    type="text"
-                    readonly
-                    class="calculado sin-mayusculas"
-                    [id]="prefijo() + '-' + campo.nombre"
-                    [formControlName]="campo.nombre"
-                    [attr.aria-readonly]="true"
-                  />
-                }
-                @case ('moneda') {
-                  <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    appSoloNumeros="monto"
-                    class="sin-mayusculas"
-                    [id]="prefijo() + '-' + campo.nombre"
-                    [formControlName]="campo.nombre"
-                    [attr.placeholder]="campo.placeholder ?? '0.00'"
-                    [attr.aria-invalid]="invalido(campo.nombre)"
-                    autocomplete="off"
-                  />
-                }
-                @default {
-                  <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
-                  @if (mayusculas(campo)) {
-                    <input
-                      type="text"
-                      [id]="prefijo() + '-' + campo.nombre"
+              } @else {
+                @switch (campo.tipo) {
+                  @case ('fecha') {
+                    <app-fecha
                       [formControlName]="campo.nombre"
-                      [attr.maxlength]="campo.maxLength"
-                      [attr.placeholder]="campo.placeholder"
-                      [attr.aria-invalid]="invalido(campo.nombre)"
-                      [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
-                      [appSoloNumeros]="soloEnteros(campo) ? 'enteros' : 'ninguno'"
-                      autocomplete="off"
-                      spellcheck="false"
-                      appMayusculas
-                    />
-                  } @else {
-                    <input
-                      [id]="prefijo() + '-' + campo.nombre"
-                      [type]="campo.tipo === 'correo' ? 'email' : 'text'"
-                      [formControlName]="campo.nombre"
-                      [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
-                      [appSoloNumeros]="soloEnteros(campo) ? 'enteros' : 'ninguno'"
-                      [attr.maxlength]="campo.maxLength"
-                      [attr.placeholder]="campo.placeholder"
-                      [attr.aria-invalid]="invalido(campo.nombre)"
-                      class="sin-mayusculas"
-                      autocomplete="off"
-                      spellcheck="false"
+                      [etiqueta]="etiquetaLimpia(campo)"
+                      [requerido]="!!campo.requerido"
+                      [permitirFuturos]="!!campo.permitirFuturos"
+                      [minimo]="campo.fechaMinima?.(form().getRawValue()) ?? null"
+                      [maximo]="campo.fechaMaxima?.(form().getRawValue()) ?? null"
+                      [enLinea]="!tarjetas()"
+                      [idCampo]="prefijo() + '-' + campo.nombre"
+                      [invalido]="invalido(campo.nombre)"
                     />
                   }
+                  @case ('radio') {
+                    <div class="eleccion">
+                      <div class="eleccion__pregunta">
+                        <span [id]="prefijo() + '-' + campo.nombre + '-etiqueta'">{{
+                          campo.etiqueta
+                        }}</span>
+                        <div
+                          class="pastilla"
+                          [class.pastilla--invalida]="invalido(campo.nombre)"
+                          role="radiogroup"
+                          [attr.aria-labelledby]="prefijo() + '-' + campo.nombre + '-etiqueta'"
+                          [attr.aria-invalid]="invalido(campo.nombre)"
+                        >
+                          @for (o of opciones(campo); track o.id) {
+                            <label class="pastilla__opcion">
+                              <input
+                                type="radio"
+                                [formControlName]="campo.nombre"
+                                [value]="o.id"
+                                (click)="alElegirRadio($event, campo, o)"
+                              />
+                              <span>{{ textoOpcion(o.nombre) }}</span>
+                            </label>
+                          }
+                        </div>
+                      </div>
+                      @if (sinRespuesta(campo.nombre)) {
+                        <span class="eleccion__pista">Elige una opción para continuar.</span>
+                      }
+                    </div>
+                  }
+                  @case ('select') {
+                    <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
+                    <app-searchable-select
+                      [formControlName]="campo.nombre"
+                      [opciones]="opciones(campo)"
+                      [inputId]="prefijo() + '-' + campo.nombre"
+                      [invalid]="invalido(campo.nombre)"
+                    />
+                  }
+                  @case ('textarea') {
+                    <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
+                    <textarea
+                      [id]="prefijo() + '-' + campo.nombre"
+                      [formControlName]="campo.nombre"
+                      rows="3"
+                      [attr.maxlength]="campo.maxLength"
+                      [attr.placeholder]="
+                        campo.placeholder ??
+                        'Opcional. Escriba aquí cualquier aclaración sobre esta sección.'
+                      "
+                      [attr.aria-invalid]="invalido(campo.nombre)"
+                      [class.sin-mayusculas]="!mayusculas(campo)"
+                      appMayusculas
+                    ></textarea>
+                  }
+                  @case ('calculado') {
+                    <label
+                      [for]="prefijo() + '-' + campo.nombre"
+                      [class.visually-hidden]="campo.etiquetaOculta"
+                      >{{ campo.etiqueta }}</label
+                    >
+                    <span class="campo__dinero">
+                      <span class="campo__signo" aria-hidden="true">$</span>
+                      <input
+                        type="text"
+                        readonly
+                        class="calculado sin-mayusculas"
+                        [id]="prefijo() + '-' + campo.nombre"
+                        [formControlName]="campo.nombre"
+                        [attr.placeholder]="campo.enteros ? '0' : '0.00'"
+                        [attr.aria-readonly]="true"
+                      />
+                    </span>
+                  }
+                  @case ('moneda') {
+                    <label
+                      [for]="prefijo() + '-' + campo.nombre"
+                      [class.visually-hidden]="campo.etiquetaOculta"
+                      >{{ campo.etiqueta }}</label
+                    >
+                    <span class="campo__dinero">
+                      <span class="campo__signo" aria-hidden="true">$</span>
+                      <input
+                        type="text"
+                        [attr.inputmode]="campo.enteros ? 'numeric' : 'decimal'"
+                        [appSoloNumeros]="campo.enteros ? 'pesos' : 'monto'"
+                        class="sin-mayusculas"
+                        [id]="prefijo() + '-' + campo.nombre"
+                        [formControlName]="campo.nombre"
+                        [attr.placeholder]="campo.enteros ? '0' : '0.00'"
+                        [attr.aria-invalid]="invalido(campo.nombre)"
+                        autocomplete="off"
+                      />
+                    </span>
+                  }
+                  @default {
+                    <label [for]="prefijo() + '-' + campo.nombre">{{ campo.etiqueta }}</label>
+                    @if (mayusculas(campo)) {
+                      <input
+                        type="text"
+                        [id]="prefijo() + '-' + campo.nombre"
+                        [formControlName]="campo.nombre"
+                        [attr.maxlength]="campo.maxLength"
+                        [attr.placeholder]="campo.placeholder"
+                        [attr.aria-invalid]="invalido(campo.nombre)"
+                        [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
+                        [appSoloNumeros]="modoNumeros(campo)"
+                        autocomplete="off"
+                        spellcheck="false"
+                        appMayusculas
+                      />
+                    } @else {
+                      <input
+                        [id]="prefijo() + '-' + campo.nombre"
+                        [type]="campo.tipo === 'correo' ? 'email' : 'text'"
+                        [formControlName]="campo.nombre"
+                        [attr.inputmode]="soloEnteros(campo) ? 'numeric' : null"
+                        [appSoloNumeros]="modoNumeros(campo)"
+                        [attr.maxlength]="campo.maxLength"
+                        [attr.placeholder]="campo.placeholder"
+                        [attr.aria-invalid]="invalido(campo.nombre)"
+                        class="sin-mayusculas"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                    }
+                  }
+                }
+                @if (invalido(campo.nombre) && mensajeError(campo)) {
+                  <small class="error" role="alert">{{ mensajeError(campo) }}</small>
                 }
               }
-              @if (invalido(campo.nombre)) {
-                <small class="error" role="alert">{{ mensajeError(campo) }}</small>
-              }
-            }
-          </div>
+            </div>
+          }
         }
-      }
-    </div>
+      </div>
+    </section>
   }
 </div>

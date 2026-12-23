@@ -16,6 +16,7 @@ describe('Fiscal', () => {
     declaracionId: signal<number | null>(8),
     resumen: signal<{ editable: boolean; aclaracion?: string } | null>({ editable: true }),
     siguiente: vi.fn(),
+    anterior: vi.fn(),
     recargarSecciones: vi.fn(),
   };
 
@@ -130,21 +131,21 @@ describe('Fiscal', () => {
         (r) => r.checked,
       );
 
-    it('sin respuesta guardada no hay opción elegida y Guardar sigue apagado', () => {
+    it('sin respuesta guardada arranca en «No», como el sistema anterior', () => {
       const { c, el } = crear();
-      expect(c.obligado()).toBeNull();
-      expect(marcadas(el).length).toBe(0);
-      expect(el.querySelector('.eleccion__pista')?.textContent).toContain(
-        'Elige una opción para continuar.',
-      );
+      expect(c.obligado()).toBe(false);
+      expect(marcadas(el).length).toBe(1);
+      expect(el.querySelector('.eleccion__pista')).toBeNull();
       expect(el.querySelector('.eleccion .pastilla')).not.toBeNull();
+      expect(el.querySelector('.fiscal__supuestos')?.textContent).toContain(
+        'Se presenta declaración anual durante el mes de abril',
+      );
     });
 
-    it('al elegir desaparece el texto de elegir', () => {
+    it('al elegir «Sí» queda una sola opción marcada', () => {
       const { c, fixture, el } = crear();
       c.obligado.set(true);
       fixture.detectChanges();
-      expect(el.querySelector('.eleccion__pista')).toBeNull();
       expect(marcadas(el).length).toBe(1);
     });
 
@@ -155,11 +156,11 @@ describe('Fiscal', () => {
       expect(el.querySelector('.eleccion__pista')).toBeNull();
     });
 
-    it('en solo lectura sin respuesta no elige nada ni muestra el texto', () => {
+    it('en solo lectura sin respuesta muestra «No» y sin el texto de elegir', () => {
       estado.resumen.set({ editable: false });
       const { c, el } = crear();
-      expect(c.obligado()).toBeNull();
-      expect(marcadas(el).length).toBe(0);
+      expect(c.obligado()).toBe(false);
+      expect(marcadas(el).length).toBe(1);
       expect(el.querySelector('.eleccion__pista')).toBeNull();
     });
   });

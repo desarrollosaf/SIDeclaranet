@@ -11,7 +11,7 @@ import {
 
 describe('formulario de sección', () => {
   it('aplica los validadores de la configuración', () => {
-    const grupo = crearGrupo(DATOS_GENERALES.campos);
+    const grupo = crearGrupo(todosLosCampos(DATOS_GENERALES));
     const c = grupo.controls;
     expect(c['correoPersonal'].hasError('required')).toBe(true);
     c['correoPersonal'].setValue('no-correo');
@@ -25,19 +25,19 @@ describe('formulario de sección', () => {
   });
 
   it('no crea controles para los campos fijos', () => {
-    const grupo = crearGrupo(DATOS_GENERALES.campos);
+    const grupo = crearGrupo(todosLosCampos(DATOS_GENERALES));
     expect(grupo.contains('curp')).toBe(false);
   });
 
   it('visibleSi oculta, deshabilita y limpia en cascada', () => {
-    const grupo = crearGrupo(DATOS_GENERALES.campos);
+    const grupo = crearGrupo(todosLosCampos(DATOS_GENERALES));
     grupo.patchValue({ situacionPersonalId: 2, regimenMatrimonialId: 3, regimenEspecificar: 'X' });
-    let ocultos = sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
+    let ocultos = sincronizarVisibilidad(grupo, todosLosCampos(DATOS_GENERALES), 2, false);
     expect(ocultos.has('regimenMatrimonialId')).toBe(false);
     expect(ocultos.has('regimenEspecificar')).toBe(false);
 
     grupo.patchValue({ situacionPersonalId: 1 });
-    ocultos = sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
+    ocultos = sincronizarVisibilidad(grupo, todosLosCampos(DATOS_GENERALES), 2, false);
     expect(ocultos.has('regimenMatrimonialId')).toBe(true);
     expect(ocultos.has('regimenEspecificar')).toBe(true);
     expect(grupo.controls['regimenMatrimonialId'].value).toBeNull();
@@ -46,30 +46,30 @@ describe('formulario de sección', () => {
 
     // Como el viejo: concubinato (5) no pide régimen; casado (2) sí.
     grupo.patchValue({ situacionPersonalId: 5 });
-    sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
+    sincronizarVisibilidad(grupo, todosLosCampos(DATOS_GENERALES), 2, false);
     expect(grupo.controls['regimenMatrimonialId'].enabled).toBe(false);
 
     grupo.patchValue({ situacionPersonalId: 2 });
-    sincronizarVisibilidad(grupo, DATOS_GENERALES.campos, 2, false);
+    sincronizarVisibilidad(grupo, todosLosCampos(DATOS_GENERALES), 2, false);
     expect(grupo.controls['regimenMatrimonialId'].enabled).toBe(true);
   });
 
   it('oculta la pregunta del año anterior en la declaración inicial', () => {
-    expect(camposOcultos(DATOS_GENERALES.campos, {}, 1).has('respuestaId')).toBe(true);
-    expect(camposOcultos(DATOS_GENERALES.campos, {}, 2).has('respuestaId')).toBe(false);
+    expect(camposOcultos(todosLosCampos(DATOS_GENERALES), {}, 1).has('respuestaId')).toBe(true);
+    expect(camposOcultos(todosLosCampos(DATOS_GENERALES), {}, 2).has('respuestaId')).toBe(false);
   });
 
   it('envía null en vacíos y ocultos y recorta el texto', () => {
-    const grupo = crearGrupo(DOMICILIO.campos);
+    const grupo = crearGrupo(todosLosCampos(DOMICILIO));
     grupo.patchValue({ calle: '  AV. REFORMA ', numInt: '' });
-    const valores = valoresParaEnviar(grupo, DOMICILIO.campos, new Set(['colonia']));
+    const valores = valoresParaEnviar(grupo, todosLosCampos(DOMICILIO), new Set(['colonia']));
     expect(valores['calle']).toBe('AV. REFORMA');
     expect(valores['numInt']).toBeNull();
     expect(valores['colonia']).toBeNull();
   });
 
   it('valida el código postal de 5 dígitos', () => {
-    const grupo = crearGrupo(DOMICILIO.campos);
+    const grupo = crearGrupo(todosLosCampos(DOMICILIO));
     grupo.controls['codigoPostal'].setValue('123');
     expect(grupo.controls['codigoPostal'].hasError('pattern')).toBe(true);
     grupo.controls['codigoPostal'].setValue('50000');
@@ -122,7 +122,7 @@ describe('formulario de sección', () => {
       const grupo = crearGrupo(campos);
       grupo.patchValue({ precio: '10.50', cantidad: '3' });
       const ocultos = sincronizarVisibilidad(grupo, campos, 1, false);
-      expect(grupo.controls['total'].value).toBe(31.5);
+      expect(grupo.controls['total'].value).toBe('31.50');
       const valores = valoresParaEnviar(grupo, campos, ocultos);
       expect('total' in valores).toBe(false);
       expect(valores['precio']).toBe(10.5);
@@ -136,7 +136,7 @@ describe('formulario de sección', () => {
         c.setValue(malo);
         expect(c.hasError('moneda')).toBe(true);
       }
-      for (const bueno of ['0', '1200', '1200.5', '1200.55', '']) {
+      for (const bueno of ['0', '1200', '1200.5', '1200.55', '1,200.55', '']) {
         c.setValue(bueno);
         expect(c.valid).toBe(true);
       }

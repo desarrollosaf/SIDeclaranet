@@ -261,6 +261,17 @@ body {
     }
   }
 
+  // Botón cuadrado solo con ícono (Editar / Dar de baja en las fichas); lleva aria-label y title.
+  &--icono {
+    width: 34px;
+    padding: 0;
+  }
+
+  &--icono-peligro:hover:not(:disabled) {
+    border-color: var(--brand-danger);
+    color: var(--brand-danger);
+  }
+
   &--peligro {
     --bs-btn-color: var(--surface);
     --bs-btn-hover-color: var(--surface);

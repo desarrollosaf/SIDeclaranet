@@ -22,6 +22,13 @@ export const ADEUDOS: ConfigSeccion = {
   },
   aviso:
     'Todos los datos de los adeudos/pasivos a nombre de la pareja, dependientes económicos y/o terceros o que sean en copropiedad con el declarante no serán públicos.',
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de adeudos o pasivos.',
+    ninguno: 'Seleccione si no tiene adeudos.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de adeudos o pasivos; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
     'Titular del adeudo. Seleccionar alguna de las opciones del catálogo desplegable. En caso de señalar codeudor deberá indicar el nombre del tercero o terceros.',
     'Tercero. En caso de ser codeudor con un tercero, seleccionar si es persona física o persona moral.',
@@ -32,7 +39,7 @@ export const ADEUDOS: ConfigSeccion = {
     'Fecha de adquisición del adeudo / Pasivo. Indicar la fecha en que adquirió el adeudo.',
     'Monto original del adeudo / Pasivo. Es necesario capturar cantidades sin comas, sin puntos, sin centavos y sin ceros a la izquierda. El monto a reportar será el inicial al adeudo.',
     'Tipo de moneda. Seleccionar la moneda relativa al adeudo.',
-    'Saldo insoluto. Es necesario capturar cantidades sin comas, sin puntos, sin centavos y sin ceros a la izquierda. Es el saldo a la fecha de ingreso, al 31 de diciembre del año inmediato anterior o a la fecha de conclusión, según el tipo de declaración.',
+    'Saldo insoluto. Es necesario capturar cantidades sin comas, sin puntos, sin centavos y sin ceros a la izquierda.',
     'Otorgante del crédito. Seleccionar si es persona física o persona moral.',
     'Nombre, institución o razón social (si aplica). Señalar el nombre de la institución donde contrajo la deuda.',
     'RFC. En caso de personas físicas proporcionar los trece dígitos. En caso de personas morales establecer los doce dígitos.',
@@ -45,85 +52,94 @@ export const ADEUDOS: ConfigSeccion = {
     { campo: 'numeroCuenta', titulo: 'Número de cuenta o contrato' },
     { campo: 'saldoInsoluto', titulo: 'Saldo insoluto' },
   ],
-  campos: [
-    {
-      nombre: 'titularAdeudoId',
-      etiqueta: 'Titular del adeudo: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'titulares',
-    },
-    {
-      nombre: 'tipoAdeudoId',
-      etiqueta: 'Tipo de adeudo: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposAdeudo',
-    },
-    {
-      nombre: 'plazoMeses',
-      etiqueta: 'Plazo en meses: *',
-      tipo: 'numero',
-      requerido: true,
-      maxLength: 3,
-      placeholder: '24',
-    },
-    {
-      nombre: 'especifiqueAdeudo',
-      etiqueta: 'Especifique: *',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Préstamo personal',
-      visibleSi: { campo: 'tipoAdeudoId', valores: [7] },
-    },
-    {
-      nombre: 'numeroCuenta',
-      etiqueta: 'Número de cuenta o contrato: *',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 16,
-      patron: '^[0-9A-Za-zÀ-ÖØ-öø-ÿ ,.-]{1,16}$',
-      mensajePatron: 'Máximo 16 letras, números o signos (, . -).',
-      placeholder: '0123456789',
-    },
-    {
-      nombre: 'fechaAdquisicion',
-      etiqueta: 'Fecha de adquisición del adeudo / pasivo: *',
-      tipo: 'fecha',
-      requerido: true,
-    },
-    {
-      nombre: 'montoAdeudo',
-      etiqueta: 'Monto original del adeudo / pasivo: *',
-      tipo: 'numero',
-      requerido: true,
-      maxLength: 9,
-      placeholder: '15000',
-    },
-    {
-      nombre: 'tipoMoneda',
-      etiqueta: 'Tipo de moneda: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'monedas',
-    },
-    {
-      // Como el viejo: el nombre del saldo cambia según el tipo de movimiento.
-      nombre: 'saldoInsoluto',
-      etiqueta: 'Saldo insoluto (a la fecha de conclusión): *',
-      etiquetaPorTipo: {
-        1: 'Saldo insoluto (a la fecha de ingreso): *',
-        2: 'Saldo insoluto (a la fecha de ingreso): *',
-        3: 'Saldo insoluto (al 31 de diciembre del año inmediato anterior): *',
-      },
-      tipo: 'numero',
-      requerido: true,
-      maxLength: 9,
-      placeholder: '15000',
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Datos del adeudo',
+      campos: [
+        {
+          nombre: 'titularAdeudoId',
+          etiqueta: 'Titular del adeudo: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'titulares',
+        },
+        {
+          nombre: 'tipoAdeudoId',
+          etiqueta: 'Tipo de adeudo: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposAdeudo',
+        },
+        {
+          nombre: 'plazoMeses',
+          etiqueta: 'Plazo en meses: *',
+          tipo: 'numero',
+          requerido: true,
+          maxLength: 3,
+          placeholder: '24',
+        },
+        {
+          nombre: 'especifiqueAdeudo',
+          etiqueta: 'Especifique: *',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Préstamo personal',
+          visibleSi: { campo: 'tipoAdeudoId', valores: [7] },
+        },
+      ],
+    },
+    {
+      titulo: 'Cuenta, monto y saldo',
+      campos: [
+        {
+          nombre: 'numeroCuenta',
+          etiqueta: 'Número de cuenta o contrato: *',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 16,
+          patron: '^[0-9A-Za-zÀ-ÖØ-öø-ÿ ,.-]{1,16}$',
+          mensajePatron: 'Máximo 16 letras, números o signos (, . -).',
+          placeholder: '0123456789',
+        },
+        {
+          nombre: 'fechaAdquisicion',
+          etiqueta: 'Fecha de adquisición del adeudo / pasivo: *',
+          tipo: 'fecha',
+          requerido: true,
+        },
+        {
+          nombre: 'montoAdeudo',
+          etiqueta: 'Monto original del adeudo / pasivo: *',
+          tipo: 'numero',
+          requerido: true,
+          maxLength: 9,
+          placeholder: '15000',
+        },
+        {
+          nombre: 'tipoMoneda',
+          etiqueta: 'Tipo de moneda: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'monedas',
+        },
+        {
+          // Como el viejo: el nombre del saldo cambia según el tipo de movimiento.
+          nombre: 'saldoInsoluto',
+          etiqueta: 'Saldo insoluto (a la fecha de conclusión): *',
+          etiquetaPorTipo: {
+            1: 'Saldo insoluto (a la fecha de ingreso): *',
+            2: 'Saldo insoluto (a la fecha de ingreso): *',
+            3: 'Saldo insoluto (al 31 de diciembre del año inmediato anterior): *',
+          },
+          tipo: 'numero',
+          requerido: true,
+          maxLength: 9,
+          placeholder: '15000',
+        },
+      ],
+    },
     {
       titulo: 'Codeudor',
       visibleSi: { campo: 'titularAdeudoId', valores: TITULARES_CON_CODEUDOR },
@@ -142,7 +158,7 @@ export const ADEUDOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
         },
         {
@@ -216,6 +232,7 @@ export const ADEUDOS: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Aclaraciones u observaciones',
       campos: [
         {
           nombre: 'aclaracionesObservaciones',

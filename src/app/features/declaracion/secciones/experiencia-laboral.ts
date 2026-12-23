@@ -1,4 +1,4 @@
-import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import { ConfigSeccion } from './tipos';
 import { MENSAJE_RFC_AMBOS, PATRON_RFC_AMBOS } from './patrones';
 
 // ambitos_sectores.id 4: no se ofrece en la lista, pero conserva fechas y lugar (sin función principal).
@@ -8,27 +8,44 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
   clave: 'experiencia-laboral',
   titulo: 'Experiencia laboral',
   subtitulo: 'Últimos cinco empleos',
-  aviso: AVISO_NO_PUBLICO,
   instrucciones:
     'Deberá proporcionar la información correspondiente a los últimos cinco empleos, cargos o comisiones que haya tenido (en caso de que cuente con ellos).',
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de experiencia laboral.',
+    ninguno: 'Seleccione si éste es su primer empleo.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de experiencia laboral; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
     'Proporcionar información correspondiente a los últimos cinco empleos de experiencia laboral. Se llenará la información relativa a todos los encargos, empleos o comisiones públicos o privados que haya tenido.',
     'Ámbito / Sector en el que laboró. Señalar si el empleo que reporta corresponde al sector público, privado u otro. En caso de señalar otro deberá especificar el sector en el que laboró.',
-    'Sector público. Nivel / Orden de gobierno: seleccionar el orden de gobierno en el que se encuentra: federal, estatal o municipal/alcaldía.',
-    'Sector público. Ámbito público: señalar la naturaleza jurídica al que pertenece: Ejecutivo, Legislativo, Judicial u Órgano autónomo.',
-    'Sector público. Nombre del ente público: señalar el ente público al cual se encontró adscrita la plaza.',
-    'Sector público. Área de adscripción: especificar el nombre de la Unidad Administrativa u homóloga superior inmediata en la que estuvo adscrito (superior jerárquico).',
-    'Sector público. Empleo, cargo o comisión: señalar el nombre del empleo, cargo o comisión que se estableció en su recibo de nómina, nombramiento, contrato u oficio de comisión.',
-    'Especifique función principal. Señalar cuál es la función o actividad principal que desempeñó.',
-    'Fecha de ingreso. Señalar la fecha en que inició empleo, cargo o comisión.',
-    'Fecha de egreso. Señalar la fecha en que concluyó empleo, cargo o comisión.',
-    'Lugar donde se ubica. Señalar en México o en el extranjero.',
-    'Sector privado / Otro. Nombre de la empresa, sociedad o asociación: proporcionar el nombre de la empresa, sociedad o asociación en la que laboró.',
-    'Sector privado / Otro. RFC: proporcionar los 12 dígitos de la empresa en que laboró.',
-    'Sector privado / Otro. Área: proporcionar el nombre del área en la cual estaba adscrito (a).',
-    'Sector privado / Otro. Puesto: proporcionar el nombre del puesto que desempeñó.',
-    'Sector privado / Otro. Sector al que pertenece: elegir el sector al que pertenece la empresa, sociedad o asociación. En caso de señalar otros, especifique.',
-    'Aclaraciones / Observaciones. En este espacio el declarante podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+    [
+      'Sector público',
+      [
+        'Nivel / Orden de gobierno. Seleccionar el orden de gobierno en el que se encuentra: federal, estatal o municipal/alcaldía.',
+        'Ámbito público. Señalar la naturaleza jurídica al que pertenece: Ejecutivo, Legislativo, Judicial u Órgano autónomo.',
+        'Nombre del ente público. Señalar el ente público al cual se encontró adscrita la plaza.',
+        'Área de adscripción. Especificar el nombre de la Unidad Administrativa u homóloga superior inmediata en la que estuvo adscrito (superior jerárquico).',
+        'Empleo, cargo o comisión. Señalar el nombre del empleo, cargo o comisión que se estableció en su recibo de nómina, nombramiento, contrato u oficio de comisión.',
+        'Especifique función principal. Señalar cuál es la función o actividad principal que desempeñó.',
+        'Fecha de ingreso. Señalar la fecha en que inició empleo, cargo o comisión.',
+        'Fecha de egreso. Señalar la fecha en que concluyó empleo, cargo o comisión.',
+        'Lugar donde se ubica. Señalar en México o en el extranjero.',
+        'Aclaraciones / Observaciones. En este espacio el declarante podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+      ],
+      'Sector privado / Otro.',
+      [
+        'Nombre de la empresa, sociedad o asociación. Proporcionar el nombre de la empresa, sociedad o asociación en la que laboró.',
+        'RFC. Proporcionar los 12 dígitos de la empresa en que laboró.',
+        'Área. Proporcionar el nombre del área en la cual estaba adscrito (a).',
+        'Puesto. Proporcionar el nombre del puesto que desempeñó.',
+        'Sector al que pertenece. Elegir el sector al que pertenece la empresa, sociedad o asociación. En caso de señalar otros, especifique.',
+        'Fecha de ingreso al empleo. Señalar la fecha en que inició empleo, cargo o comisión.',
+        'Fecha de egreso. Señalar la fecha en que concluyó empleo, cargo o comisión.',
+        'Lugar donde se ubica. Señalar en México o en el extranjero.',
+        'Aclaraciones / Observaciones. En este espacio el declarante podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+      ],
+    ],
   ],
   columnas: [
     { campo: 'ambitoSectorId', titulo: 'Ámbito / Sector' },
@@ -71,7 +88,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Secretaría de Finanzas',
+          placeholder: 'Dependencia Ejemplo',
         },
         {
           nombre: 'areaAdscripcion',
@@ -79,7 +96,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Dirección de Recursos Humanos',
+          placeholder: 'Área Ejemplo',
         },
         {
           nombre: 'cargoComision',
@@ -127,7 +144,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Dirección de Finanzas',
+          placeholder: 'Área Ejemplo',
         },
         {
           nombre: 'puesto',
@@ -157,6 +174,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Función, periodo y lugar',
       // Como el viejo: fechas y lugar salen con cualquier ámbito elegido (también el 4); la función principal, solo en 1-3.
       visibleSi: { campo: 'ambitoSectorId', noVacio: true },
       campos: [
@@ -187,6 +205,7 @@ export const EXPERIENCIA_LABORAL: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Aclaraciones u observaciones',
       campos: [
         {
           nombre: 'observaciones',

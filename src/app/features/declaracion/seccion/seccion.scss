@@ -191,6 +191,12 @@
   }
 }
 
+.seccion__ayuda-sub {
+  margin: -0.2rem 0 0.6rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
 .aviso {
   margin-bottom: 1rem;
   padding: 0.7rem 1rem;
@@ -206,9 +212,33 @@
   }
 }
 
+// Aviso de datos no públicos: franja propia entre el encabezado y los campos.
 .aviso-texto {
-  margin: 0 0 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--brand-danger) 40%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--brand-danger) 10%, transparent);
   font-size: 0.85rem;
+  color: var(--ink);
+
+  p {
+    margin: 0;
+  }
+}
+
+.aviso-texto__icono {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand-danger) 18%, transparent);
   color: var(--brand-danger);
 }
 
@@ -230,38 +260,43 @@
 }
 
 // Navegación entre secciones: extremos opuestos bajo una línea divisoria de todo el ancho.
+// Navegación entre secciones: isla pequeña y centrada, separada de los botones del formulario.
 .navegacion {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.75rem auto 0;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
 
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-left: auto;
+    border-radius: 999px;
   }
 
   &__atras {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.35rem 0.5rem;
-    margin-left: -0.5rem;
-    border-radius: 8px;
-    font-size: 0.88rem;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
     font-weight: 600;
-    color: var(--brand-primary);
+    color: var(--brand-ink);
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       background: var(--brand-primary-soft);
-      text-decoration: underline;
+      color: var(--accent-text);
     }
 
     &:focus-visible {
@@ -271,50 +306,14 @@
   }
 
   @media (max-width: 560px) {
-    flex-direction: column-reverse;
-    align-items: stretch;
+    width: 100%;
 
-    .btn {
-      justify-content: center;
-      margin-left: 0;
-    }
-
+    .btn,
     &__atras {
+      flex: 1;
       justify-content: center;
-      margin-left: 0;
     }
   }
-}
-
-.tabla-contenedor {
-  overflow-x: auto;
-}
-
-.tabla-registros {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-
-  th,
-  td {
-    padding: 0.55rem 0.7rem;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    vertical-align: middle;
-  }
-
-  th {
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--brand-muted);
-  }
-}
-
-.acciones-fila {
-  display: flex;
-  gap: 0.4rem;
-  justify-content: flex-end;
 }
 
 .visually-hidden {
@@ -326,31 +325,33 @@
   white-space: nowrap;
 }
 
+// Registros de la lista como fichas: texto a la izquierda, chip y acciones a la derecha.
+.registros__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0.75rem;
+}
+
+.registros__titulo {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+
+.registros__cabecera .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 @media (max-width: 560px) {
-  .tabla-registros {
-    thead {
-      display: none;
-    }
-
-    tr,
-    td {
-      display: block;
-    }
-
-    tr {
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      border: 0;
-      padding: 0.2rem 0.4rem;
-
-      &[data-etiqueta]::before {
-        content: attr(data-etiqueta) ': ';
-        font-weight: 600;
-      }
-    }
+  .registros__cabecera .btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -399,25 +400,11 @@
   }
 }
 
-// Formulario de captura en línea de las secciones con lista (sin modal).
+// Captura en línea de las secciones con lista (sin modal): su título va como encabezado sobre las
+// tarjetas de cada grupo; al editar lleva una barra de marca.
 .captura {
-  margin-top: 1rem;
-  padding: 1rem 1.1rem 0.9rem;
-  border: 1.5px solid var(--brand-border);
-  border-radius: 12px;
+  margin-top: 1.5rem;
   scroll-margin-top: 1rem;
-
-  &--edicion {
-    border-color: var(--brand-primary);
-  }
-
-  &__titulo {
-    margin: 0 0 0.6rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--brand-primary);
-  }
 
   &__acciones {
     display: flex;
@@ -426,4 +413,192 @@
     gap: 0.6rem;
     margin-top: 0.75rem;
   }
+}
+
+// Barra de contexto de la vista de un registro: volver a la lista y qué se está capturando.
+.seccion .tarjeta.contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.contexto__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-primary-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.contexto__texto {
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--brand-ink);
+  overflow-wrap: anywhere;
+}
+
+// Tarjetas: cada parte de la sección (encabezado, pregunta y fichas, grupos, sublistas) es una tarjeta.
+.seccion .tarjeta,
+.tarjeta--suelta {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.seccion .tarjeta {
+  margin-bottom: 1rem;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.seccion__intro {
+  padding-block: 0 1rem;
+  overflow: hidden;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  // Como el viejo: el título va en su propia franja, separada del contenido por una línea.
+  .seccion__encabezado {
+    margin: 0 -1.25rem 0.9rem;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  // Sin texto debajo (p. ej. lista con registros): solo la franja.
+  &:has(> .seccion__encabezado:last-child) {
+    padding-bottom: 0;
+
+    .seccion__encabezado {
+      border-bottom: 0;
+    }
+  }
+}
+
+// Leyendas del Declaranet anterior con los botones «Agregar» y «Ninguno» en la línea.
+// Renglones «Agregar» / «Ninguno»: cada renglón se presiona completo.
+.leyendas {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+
+  &__opcion {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--brand-border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--brand-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  &__icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--brand-muted);
+  }
+
+  &__opcion--agregar &__icono,
+  &__opcion--elegida &__icono {
+    background: var(--brand-primary);
+    color: #fff;
+  }
+
+  &__opcion--elegida {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary-soft);
+    cursor: default;
+  }
+
+  &__cuerpo {
+    display: grid;
+    flex: 1;
+    gap: 0.1rem;
+  }
+
+  &__etiqueta {
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  &__texto {
+    font-size: 0.88rem;
+    color: var(--brand-muted);
+    line-height: 1.45;
+  }
+
+  &__flecha {
+    flex: none;
+    color: var(--brand-muted);
+  }
+
+  &__marca {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+}
+
+// Lista numerada de las instrucciones (p. ej. instituciones en toma de decisiones).
+.seccion__instrucciones-lista {
+  margin: 0.25rem 0 0;
+  padding-left: 1.6rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--brand-ink);
 }

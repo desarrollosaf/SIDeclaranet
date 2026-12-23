@@ -11,6 +11,9 @@ export type TipoCampo =
   | 'calculado'
   | 'seccionTitulo';
 
+/** Punto de la ayuda: texto o sublista del punto anterior (que a su vez puede tener sublistas). */
+export type PuntoAyuda = string | (string | string[])[];
+
 /** Condición sobre el valor de otro campo del mismo formulario. */
 export interface CondicionVisible {
   campo: string;
@@ -20,6 +23,8 @@ export interface CondicionVisible {
   distintoDe?: (number | string | boolean)[];
   /** Se cumple si el campo tiene valor (no vacío ni solo espacios). */
   noVacio?: boolean;
+  /** Se cumple si el campo es un monto mayor que cero (vacío o 0 = no hay ingreso). */
+  positivo?: boolean;
 }
 
 /** Evalúa una condición contra los valores actuales; si lleva varios criterios, todos deben cumplirse. */
@@ -28,6 +33,7 @@ export function cumpleCondicion(cond: CondicionVisible, valores: Record<string, 
   if (cond.valores && !cond.valores.some((v) => String(v) === actual)) return false;
   if (cond.distintoDe && cond.distintoDe.some((v) => String(v) === actual)) return false;
   if (cond.noVacio && actual === '') return false;
+  if (cond.positivo && !(Number(actual.replace(/,/g, '')) > 0)) return false;
   return true;
 }
 
@@ -73,10 +79,24 @@ export interface CampoSeccion {
   privadoSi?: CondicionVisible | CondicionVisible[];
   /** Valor inicial en altas (no al editar un registro ni al consultar). */
   valorInicial?: string | number;
+  /** Radio que cambia sin pedir confirmación aunque oculte campos con datos (como en el sistema anterior). */
+  sinConfirmar?: boolean;
   /** Etiqueta según el tipo de movimiento; si no hay una para el tipo, se usa `etiqueta`. */
   etiquetaPorTipo?: Partial<Record<number, string>>;
   /** Fecha: permite elegir días futuros (por omisión solo hasta hoy). */
   permitirFuturos?: boolean;
+  /** Encabezado (`seccionTitulo`): renglón chico debajo, como «(Después de impuestos).» del viejo. */
+  nota?: string;
+  /** Encabezado principal (I, II, A, B, C): en el color de la marca, como el viejo. */
+  destacado?: boolean;
+  /** Monto que va junto a su encabezado: la etiqueta solo la leen los lectores de pantalla. */
+  etiquetaOculta?: boolean;
+  /** Monto en pesos enteros (sin centavos): `15,000`. */
+  enteros?: boolean;
+  /** Fecha: día mínimo (AAAA-MM-DD) según los valores actuales; null = sin tope. */
+  fechaMinima?: (valores: Record<string, unknown>) => string | null;
+  /** Fecha: día máximo (AAAA-MM-DD) según los valores actuales; null = hoy (o sin tope con futuros). */
+  fechaMaxima?: (valores: Record<string, unknown>) => string | null;
   /** Para `calculado`: valor de solo lectura a partir de los demás valores. El servidor lo recalcula. */
   formula?: (valores: Record<string, unknown>) => number;
 }
@@ -112,7 +132,28 @@ export interface ConfigSeccion {
   /** Párrafo de instrucciones cuando no hay uno específico del tipo. */
   instrucciones?: string;
   instruccionesPorTipo?: Partial<Record<number, string>>;
-  ayuda: string[];
+  /**
+   * Lista numerada de las instrucciones (como el viejo). Con `encabezadoLista`, ese texto y la lista
+   * van antes del párrafo de instrucciones; sin él, la lista va después.
+   */
+  instruccionesLista?: string[];
+  encabezadoLista?: string;
+  /** Montos en una columna a la derecha con «$», como la hoja de ingresos del viejo. */
+  montosEnColumna?: boolean;
+  /** Textos del botón Ayuda; un arreglo dentro es la sublista del punto anterior (como el viejo). */
+  ayuda: PuntoAyuda[];
+  /**
+   * Leyendas de una lista, tal cual el Declaranet anterior. «[Agregar]» y «[Ninguno]» se pintan
+   * como botones. Sin ellas se usan textos genéricos con la misma forma.
+   */
+  leyendas?: {
+    /** Renglón «Agregar» sin registros. */
+    agregar?: string;
+    /** Renglón «Ninguno» sin registros. */
+    ninguno?: string;
+    /** Renglón «Agregar» con registros guardados. */
+    conRegistros?: string;
+  };
   aviso?: string;
   /** Si se indica, las instrucciones y el aviso solo se ven cuando se cumplen estas condiciones. */
   textosSi?: CondicionVisible | CondicionVisible[];

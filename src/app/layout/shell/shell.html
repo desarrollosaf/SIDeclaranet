@@ -207,7 +207,7 @@
       </aside>
     }
 
-    <div class="scroll" #contenedor>
+    <div class="scroll" [class.scroll--paneles]="enDeclaracion()" #contenedor>
       <main class="content">
         <router-outlet />
       </main>

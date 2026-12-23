@@ -10,6 +10,7 @@ import {
   todosLosCampos,
 } from '../secciones';
 import { crearGrupo, sincronizarVisibilidad, valoresParaEnviar } from './formulario-seccion';
+import { formatearMonto, formatearPesos } from '../../../shared/solo-numeros/solo-numeros';
 
 /** Conjunto de campos visibles que se pintan juntos (con encabezado opcional). */
 export interface BloqueCampos {
@@ -93,6 +94,7 @@ export class FormularioDinamico {
     this.dependientes.set({});
     this.enlazarDependientes(grupo, campos);
     if (registro) this.rellenar(registro);
+    else this.ponerIniciales(grupo, campos);
     this.sincronizar();
     this.suscripciones.push(grupo.valueChanges.subscribe(() => this.sincronizar()));
     if (this.ctx.soloLectura()) grupo.disable({ emitEvent: false });
@@ -128,6 +130,12 @@ export class FormularioDinamico {
     const grupo = this.form();
     this.rellenando = true;
     grupo.patchValue(registro);
+    // Los montos se muestran con comas y centavos (`25,000.00`), como al capturarlos.
+    for (const campo of this.campos().filter((c) => c.tipo === 'moneda')) {
+      const control = grupo.controls[campo.nombre];
+      const formato = campo.enteros ? formatearPesos : formatearMonto;
+      if (control) control.setValue(formato(control.value) || null, { emitEvent: false });
+    }
     this.rellenando = false;
     for (const campo of this.campos().filter((c) => c.dependiente)) {
       const padre = grupo.controls[campo.dependiente!.campo]?.value;
@@ -139,15 +147,18 @@ export class FormularioDinamico {
   vaciar(alta = false): void {
     const grupo = this.form();
     grupo.reset();
-    if (alta) {
-      for (const campo of this.campos()) {
-        if (campo.valorInicial !== undefined) {
-          grupo.controls[campo.nombre]?.setValue(campo.valorInicial, { emitEvent: false });
-        }
-      }
-    }
+    if (alta) this.ponerIniciales(grupo, this.campos());
     this.dependientes.set({});
     this.sincronizar();
+  }
+
+  /** Sin registro guardado, los campos con `valorInicial` arrancan con él (p. ej. un «No» por defecto). */
+  private ponerIniciales(grupo: FormGroup, campos: CampoSeccion[]): void {
+    for (const campo of campos) {
+      if (campo.valorInicial !== undefined) {
+        grupo.controls[campo.nombre]?.setValue(campo.valorInicial, { emitEvent: false });
+      }
+    }
   }
 
   /** Valores listos para enviar al servidor. */

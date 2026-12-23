@@ -20,7 +20,6 @@ import {
   SeccionesService,
 } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ChipEstatus } from '../../../shared/ag-grid/chip-estatus';
 import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { Icono } from '../../../shared/icono/icono';
@@ -37,11 +36,12 @@ import {
   todosLosCampos,
 } from '../secciones';
 import { CamposFormulario, OpcionRadio } from './campos-formulario';
+import { FichasRegistros, subtituloFicha, tituloFicha } from './fichas-registros';
 import { FormularioDinamico } from './formulario-dinamico';
 import { camposConDatosQueSeBorrarian, textoCelda, textoOpcionRadio } from './formulario-seccion';
+import { FinDeclaracion } from './fin-declaracion';
 import { ModalBaja } from './modal-baja';
 import { SubLista } from './sub-lista';
-import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
 
 /** Sección genérica de la declaración: formulario único o lista de registros según la config. */
 @Component({
@@ -53,7 +53,8 @@ import { TIPO_BAJA, estadoOperacion } from './tipos-operacion';
     RouterLink,
     Ayuda,
     CamposFormulario,
-    ChipEstatus,
+    FichasRegistros,
+    FinDeclaracion,
     Icono,
     ModalBaja,
     SubLista,
@@ -117,6 +118,8 @@ export class Seccion {
   protected readonly erroresServidor = signal<string[]>([]);
 
   protected readonly registroEnEdicion = signal<RegistroSeccion | null>(null);
+  /** El usuario abrió el formulario de captura («Agregar registro» o «Editar»). */
+  protected readonly capturaAbierta = signal(false);
   /** Registro enviado cuya baja espera el motivo (modal). */
   protected readonly bajaPendiente = signal<RegistroSeccion | null>(null);
   /** Petición en curso del switch «Ninguno». */
@@ -145,6 +148,11 @@ export class Seccion {
   protected readonly ocupado = computed(() => this.guardando() || this.procesandoNinguno());
   protected readonly textoIncompleto = 'Completa los campos obligatorios para continuar.';
 
+  /** Punto de la ayuda que es sublista del anterior (arreglo), o null si es un punto normal. */
+  protected sublista<T>(texto: string | T[]): T[] | null {
+    return Array.isArray(texto) ? texto : null;
+  }
+
   protected readonly siguiente = computed(() => this.estado.siguiente(this.clave()));
   protected readonly anterior = computed(() => this.estado.anterior(this.clave()));
   protected readonly registrosVigentes = computed(() => this.datos()?.registros ?? []);
@@ -161,6 +169,33 @@ export class Seccion {
     if (datos.ninguno) return 'no';
     return this.registrosVigentes().length > 0 || this.eligioSi() ? 'si' : null;
   });
+  /**
+   * El formulario de una lista se ve cuando el usuario lo abrió o cuando con «Sí» aún no hay
+   * registros que mostrar.
+   */
+  protected readonly mostrarCaptura = computed(
+    () =>
+      !this.soloLectura() &&
+      this.respuesta() === 'si' &&
+      (this.capturaAbierta() || this.registrosVigentes().length === 0),
+  );
+  /**
+   * Vista de un solo registro (formulario con barra de contexto): hay formulario abierto y también
+   * registros que listar. Sin registros el formulario comparte pantalla con la pregunta.
+   */
+  protected readonly vistaRegistro = computed(
+    () => this.mostrarCaptura() && this.registrosVigentes().length > 0,
+  );
+  protected readonly textoContexto = computed(() => {
+    const editando = this.registroEnEdicion();
+    if (!editando) return 'Nuevo registro';
+    const lista = this.registrosVigentes();
+    const posicion = lista.findIndex((r) => r.id === editando.id) + 1;
+    const titulo = this.tituloFicha(editando);
+    return posicion > 0
+      ? `Editando ${posicion} de ${lista.length}: ${titulo}`
+      : `Editando: ${titulo}`;
+  });
   /** Lista editable sin respuesta o con «Sí» y sin registros: «Siguiente» se ve apagado. */
   protected readonly listaPendiente = computed(
     () =>
@@ -171,9 +206,23 @@ export class Seccion {
   );
   protected readonly textoListaPendiente = computed(() =>
     this.respuesta() === null
-      ? 'Elige «Sí» o «No» para continuar.'
-      : 'Guarda al menos un registro o elige «No».',
+      ? 'Pulsa «Agregar» o «Ninguno» para continuar.'
+      : 'Guarda al menos un registro o pulsa «Ninguno».',
   );
+  /** Renglones «Agregar» / «Ninguno» de la lista según su estado. */
+  protected readonly leyendas = computed<LineaLeyenda[]>(() => {
+    const t = { ...LEYENDAS_GENERICAS, ...this.config()?.leyendas };
+    if (this.respuesta() === 'no')
+      return [
+        { accion: 'agregar', texto: t.agregar },
+        { accion: 'ninguno', texto: SIN_INFORMACION, elegido: true },
+      ];
+    if (this.registrosVigentes().length > 0) return [{ accion: 'agregar', texto: t.conRegistros }];
+    return [
+      { accion: 'agregar', texto: t.agregar },
+      { accion: 'ninguno', texto: t.ninguno },
+    ];
+  });
   protected readonly motivos = computed(() => this.datos()?.catalogos['motivosBaja'] ?? []);
   protected readonly subtitulo = computed(() => {
     const c = this.config();
@@ -190,9 +239,16 @@ export class Seccion {
     const valores = this.formulario.valoresActuales();
     return condiciones(condicion).every((c) => cumpleCondicion(c, valores));
   });
+  /**
+   * En listas, como el viejo, las instrucciones solo se ven mientras no hay registros y no se está
+   * capturando uno.
+   */
+  protected readonly instruccionesVisibles = computed(
+    () => !this.multiple() || (this.registrosVigentes().length === 0 && !this.mostrarCaptura()),
+  );
   protected readonly instrucciones = computed(() => {
     const c = this.config();
-    if (!c || !this.textosVisibles()) return undefined;
+    if (!c || !this.textosVisibles() || !this.instruccionesVisibles()) return undefined;
     return textoPorTipo(c.instruccionesPorTipo, c.instrucciones, this.tipoMovimientoId());
   });
 
@@ -220,6 +276,7 @@ export class Seccion {
     this.guardando.set(false);
     this.procesandoNinguno.set(false);
     this.registroEnEdicion.set(null);
+    this.capturaAbierta.set(false);
     this.bajaPendiente.set(null);
     this.eligioSi.set(false);
   }
@@ -242,9 +299,10 @@ export class Seccion {
           this.cargando.set(false);
           // En secciones únicas el formulario se rellena con el registro existente.
           this.formulario.preparar(this.multiple() ? null : datos.registros[0]);
-          // En listas el formulario queda abierto y limpio para capturar un registro nuevo.
+          // En listas el formulario queda cerrado y limpio (se abre solo si no hay registros).
           if (this.multiple()) {
             this.registroEnEdicion.set(null);
+            this.capturaAbierta.set(false);
             this.formulario.vaciar(true);
           }
         },
@@ -285,6 +343,7 @@ export class Seccion {
     campo: CampoSeccion,
     opcion: OpcionRadio,
   ): Promise<boolean> | null => {
+    if (campo.sinConfirmar) return null;
     const perdidos = camposConDatosQueSeBorrarian(
       this.form(),
       this.formulario.campos(),
@@ -362,6 +421,7 @@ export class Seccion {
         this.guardando.set(false);
         this.form().markAsPristine();
         this.cargar(id, config.clave);
+        this.irAlInicio();
       },
       error: (err: HttpErrorResponse) =>
         this.alFallar(err, 'No se pudo guardar el registro.', lugar),
@@ -382,7 +442,27 @@ export class Seccion {
 
   // ----- Secciones múltiples ---------------------------------------------------
 
-  /** Pasa el registro al formulario en línea para editarlo. */
+  /** Al cambiar de vista (lista ↔ registro) se vuelve al inicio de la sección. */
+  private irAlInicio(): void {
+    setTimeout(() => {
+      const intro = document.querySelector<HTMLElement>('.seccion__intro');
+      if (intro) desplazarHasta(intro);
+    });
+  }
+
+  /** Abre el formulario limpio para un registro nuevo (pregunta si hay algo sin guardar). */
+  protected async agregar(): Promise<void> {
+    if (this.guardando() || this.procesandoNinguno()) return;
+    const lugar = this.lugar;
+    if (!(await this.confirmarDescarte()) || lugar !== this.lugar) return;
+    this.registroEnEdicion.set(null);
+    this.erroresServidor.set([]);
+    this.formulario.vaciar(true);
+    this.capturaAbierta.set(true);
+    this.irAlInicio();
+  }
+
+  /** Pasa el registro al formulario para editarlo. */
   protected async editar(registro: RegistroSeccion): Promise<void> {
     if (this.guardando() || this.procesandoNinguno()) return;
     const lugar = this.lugar;
@@ -392,19 +472,22 @@ export class Seccion {
     this.formulario.vaciar();
     this.formulario.rellenar(registro);
     this.formulario.sincronizar();
-    setTimeout(() =>
-      document.getElementById('captura')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    );
+    this.capturaAbierta.set(true);
+    this.irAlInicio();
   }
 
-  /** Deja de editar y vuelve el formulario a un registro nuevo vacío (pregunta si hay cambios). */
-  protected async cancelarEdicion(): Promise<void> {
+  /** Cierra el formulario y descarta lo capturado (pregunta si hay cambios). */
+  protected async cancelarCaptura(): Promise<void> {
     if (this.guardando()) return;
     const lugar = this.lugar;
     if (!(await this.confirmarDescarte()) || lugar !== this.lugar) return;
     this.registroEnEdicion.set(null);
     this.erroresServidor.set([]);
     this.formulario.vaciar(true);
+    this.capturaAbierta.set(false);
+    // Sin registros, «Cancelar» regresa a las leyendas de «Agregar» / «Ninguno».
+    if (this.registrosVigentes().length === 0) this.eligioSi.set(false);
+    this.irAlInicio();
   }
 
   protected async darDeBaja(registro: RegistroSeccion): Promise<void> {
@@ -479,7 +562,16 @@ export class Seccion {
     if (!this.guardando()) this.bajaPendiente.set(null);
   }
 
-  /** Pastilla Sí / No («No» guarda la marca «Ninguno»): elegir la opción que ya está activa no hace nada. */
+  /**
+   * Botón «Agregar» de las leyendas: con registros abre un registro nuevo; sin ellos abre el
+   * formulario (y quita la marca «Ninguno» si la había).
+   */
+  protected pulsarAgregar(): void {
+    if (this.registrosVigentes().length > 0) void this.agregar();
+    else void this.elegirNinguno(false);
+  }
+
+  /** «Agregar» (false) o «Ninguno» (true, guarda la marca): repetir la opción activa no hace nada. */
   protected async elegirNinguno(ninguno: boolean): Promise<void> {
     if (this.soloLectura() || this.procesandoNinguno() || this.guardando()) return;
     if (!ninguno) {
@@ -542,11 +634,10 @@ export class Seccion {
     });
   }
 
-  protected tipoOperacion = estadoOperacion;
-
-  protected esBaja(registro: RegistroSeccion): boolean {
-    return registro.tipoOperacionId === TIPO_BAJA;
-  }
+  protected readonly tituloFicha = (r: RegistroSeccion) =>
+    tituloFicha(this.config()?.columnas, (c) => this.celda(r, c));
+  protected readonly subtituloFicha = (r: RegistroSeccion) =>
+    subtituloFicha(this.config()?.columnas, (c) => this.celda(r, c));
 
   /** Texto de una celda: para los select y radio se muestra el nombre de la opción. */
   protected celda(registro: RegistroSeccion, campo: string): string {
@@ -560,4 +651,37 @@ export class Seccion {
       this.formulario.dependientes(),
     );
   }
+}
+
+/** Textos genéricos para listas sin leyendas propias. */
+const LEYENDAS_GENERICAS = {
+  agregar: 'Seleccione si desea registrar información en este apartado.',
+  ninguno: 'Seleccione si no tiene información que declarar en este apartado.',
+  conRegistros:
+    'Seleccione si desea agregar otro registro; de lo contrario, vaya al siguiente apartado.',
+};
+
+const SIN_INFORMACION = 'No se registró información en este apartado.';
+
+/** Un renglón de la lista: su acción, su texto y si es la opción ya elegida. */
+export interface LineaLeyenda {
+  accion: 'agregar' | 'ninguno';
+  texto: string;
+  elegido?: boolean;
+}
+
+/**
+ * Lleva `el` al inicio de su contenedor con scroll, sin mover la página completa: `scrollIntoView`
+ * también desplaza la ventana y escondía la barra superior.
+ */
+export function desplazarHasta(el: HTMLElement): void {
+  let p = el.parentElement;
+  while (
+    p &&
+    !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))
+  )
+    p = p.parentElement;
+  if (!p) return;
+  const top = el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 16;
+  p.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }

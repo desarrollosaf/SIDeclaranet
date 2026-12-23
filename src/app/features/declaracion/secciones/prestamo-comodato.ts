@@ -27,18 +27,34 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
     4: `${COMODATO} a la fecha DE CONCLUSIÓN.`,
     5: `${COMODATO} a la fecha DE CONCLUSIÓN.`,
   },
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de préstamos o comodato por terceros.',
+    ninguno: 'Seleccione si no tiene préstamos o comodato.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de préstamos o comodato por terceros; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
     'En este apartado se deberá indicar si existe algún bien (inmueble, vehículo) prestado por un tercero y que el declarante use.',
     'Tipo de bien. Indicar el bien que le haya sido prestado.',
     'Inmueble. Elegir alguna de las siguientes opciones: casa, departamento, edificio, local comercial, bodega, palco, rancho, terreno, otro (especifique).',
-    'Ubicación del inmueble. Proporcionar los datos relativos al lugar donde se ubica el inmueble declarado, seleccionando si es en México o en el extranjero. En caso de seleccionar México, proporcionar: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar: calle, número exterior, número interior (si aplica), ciudad/localidad, estado o provincia, país y código postal.',
+    [
+      'Ubicación del inmueble. Proporcionar los datos relativos al lugar donde se ubica el inmueble declarado. Seleccionando si es en México o en el extranjero. En caso de seleccionar México, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), ciudad/localidad, estado o provincia, país, código postal.',
+      'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+    ],
     'Vehículo. Seleccionar el tipo de vehículo del listado desplegable: automóvil/motocicleta, aeronave, barco/yate, otro, especifique.',
-    'Marca. Elegir la marca del vehículo. Modelo. Señalar el modelo del vehículo, de acuerdo a la marca (ejemplo: marca Renault, modelo Clío). Año. Indicar el año del vehículo.',
-    'Número de serie o registro. Proporcionar el número de serie o registro que aparece en la factura y/o en su caso, tarjeta de circulación.',
-    'Dónde se encuentra registrado. Indicar si se encuentra registrado en México o en el extranjero, señalando la entidad federativa o país según corresponda.',
-    'Dueño o titular. Seleccionar si es persona física o persona moral. Nombre del dueño o el titular: deberá proporcionar el nombre completo y/o razón social del propietario del bien prestado y usado por el declarante. RFC: en caso de personas físicas proporcionar los trece dígitos; en caso de personas morales establecer los doce dígitos.',
-    'Relación con el dueño o el titular. Indicar qué tipo de relación existe entre el dueño del bien prestado y el declarante.',
-    'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+    [
+      'Marca. Elegir la marca del catálogo desplegable.',
+      'Modelo. Señalar el modelo del vehículo, de acuerdo a la marca (ejemplo: marca Renault, modelo Clío).',
+      'Año. Indicar el año del vehículo.',
+      'Número de serie o registro. Proporcionar el número de serie o registro que aparece en la factura y/o en su caso, tarjeta de circulación.',
+      'Donde se encuentra registrado. Indicar si se encuentra registrado en México o en el extranjero. Señalando la entidad federativa o país según corresponda.',
+      'Dueño o titular. Seleccionar si es persona física o persona moral.',
+      'Nombre del dueño o el titular. Deberá proporcionar el nombre completo y / o razón social del propietario del bien prestado y usado por el Declarante.',
+      'RFC. En caso de personas físicas proporcionar los trece dígitos. En caso de personas morales establecer los doce dígitos.',
+      'Relación con el dueño o el titular. Indicar que tipo de relación existe en entre el dueño del bien prestado y el declarante.',
+      'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
+    ],
   ],
   columnas: [
     { campo: 'tipoBienId', titulo: 'Tipo de bien' },
@@ -117,7 +133,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 48,
           patron: TEXTO_VEHICULO,
           mensajePatron: 'Captura solo letras (de 2 a 48 caracteres).',
-          placeholder: 'Nissan',
+          placeholder: 'Marca Ejemplo',
         },
         {
           nombre: 'vModelo',
@@ -127,7 +143,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           maxLength: 48,
           patron: ALFANUM_VEHICULO,
           mensajePatron: 'Captura de 2 a 48 letras, números, puntos o guiones.',
-          placeholder: 'Versa',
+          placeholder: 'Modelo Ejemplo',
         },
         {
           nombre: 'vAno',
@@ -169,9 +185,15 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Estados Unidos',
+          placeholder: 'País Ejemplo',
           visibleSi: { campo: 'lugarRegistro', valores: [2] },
         },
+      ]),
+    },
+    {
+      titulo: 'Dueño o titular del vehículo',
+      visibleSi: { campo: 'tipoBienId', valores: [3] },
+      campos: privados([
         {
           nombre: 'tipoDePersona',
           etiqueta: 'Dueño o titular: *',
@@ -185,7 +207,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           visibleSi: { campo: 'tipoDePersona', valores: [1] },
         },
         {
@@ -237,6 +259,7 @@ export const PRESTAMO_COMODATO: ConfigSeccion = {
       ]),
     },
     {
+      titulo: 'Aclaraciones u observaciones',
       campos: privados([
         {
           nombre: 'observaciones',

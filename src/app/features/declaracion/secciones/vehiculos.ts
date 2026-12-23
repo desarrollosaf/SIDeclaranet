@@ -31,6 +31,13 @@ export const VEHICULOS: ConfigSeccion = {
   subtituloPorTipo: SUBTITULO_PATRIMONIAL,
   aviso: avisoBienes('vehículos'),
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los vehículos', 'las de su pareja'),
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de vehículos.',
+    ninguno: 'Seleccione si no tiene vehículos.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de vehículos; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
     'Para la declaración de inicio reportar la situación de los vehículos a la fecha de ingreso al empleo, cargo o comisión. Para la declaración de modificación reportar la situación de los vehículos del año inmediato anterior. Para la declaración de conclusión reportar la situación de los vehículos a la fecha de conclusión del empleo, cargo o comisión.',
     'Tipo de vehículo. Seleccionar el tipo de vehículo del listado desplegable: automóvil/motocicleta, aeronave, barco/yate, otro, especifique.',
@@ -62,35 +69,40 @@ export const VEHICULOS: ConfigSeccion = {
     { campo: 'formaPagoId', titulo: 'Forma de pago' },
     { campo: 'valor', titulo: 'Valor de adquisición' },
   ],
-  campos: [
-    {
-      nombre: 'tipoVehiculoId',
-      etiqueta: 'Tipo de vehículo: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposVehiculo',
-    },
-    {
-      nombre: 'otroVehiculo',
-      etiqueta: 'Especifique: *',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Cuatrimoto',
-      visibleSi: { campo: 'tipoVehiculoId', valores: [VEHICULO_OTRO] },
-    },
-    {
-      nombre: 'titularId',
-      etiqueta: 'Titular del vehículo: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'titulares',
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Datos del vehículo',
+      campos: [
+        {
+          nombre: 'tipoVehiculoId',
+          etiqueta: 'Tipo de vehículo: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposVehiculo',
+        },
+        {
+          nombre: 'otroVehiculo',
+          etiqueta: 'Especifique: *',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Cuatrimoto',
+          visibleSi: { campo: 'tipoVehiculoId', valores: [VEHICULO_OTRO] },
+        },
+        {
+          nombre: 'titularId',
+          etiqueta: 'Titular del vehículo: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'titulares',
+        },
+      ],
+    },
     {
       // Copropiedad con terceros: datos del tercero (no públicos).
       visibleSi: { campo: 'titularId', valores: [TITULAR_TERCERO] },
+      titulo: 'Copropiedad con terceros',
       campos: [
         {
           nombre: 'tipoPersonaTerceroId',
@@ -106,7 +118,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoPersonaTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -148,6 +160,7 @@ export const VEHICULOS: ConfigSeccion = {
     },
     {
       // Transmisor de la propiedad (sus datos van resaltados como no públicos).
+      titulo: 'Transmisor',
       campos: [
         {
           nombre: 'tipoTransmisorId',
@@ -162,7 +175,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -218,6 +231,7 @@ export const VEHICULOS: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Características y registro',
       campos: [
         {
           nombre: 'marca',
@@ -225,7 +239,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Nissan',
+          placeholder: 'Marca Ejemplo',
         },
         {
           nombre: 'modelo',
@@ -233,7 +247,7 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Versa',
+          placeholder: 'Modelo Ejemplo',
         },
         {
           nombre: 'ano',
@@ -277,6 +291,11 @@ export const VEHICULOS: ConfigSeccion = {
           catalogo: 'paises',
           visibleSi: { campo: 'lugarRegistroId', valores: [2] },
         },
+      ],
+    },
+    {
+      titulo: 'Adquisición y valor',
+      campos: [
         {
           nombre: 'formaAdquisicionId',
           etiqueta: 'Forma de adquisición: *',
@@ -296,8 +315,8 @@ export const VEHICULOS: ConfigSeccion = {
           nombre: 'valor',
           etiqueta: 'Valor de adquisición del vehículo: *',
           tipo: 'moneda',
+          enteros: true,
           requerido: true,
-          placeholder: '15,000.00',
           visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
@@ -314,8 +333,11 @@ export const VEHICULOS: ConfigSeccion = {
           tipo: 'fecha',
           requerido: true,
         },
-        campoAclaraciones('aclaraciones'),
       ],
+    },
+    {
+      titulo: 'Aclaraciones u observaciones',
+      campos: [campoAclaraciones('aclaraciones')],
     },
   ],
 };

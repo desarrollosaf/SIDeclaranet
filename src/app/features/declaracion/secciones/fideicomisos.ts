@@ -1,4 +1,4 @@
-import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import { ConfigSeccion } from './tipos';
 import {
   MENSAJE_RFC_FISICA,
   MENSAJE_RFC_MORAL,
@@ -11,11 +11,18 @@ import {
 export const FIDEICOMISOS: ConfigSeccion = {
   clave: 'fideicomisos',
   titulo: 'Fideicomisos',
-  subtitulo: 'Últimos dos años',
+  subtitulo: 'Hasta los dos últimos años',
   instrucciones:
     'Este apartado solo lo llenarán las personas servidoras públicas que tengan participación en un fideicomiso, ya sea en el carácter de fideicomitente, fiduciario, fideicomisario o dentro del consejo técnico. Deberá reportar hasta los últimos dos años.',
-  aviso: AVISO_NO_PUBLICO,
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea adicionar información de fideicomisos.',
+    ninguno: 'Seleccione si no tiene fideicomisos.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de fideicomisos; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
+    'Este apartado solo lo llenarán las personas servidoras públicas que tengan participación en un fideicomiso, ya sea en el carácter de fideicomitente, fiduciario, fideicomisario o dentro del consejo técnico. Deberá reportar hasta los últimos dos años.',
     'Participación en el fideicomiso. Elegir quién es el participante en el fideicomiso, el declarante, pareja o dependiente económico.',
     'Tipo de fideicomiso. Seleccionar si es público, privado o mixto.',
     'Tipo de participación. Seleccionar su participación como fideicomitente, fiduciario, fideicomisario o dentro del Comité Técnico.',
@@ -39,30 +46,34 @@ export const FIDEICOMISOS: ConfigSeccion = {
     { campo: 'sectoresId', titulo: 'Sector' },
     { campo: 'lugaresUbicacionId', titulo: 'Lugar donde se localiza el fideicomiso' },
   ],
-  campos: [
-    {
-      nombre: 'tipoRelacionesId',
-      etiqueta: 'Titular de la participación: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposRelacion',
-    },
-    {
-      nombre: 'tipoFideicomisosId',
-      etiqueta: 'Tipo de fideicomiso: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposFideicomiso',
-    },
-    {
-      nombre: 'tipoParticipacionFideicomisosId',
-      etiqueta: 'Tipo de participación: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposParticipacion',
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Titular y tipo de fideicomiso',
+      campos: [
+        {
+          nombre: 'tipoRelacionesId',
+          etiqueta: 'Titular de la participación: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposRelacion',
+        },
+        {
+          nombre: 'tipoFideicomisosId',
+          etiqueta: 'Tipo de fideicomiso: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposFideicomiso',
+        },
+        {
+          nombre: 'tipoParticipacionFideicomisosId',
+          etiqueta: 'Tipo de participación: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposParticipacion',
+        },
+      ],
+    },
     {
       titulo: 'Fideicomiso',
       campos: [
@@ -79,7 +90,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoPersonaFideicomiso', valores: [1] },
         },
@@ -133,7 +144,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoPersonaFideicomitente', valores: [1] },
         },
@@ -187,7 +198,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoPersonaFiduciario', valores: [1] },
         },
@@ -241,7 +252,7 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoPersonaFideicomisario', valores: [1] },
         },
@@ -321,13 +332,14 @@ export const FIDEICOMISOS: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Estados Unidos',
+          placeholder: 'País Ejemplo',
           // lugares_ubicacion 2 = en el extranjero.
           visibleSi: { campo: 'lugaresUbicacionId', valores: [2] },
         },
       ],
     },
     {
+      titulo: 'Aclaraciones u observaciones',
       campos: [
         {
           nombre: 'aclaraciones',

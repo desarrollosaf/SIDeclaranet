@@ -14,6 +14,9 @@ export type NombreIcono =
   | 'reintentar'
   | 'check'
   | 'checkCirculo'
+  | 'ninguno'
+  | 'ver'
+  | 'enviar'
   | 'bandeja'
   | 'primera'
   | 'anterior'
@@ -67,6 +70,9 @@ const TRAZOS: Record<NombreIcono, readonly string[]> = {
   ],
   reintentar: ['M20 12a8 8 0 1 1-2.5-5.8', 'M20 4v5h-5'],
   check: ['M5 13l4 4L19 7'],
+  ver: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+  enviar: ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4 20-7Z'],
+  ninguno: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'm5.6 18.4 12.8-12.8'],
   checkCirculo: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'm8.5 12.5 2.5 2.5 4.5-5'],
   primera: ['m17 17-5-5 5-5', 'M8 5v14'],
   anterior: ['m15 18-6-6 6-6'],

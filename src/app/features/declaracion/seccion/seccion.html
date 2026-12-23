@@ -1,256 +1,121 @@
 @if (config(); as cfg) {
   @if (noDisponible()) {
-    <p class="hint">Esta sección estará disponible pronto.</p>
+    <div class="tarjeta tarjeta--suelta">
+      <p class="hint">Esta sección estará disponible pronto.</p>
+    </div>
   } @else {
-    <header class="seccion__encabezado">
-      <div class="seccion__cabecera">
-        <h2 class="seccion__titulo">{{ cfg.titulo }}</h2>
-        @if (subtitulo(); as sub) {
-          <span class="seccion__subtitulo">{{ sub }}</span>
+    <div class="seccion">
+      <div class="tarjeta seccion__intro">
+        <header class="seccion__encabezado">
+          <div class="seccion__cabecera">
+            <h2 class="seccion__titulo">{{ cfg.titulo }}</h2>
+            @if (subtitulo(); as sub) {
+              <span class="seccion__subtitulo">{{ sub }}</span>
+            }
+          </div>
+          <!-- Como el viejo: la ayuda solo está en el formulario de captura. -->
+          @if (!multiple() || mostrarCaptura()) {
+            <app-ayuda [titulo]="cfg.titulo">
+              <ol class="seccion__ayuda">
+                @for (texto of cfg.ayuda; track $index) {
+                  @if (sublista(texto); as puntos) {
+                    <ul class="seccion__ayuda-sub">
+                      @for (punto of puntos; track $index) {
+                        @if (sublista(punto); as subpuntos) {
+                          <ul class="seccion__ayuda-sub">
+                            @for (subpunto of subpuntos; track $index) {
+                              <li>{{ subpunto }}</li>
+                            }
+                          </ul>
+                        } @else {
+                          <li>{{ punto }}</li>
+                        }
+                      }
+                    </ul>
+                  } @else {
+                    <li>{{ texto }}</li>
+                  }
+                }
+              </ol>
+            </app-ayuda>
+          }
+        </header>
+        @if (instruccionesVisibles() && cfg.encabezadoLista) {
+          <p class="seccion__instrucciones">{{ cfg.encabezadoLista }}</p>
+        }
+        @if (instruccionesVisibles() && cfg.encabezadoLista && cfg.instruccionesLista) {
+          <ol class="seccion__instrucciones-lista">
+            @for (punto of cfg.instruccionesLista; track $index) {
+              <li>{{ punto }}</li>
+            }
+          </ol>
+        }
+        @if (instrucciones(); as texto) {
+          <p class="seccion__instrucciones">{{ texto }}</p>
+        }
+        @if (instruccionesVisibles() && !cfg.encabezadoLista && cfg.instruccionesLista) {
+          <ol class="seccion__instrucciones-lista">
+            @for (punto of cfg.instruccionesLista; track $index) {
+              <li>{{ punto }}</li>
+            }
+          </ol>
         }
       </div>
-      <app-ayuda [titulo]="cfg.titulo">
-        <ol class="seccion__ayuda">
-          @for (texto of cfg.ayuda; track $index) {
-            <li>{{ texto }}</li>
-          }
-        </ol>
-      </app-ayuda>
-    </header>
-    @if (instrucciones(); as texto) {
-      <p class="seccion__instrucciones">{{ texto }}</p>
-    }
-    @if (cfg.aviso && mostrarAviso()) {
-      <p class="aviso-texto" role="note">{{ cfg.aviso }}</p>
-    }
-
-    @if (cargando()) {
-      <app-tabla-skeleton etiqueta="Cargando la sección" [filas]="5" [encabezado]="false" />
-    } @else if (errorCarga()) {
-      <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
-    } @else if (datos()) {
-      @if (erroresServidor().length && !multiple()) {
-        <div class="aviso aviso--error" role="alert">
-          <ul>
-            @for (e of erroresServidor(); track $index) {
-              <li>{{ e }}</li>
-            }
-          </ul>
+      @if (cfg.aviso && mostrarAviso()) {
+        <div class="aviso-texto" role="note">
+          <span class="aviso-texto__icono" aria-hidden="true"><app-icono nombre="candado" /></span>
+          <p>{{ cfg.aviso }}</p>
         </div>
       }
 
-      @if (!multiple()) {
-        <form
-          [formGroup]="form()"
-          [attr.inert]="ocupado() ? '' : null"
-          (ngSubmit)="guardarUnico()"
-          novalidate
-        >
-          <app-campos-formulario
-            [form]="form()"
-            [bloques]="formulario.bloques()"
-            [catalogos]="datos()?.catalogos ?? {}"
-            [dependientes]="formulario.dependientes()"
-            [fijos]="datos()?.fijos"
-            [confirmarRadio]="confirmarRadio"
-          />
-          <p class="hint">Los campos marcados con * son obligatorios.</p>
-          <div class="navegacion">
-            @if (anterior(); as ant) {
-              <a
-                class="navegacion__atras"
-                [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
-              >
-                <app-icono nombre="anterior" />
-                <span>Sección anterior</span>
-              </a>
-            }
-            @if (!soloLectura()) {
-              <button
-                type="submit"
-                class="btn btn--primary"
-                [class.btn--incompleto]="form().invalid"
-                [attr.title]="form().invalid ? textoIncompleto : null"
-                [disabled]="guardando()"
-              >
-                @if (guardando()) {
-                  <span class="spinner" aria-hidden="true"></span>
-                  <span>Guardando…</span>
-                } @else {
-                  <span>Guardar y continuar</span>
-                  <app-icono nombre="siguiente" />
-                }
-              </button>
-            } @else if (siguiente(); as sig) {
-              <a
-                class="btn btn--primary"
-                [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
-              >
-                <span>Siguiente sección</span>
-                <app-icono nombre="siguiente" />
-              </a>
-            }
-          </div>
-        </form>
-        @if (cfg.subListas?.length) {
-          @if (registroUnicoId(); as registroId) {
-            @for (sub of cfg.subListas; track sub.clave) {
-              <app-sub-lista
-                [declaracionId]="estado.declaracionId()!"
-                [clave]="cfg.clave"
-                [registroId]="registroId"
-                [definicion]="sub"
-                [soloLectura]="soloLectura()"
-                [tipoMovimientoId]="tipoMovimientoId()"
-              />
-            }
-          } @else {
-            <p class="hint">Guarda la sección para poder capturar su información adicional.</p>
-          }
-        }
-      } @else {
-        <div class="eleccion">
-          <div class="eleccion__pregunta">
-            <span id="pregunta-declarar">¿Tienes algo que declarar en esta sección?</span>
-            <div class="pastilla" role="radiogroup" aria-labelledby="pregunta-declarar">
-              <button
-                type="button"
-                class="pastilla__opcion"
-                role="radio"
-                [attr.aria-checked]="respuesta() === 'si'"
-                [disabled]="soloLectura() || ocupado()"
-                (click)="elegirNinguno(false)"
-              >
-                Sí
-              </button>
-              <button
-                type="button"
-                class="pastilla__opcion"
-                role="radio"
-                [attr.aria-checked]="respuesta() === 'no'"
-                [disabled]="soloLectura() || ocupado()"
-                [attr.aria-disabled]="registrosVigentes().length > 0 ? 'true' : null"
-                [attr.title]="
-                  registrosVigentes().length ? 'Da de baja los registros para elegir «No»' : null
-                "
-                (click)="elegirNinguno(true)"
-              >
-                No
-              </button>
-            </div>
-          </div>
-          @if (respuesta() === null && !soloLectura()) {
-            <span class="eleccion__pista">Elige una opción para continuar.</span>
-          }
+      @if (cargando()) {
+        <div class="tarjeta">
+          <app-tabla-skeleton etiqueta="Cargando la sección" [filas]="5" [encabezado]="false" />
         </div>
-        @if (respuesta() === 'no') {
-          <p class="sin-informacion" role="status">
-            <app-icono nombre="checkCirculo" />
-            <span>Sección marcada sin información.</span>
-          </p>
-        }
-        @if (registrosVigentes().length) {
-          <div class="tabla-contenedor">
-            <table class="tabla-registros">
-              <thead>
-                <tr>
-                  @for (col of cfg.columnas ?? []; track col.campo) {
-                    <th scope="col">{{ col.titulo }}</th>
-                  }
-                  <th scope="col">Operación</th>
-                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (r of registrosVigentes(); track r.id) {
-                  <tr>
-                    @for (col of cfg.columnas ?? []; track col.campo) {
-                      <td [attr.data-etiqueta]="col.titulo">{{ celda(r, col.campo) }}</td>
-                    }
-                    <td data-etiqueta="Operación">
-                      <app-chip-estatus
-                        [texto]="tipoOperacion(r).texto"
-                        [tono]="tipoOperacion(r).tono"
-                      />
-                    </td>
-                    <td class="acciones-fila">
-                      @if (!soloLectura() && !esBaja(r)) {
-                        <button type="button" class="btn btn--outline" (click)="editar(r)">
-                          Editar
-                        </button>
-                        <button type="button" class="btn btn--outline" (click)="darDeBaja(r)">
-                          Baja
-                        </button>
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+      } @else if (errorCarga()) {
+        <div class="tarjeta">
+          <div class="aviso aviso--error" role="alert">No se pudo cargar la sección.</div>
+        </div>
+      } @else if (datos()) {
+        @if (erroresServidor().length && !multiple()) {
+          <div class="aviso aviso--error" role="alert">
+            <ul>
+              @for (e of erroresServidor(); track $index) {
+                <li>{{ e }}</li>
+              }
+            </ul>
           </div>
         }
 
-        @if (!soloLectura() && respuesta() === 'si') {
-          <section id="captura" class="captura" [class.captura--edicion]="registroEnEdicion()">
-            @if (registroEnEdicion()) {
-              <h3 class="captura__titulo">Editar registro</h3>
-            } @else if (registrosVigentes().length) {
-              <h3 class="captura__titulo">Agregar otro registro</h3>
-            }
-            @if (erroresServidor().length && !bajaPendiente()) {
-              <div class="aviso aviso--error" role="alert">
-                <ul>
-                  @for (e of erroresServidor(); track $index) {
-                    <li>{{ e }}</li>
-                  }
-                </ul>
-              </div>
-            }
-            <form
-              id="seccion-form"
-              [formGroup]="form()"
-              [attr.inert]="ocupado() ? '' : null"
-              (ngSubmit)="guardarRegistro()"
-              novalidate
-            >
-              <app-campos-formulario
-                [form]="form()"
-                [bloques]="formulario.bloques()"
-                [catalogos]="datos()?.catalogos ?? {}"
-                [dependientes]="formulario.dependientes()"
-                [fijos]="datos()?.fijos"
-                [confirmarRadio]="confirmarRadio"
-              />
-              <p class="hint">Los campos marcados con * son obligatorios.</p>
-              @if (cfg.subListas?.length) {
-                @if (registroEnEdicion()?.id; as registroId) {
-                  @for (sub of cfg.subListas; track sub.clave) {
-                    <app-sub-lista
-                      [declaracionId]="estado.declaracionId()!"
-                      [clave]="cfg.clave"
-                      [registroId]="registroId"
-                      [definicion]="sub"
-                      [soloLectura]="soloLectura()"
-                      [tipoMovimientoId]="tipoMovimientoId()"
-                    />
-                  }
-                } @else {
-                  <p class="hint">
-                    Guarda el registro para poder capturar su información adicional.
-                  </p>
-                }
+        @if (!multiple()) {
+          <form
+            [formGroup]="form()"
+            [attr.inert]="ocupado() ? '' : null"
+            (ngSubmit)="guardarUnico()"
+            novalidate
+          >
+            <app-campos-formulario
+              [form]="form()"
+              [bloques]="formulario.bloques()"
+              [catalogos]="datos()?.catalogos ?? {}"
+              [dependientes]="formulario.dependientes()"
+              [fijos]="datos()?.fijos"
+              [confirmarRadio]="confirmarRadio"
+              [tarjetas]="true"
+              [montosEnColumna]="!!cfg.montosEnColumna"
+            />
+            <p class="hint">Los campos marcados con * son obligatorios.</p>
+            <div class="navegacion">
+              @if (anterior(); as ant) {
+                <a
+                  class="navegacion__atras"
+                  [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+                >
+                  <app-icono nombre="anterior" />
+                  <span>Ir a la sección anterior</span>
+                </a>
               }
-              <div class="captura__acciones">
-                @if (registroEnEdicion()) {
-                  <button
-                    type="button"
-                    class="btn btn--outline"
-                    [disabled]="guardando()"
-                    (click)="cancelarEdicion()"
-                  >
-                    Cancelar edición
-                  </button>
-                }
+              @if (!soloLectura()) {
                 <button
                   type="submit"
                   class="btn btn--primary"
@@ -262,60 +127,243 @@
                     <span class="spinner" aria-hidden="true"></span>
                     <span>Guardando…</span>
                   } @else {
-                    <span>Guardar registro</span>
+                    <span>Guardar y continuar</span>
+                    <app-icono nombre="siguiente" />
                   }
                 </button>
-              </div>
-            </form>
-          </section>
-        }
-
-        <div class="navegacion">
-          @if (anterior(); as ant) {
-            <a
-              class="navegacion__atras"
-              [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
-            >
-              <app-icono nombre="anterior" />
-              <span>Sección anterior</span>
-            </a>
-          }
-          @if (siguiente(); as sig) {
-            @if (listaPendiente()) {
-              <button
-                type="button"
-                class="btn btn--primary btn--incompleto"
-                aria-disabled="true"
-                [attr.title]="textoListaPendiente()"
-                (click)="avisarListaPendiente()"
-              >
-                <span>Siguiente sección</span>
-                <app-icono nombre="siguiente" />
-              </button>
+              } @else if (siguiente(); as sig) {
+                <a
+                  class="btn btn--primary"
+                  [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+                >
+                  <span>Ir a la siguiente sección</span>
+                  <app-icono nombre="siguiente" />
+                </a>
+              }
+              @if (!siguiente()) {
+                <app-fin-declaracion />
+              }
+            </div>
+          </form>
+          @if (cfg.subListas?.length) {
+            @if (registroUnicoId(); as registroId) {
+              @for (sub of cfg.subListas; track sub.clave) {
+                <div class="tarjeta">
+                  <app-sub-lista
+                    [declaracionId]="estado.declaracionId()!"
+                    [clave]="cfg.clave"
+                    [registroId]="registroId"
+                    [definicion]="sub"
+                    [soloLectura]="soloLectura()"
+                    [tipoMovimientoId]="tipoMovimientoId()"
+                  />
+                </div>
+              }
             } @else {
-              <a
-                class="btn btn--primary"
-                [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
-              >
-                <span>Siguiente sección</span>
-                <app-icono nombre="siguiente" />
-              </a>
+              <p class="hint">Guarda la sección para poder capturar su información adicional.</p>
             }
           }
-        </div>
+        } @else {
+          <!-- Mientras se captura un registro, la lista y sus leyendas se ocultan. -->
+          @if (!mostrarCaptura()) {
+            <div class="tarjeta">
+              <!-- Leyendas del Declaranet anterior (arriba de los registros) con sus botones. -->
+              @if (!soloLectura()) {
+                <div class="leyendas">
+                  @for (linea of leyendas(); track linea.accion) {
+                    <button
+                      type="button"
+                      class="leyendas__opcion"
+                      [class.leyendas__opcion--agregar]="linea.accion === 'agregar'"
+                      [class.leyendas__opcion--elegida]="linea.elegido"
+                      [attr.aria-pressed]="linea.accion === 'ninguno' ? !!linea.elegido : null"
+                      [disabled]="ocupado()"
+                      (click)="linea.accion === 'agregar' ? pulsarAgregar() : elegirNinguno(true)"
+                    >
+                      <span class="leyendas__icono" aria-hidden="true">
+                        <app-icono [nombre]="linea.accion === 'agregar' ? 'agregar' : 'ninguno'" />
+                      </span>
+                      <span class="leyendas__cuerpo">
+                        <span class="leyendas__etiqueta">{{
+                          linea.accion === 'agregar' ? 'Agregar' : 'Ninguno'
+                        }}</span>
+                        <span class="leyendas__texto">{{ linea.texto }}</span>
+                      </span>
+                      @if (linea.elegido) {
+                        <span class="leyendas__marca">
+                          <app-icono nombre="check" />
+                          Seleccionado
+                        </span>
+                      } @else {
+                        <app-icono class="leyendas__flecha" nombre="siguiente" />
+                      }
+                    </button>
+                  }
+                </div>
+              } @else if (respuesta() === 'no') {
+                <p class="sin-informacion" role="status">
+                  <app-icono nombre="checkCirculo" />
+                  <span>No se registró información en este apartado.</span>
+                </p>
+              }
+              @if (registrosVigentes().length) {
+                <div class="registros__cabecera">
+                  <h3 class="registros__titulo">
+                    Tus registros ({{ registrosVigentes().length }})
+                  </h3>
+                </div>
+                <app-fichas-registros
+                  [registros]="registrosVigentes()"
+                  [titulo]="tituloFicha"
+                  [subtitulo]="subtituloFicha"
+                  [soloLectura]="soloLectura()"
+                  (editar)="editar($event)"
+                  (baja)="darDeBaja($event)"
+                />
+              }
+            </div>
+          }
 
-        @if (bajaPendiente()) {
-          <app-modal-baja
-            [motivos]="motivos()"
-            [guardando]="guardando()"
-            [errores]="erroresServidor()"
-            (confirmar)="confirmarBaja($event)"
-            (cerrar)="cerrarBaja()"
-          />
+          @if (mostrarCaptura()) {
+            @if (vistaRegistro()) {
+              <div class="tarjeta contexto">
+                <button type="button" class="contexto__volver" (click)="cancelarCaptura()">
+                  <app-icono nombre="anterior" />
+                  <span>Volver a tus registros</span>
+                </button>
+                <span class="contexto__texto">{{ textoContexto() }}</span>
+              </div>
+            }
+            <section id="captura" class="captura">
+              @if (erroresServidor().length && !bajaPendiente()) {
+                <div class="aviso aviso--error" role="alert">
+                  <ul>
+                    @for (e of erroresServidor(); track $index) {
+                      <li>{{ e }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+              <form
+                id="seccion-form"
+                [formGroup]="form()"
+                [attr.inert]="ocupado() ? '' : null"
+                (ngSubmit)="guardarRegistro()"
+                novalidate
+              >
+                <app-campos-formulario
+                  [form]="form()"
+                  [bloques]="formulario.bloques()"
+                  [catalogos]="datos()?.catalogos ?? {}"
+                  [dependientes]="formulario.dependientes()"
+                  [fijos]="datos()?.fijos"
+                  [confirmarRadio]="confirmarRadio"
+                  [tarjetas]="true"
+                />
+                <p class="hint">Los campos marcados con * son obligatorios.</p>
+                @if (cfg.subListas?.length) {
+                  @if (registroEnEdicion()?.id; as registroId) {
+                    @for (sub of cfg.subListas; track sub.clave) {
+                      <div class="tarjeta">
+                        <app-sub-lista
+                          [declaracionId]="estado.declaracionId()!"
+                          [clave]="cfg.clave"
+                          [registroId]="registroId"
+                          [definicion]="sub"
+                          [soloLectura]="soloLectura()"
+                          [tipoMovimientoId]="tipoMovimientoId()"
+                        />
+                      </div>
+                    }
+                  } @else {
+                    <p class="hint">
+                      Guarda el registro para poder capturar su información adicional.
+                    </p>
+                  }
+                }
+                <div class="captura__acciones">
+                  @if (!soloLectura()) {
+                    <button
+                      type="button"
+                      class="btn btn--outline"
+                      [disabled]="guardando()"
+                      (click)="cancelarCaptura()"
+                    >
+                      Cancelar
+                    </button>
+                  }
+                  <button
+                    type="submit"
+                    class="btn btn--outline"
+                    [class.btn--incompleto]="form().invalid"
+                    [attr.title]="form().invalid ? textoIncompleto : null"
+                    [disabled]="guardando()"
+                  >
+                    @if (guardando()) {
+                      <span class="spinner" aria-hidden="true"></span>
+                      <span>Guardando…</span>
+                    } @else {
+                      <span>Guardar registro</span>
+                    }
+                  </button>
+                </div>
+              </form>
+            </section>
+          }
+
+          @if (!vistaRegistro()) {
+            <div class="navegacion">
+              @if (anterior(); as ant) {
+                <a
+                  class="navegacion__atras"
+                  [routerLink]="['/declaraciones', estado.declaracionId(), ant.clave]"
+                >
+                  <app-icono nombre="anterior" />
+                  <span>Ir a la sección anterior</span>
+                </a>
+              }
+              @if (siguiente(); as sig) {
+                @if (listaPendiente()) {
+                  <button
+                    type="button"
+                    class="btn btn--primary btn--incompleto"
+                    aria-disabled="true"
+                    [attr.title]="textoListaPendiente()"
+                    (click)="avisarListaPendiente()"
+                  >
+                    <span>Ir a la siguiente sección</span>
+                    <app-icono nombre="siguiente" />
+                  </button>
+                } @else {
+                  <a
+                    class="btn btn--primary"
+                    [routerLink]="['/declaraciones', estado.declaracionId(), sig.clave]"
+                  >
+                    <span>Ir a la siguiente sección</span>
+                    <app-icono nombre="siguiente" />
+                  </a>
+                }
+              } @else {
+                <app-fin-declaracion />
+              }
+            </div>
+          }
+
+          @if (bajaPendiente()) {
+            <app-modal-baja
+              [motivos]="motivos()"
+              [guardando]="guardando()"
+              [errores]="erroresServidor()"
+              (confirmar)="confirmarBaja($event)"
+              (cerrar)="cerrarBaja()"
+            />
+          }
         }
       }
-    }
+    </div>
   }
 } @else if (estado.secciones().length) {
-  <p class="hint">Esta sección estará disponible pronto.</p>
+  <div class="tarjeta tarjeta--suelta">
+    <p class="hint">Esta sección estará disponible pronto.</p>
+  </div>
 }

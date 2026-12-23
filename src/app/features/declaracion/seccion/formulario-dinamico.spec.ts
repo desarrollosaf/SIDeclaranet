@@ -61,8 +61,10 @@ describe('FormularioDinamico', () => {
     expect(campo(otro.form, 'titularId').etiqueta).toBe('Titular');
   });
 
-  it('valorInicial solo se pone en altas, no al editar ni al preparar', () => {
+  it('valorInicial se pone en altas y al preparar sin registro, no al editar', () => {
     const { form } = crear();
+    expect(form.form().controls['tipoMonedaId'].value).toBe(101);
+    form.preparar({ tipoMonedaId: null } as never);
     expect(form.form().controls['tipoMonedaId'].value).toBeNull();
     form.vaciar(true);
     expect(form.form().controls['tipoMonedaId'].value).toBe(101);

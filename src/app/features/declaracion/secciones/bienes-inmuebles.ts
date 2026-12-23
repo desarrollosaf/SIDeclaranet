@@ -1,6 +1,5 @@
 import {
   ADQUISICION_SIN_PAGO,
-  ETIQUETA_OBLIGATORIOS,
   RELACION_OTRO,
   TIPO_PERSONA_FISICA,
   TIPO_PERSONA_MORAL,
@@ -33,7 +32,14 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
   aviso: avisoBienes('bienes'),
   instruccionesPorTipo: {
     ...instruccionesBienes('CADA UNO de los bienes inmuebles', 'las de su pareja'),
-    3: 'Deberá proporcionar la información de CADA UNO de los bienes inmuebles adquiridos entre del 1 enero y el 31 de diciembre del año inmediato anterior, asi como los de su pareja y/o dependientes ecónomicos.',
+    3: 'Deberá proporcionar la información de CADA UNO de los bienes inmuebles adquiridos entre el 1 de enero y el 31 de diciembre del año inmediato anterior, así como los de su pareja y/o dependientes económicos.',
+  },
+  // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de bienes inmuebles.',
+    ninguno: 'Seleccione si no tiene bienes inmuebles.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de bienes inmuebles; de lo contrario, vaya al siguiente apartado.',
   },
   ayuda: [
     'Reportar aquellos bienes que conforme a la normatividad aplicable se consideran inmuebles.',
@@ -56,10 +62,9 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
     'Tipo de moneda. Seleccionar la moneda relativa al valor de adquisición.',
     'Fecha de adquisición del inmueble. Señalar la fecha de adquisición del inmueble, conforme al documento con el que se acredita la propiedad.',
     'Datos del registro público de la propiedad, folio real u otro dato que permita su identificación. Señalar el número de escritura pública, folio real o cualquier dato que lo identifique.',
-    'Ubicación del inmueble. Proporcionar los datos relativos al lugar donde se ubica el inmueble declarado, seleccionando si es en México o en el extranjero. En caso de seleccionar México, proporcionar: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar: calle, número exterior, número interior (si aplica), ciudad / localidad, estado o provincia, país y código postal.',
+    'Ubicación del inmueble. Proporcionar los datos relativos al lugar donde se ubica el inmueble declarado. Seleccionando si es en México o en el extranjero. En caso de seleccionar México, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), colonia o localidad, municipio o alcaldía, entidad federativa y código postal. En caso de seleccionar extranjero, proporcionar los siguientes datos: calle, número exterior, número interior (si aplica), ciudad / localidad, estado o provincia, país, código postal.',
     'En caso de baja del inmueble incluir motivo. Elegir la razón por la cual se da de baja venta, donación, siniestro u otro. Especifique.',
     'Aclaraciones / Observaciones. En este espacio podrá realizar las aclaraciones u observaciones que considere pertinentes respecto de alguno o algunos de los incisos de este apartado.',
-    ETIQUETA_OBLIGATORIOS,
   ],
   columnas: [
     { campo: 'tipoInmuebleId', titulo: 'Tipo de bien' },
@@ -71,40 +76,40 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
     },
     { campo: 'ubicacionInmuebleId', titulo: 'Ubicación del inmueble' },
   ],
-  campos: [
-    {
-      nombre: 'encabezado',
-      etiqueta: 'BIENES DEL DECLARANTE, PAREJA Y / O DEPENDIENTES ECONÓMICOS',
-      tipo: 'seccionTitulo',
-    },
-    {
-      nombre: 'tipoInmuebleId',
-      etiqueta: 'Tipo de inmueble: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'tiposInmueble',
-    },
-    {
-      nombre: 'tipoInmueble',
-      etiqueta: 'Especifique:',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Bodega',
-      visibleSi: { campo: 'tipoInmuebleId', valores: [INMUEBLE_OTRO] },
-    },
-    {
-      nombre: 'titularId',
-      etiqueta: 'Titular del inmueble: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'titulares',
-    },
-  ],
+  campos: [],
   grupos: [
+    {
+      titulo: 'Datos del inmueble',
+      campos: [
+        {
+          nombre: 'tipoInmuebleId',
+          etiqueta: 'Tipo de inmueble: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'tiposInmueble',
+        },
+        {
+          nombre: 'tipoInmueble',
+          etiqueta: 'Especifique:',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Bodega',
+          visibleSi: { campo: 'tipoInmuebleId', valores: [INMUEBLE_OTRO] },
+        },
+        {
+          nombre: 'titularId',
+          etiqueta: 'Titular del inmueble: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'titulares',
+        },
+      ],
+    },
     {
       // Copropiedad con terceros: datos del tercero (no públicos).
       visibleSi: { campo: 'titularId', valores: [TITULAR_TERCERO] },
+      titulo: 'Copropiedad con terceros',
       campos: [
         {
           nombre: 'tipoTerceroId',
@@ -120,7 +125,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           privado: true,
           visibleSi: { campo: 'tipoTerceroId', valores: [TIPO_PERSONA_FISICA] },
         },
@@ -160,6 +165,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
       ],
     },
     {
+      titulo: 'Propiedad y adquisición',
       campos: [
         {
           nombre: 'porcentajePropiedad',
@@ -217,6 +223,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
     },
     {
       // Transmisor de la propiedad.
+      titulo: 'Transmisor',
       campos: [
         {
           nombre: 'tipoTransmisorId',
@@ -231,7 +238,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Juan Pérez López',
+          placeholder: 'Nombre Apellido Apellido',
           visibleSi: { campo: 'tipoTransmisorId', valores: [TIPO_PERSONA_FISICA] },
         },
         {
@@ -280,12 +287,17 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           placeholder: 'Cuñado',
           visibleSi: { campo: 'relacionTransmisorId', valores: [RELACION_OTRO] },
         },
+      ],
+    },
+    {
+      titulo: 'Valor y ubicación',
+      campos: [
         {
           nombre: 'valorAdquisicion',
           etiqueta: 'Valor de adquisición: *',
           tipo: 'moneda',
+          enteros: true,
           requerido: true,
-          placeholder: '15,000.00',
           visibleSi: { campo: 'formaAdquisicionId', distintoDe: ADQUISICION_SIN_PAGO },
         },
         {
@@ -331,6 +343,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
     {
       // Domicilio en México.
       visibleSi: { campo: 'ubicacionInmuebleId', valores: [1] },
+      titulo: 'Domicilio en México',
       campos: [
         {
           nombre: 'calle',
@@ -393,6 +406,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
     {
       // Domicilio en el extranjero.
       visibleSi: { campo: 'ubicacionInmuebleId', valores: [2] },
+      titulo: 'Domicilio en el extranjero',
       campos: [
         {
           nombre: 'calleExt',
@@ -423,7 +437,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
-          placeholder: 'Estados Unidos',
+          placeholder: 'País Ejemplo',
         },
         {
           nombre: 'entidadExt',
@@ -453,6 +467,6 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
       ],
     },
-    { campos: [campoAclaraciones('observaciones')] },
+    { titulo: 'Aclaraciones u observaciones', campos: [campoAclaraciones('observaciones')] },
   ],
 };

@@ -1,4 +1,10 @@
-import { ConfigSeccion, SUBTITULO_PATRIMONIAL, textoPorTipo, todosLosCampos } from './tipos';
+import {
+  ConfigSeccion,
+  SUBTITULO_PATRIMONIAL,
+  cumpleCondicion,
+  textoPorTipo,
+  todosLosCampos,
+} from './tipos';
 
 describe('tipos de sección', () => {
   it('textoPorTipo prefiere el del tipo y cae al valor por omisión', () => {
@@ -40,5 +46,15 @@ describe('tipos de sección', () => {
       { campo: 'tipo', valores: [1] },
       { campo: 'otro', valores: ['a'] },
     ]);
+  });
+
+  it('positivo: un monto vacío o en 0 no cuenta como ingreso', () => {
+    const cond = { campo: 'monto', positivo: true };
+    expect(cumpleCondicion(cond, { monto: '' })).toBe(false);
+    expect(cumpleCondicion(cond, { monto: null })).toBe(false);
+    expect(cumpleCondicion(cond, { monto: '0' })).toBe(false);
+    expect(cumpleCondicion(cond, { monto: '0.00' })).toBe(false);
+    expect(cumpleCondicion(cond, { monto: '0.01' })).toBe(true);
+    expect(cumpleCondicion(cond, { monto: '1,250.00' })).toBe(true);
   });
 });

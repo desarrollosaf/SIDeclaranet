@@ -131,7 +131,7 @@ export function gruposDomicilio(
           tipo: 'texto' as const,
           requerido: true,
           maxLength: 255,
-          placeholder: 'Estados Unidos',
+          placeholder: 'País Ejemplo',
         },
         {
           nombre: 'extEstado',

@@ -5,7 +5,11 @@ import { Fecha } from '../../../shared/fecha/fecha';
 import { Icono } from '../../../shared/icono/icono';
 import { Mayusculas } from '../../../shared/mayusculas/mayusculas';
 import { SearchableSelect } from '../../../shared/searchable-select/searchable-select';
-import { SoloNumeros, patronSoloDigitos } from '../../../shared/solo-numeros/solo-numeros';
+import {
+  ModoSoloNumeros,
+  SoloNumeros,
+  patronSoloDigitos,
+} from '../../../shared/solo-numeros/solo-numeros';
 import { CampoSeccion } from '../secciones';
 import { BloqueCampos } from './formulario-dinamico';
 import { opcionesDeCampo, textoOpcionRadio } from './formulario-seccion';
@@ -40,6 +44,15 @@ export class CamposFormulario {
   >(null);
   /** Prefijo de los ids (evita choques si hay dos formularios en pantalla). */
   readonly prefijo = input('campo');
+  /** Cada bloque va en su propia tarjeta con su título (formulario de sección única). */
+  readonly tarjetas = input(false);
+  /** Montos en una columna a la derecha con «$» (hoja de ingresos del viejo). */
+  readonly montosEnColumna = input(false);
+
+  /** La hoja de montos solo aplica a bloques con montos; los demás (p. ej. fechas) van en rejilla normal. */
+  protected conMontos(campos: readonly CampoSeccion[]): boolean {
+    return campos.some((c) => c.tipo === 'moneda' || c.tipo === 'calculado');
+  }
 
   /** Nombre del primer campo fijo: ahí se muestra, una sola vez, la leyenda del padrón. */
   protected readonly primerFijo = computed(
@@ -95,9 +108,10 @@ export class CamposFormulario {
   protected mensajeError(campo: CampoSeccion): string {
     const errores = this.form().controls[campo.nombre]?.errors;
     if (!errores) return '';
+    // Fecha con texto que no se pudo aplicar: el propio componente ya muestra su aviso.
+    if (errores['fechaEscrita']) return '';
     if (errores['required']) return 'Este campo es obligatorio.';
     if (errores['email']) return 'Captura un correo válido, por ejemplo nombre@dominio.com.';
-    if (errores['moneda']) return 'Captura un monto válido, sin negativos y con hasta 2 decimales.';
     if (errores['pattern']) return campo.mensajePatron ?? 'El formato no es válido.';
     if (errores['rango']) return String(errores['rango']);
     if (errores['maxlength']) return `Máximo ${campo.maxLength} caracteres.`;
@@ -111,6 +125,12 @@ export class CamposFormulario {
 
   protected mayusculas(campo: CampoSeccion): boolean {
     return campo.mayusculas ?? (campo.tipo === 'texto' || campo.tipo === 'textarea');
+  }
+
+  /** `numero` es una cantidad (admite pegar `25,000.00`); los demás numéricos, solo dígitos. */
+  protected modoNumeros(campo: CampoSeccion): ModoSoloNumeros | 'ninguno' {
+    if (campo.tipo === 'numero') return 'entero';
+    return this.soloEnteros(campo) ? 'enteros' : 'ninguno';
   }
 
   /** Teléfono, número o texto cuyo patrón solo admite dígitos (CP de México, extensiones). */

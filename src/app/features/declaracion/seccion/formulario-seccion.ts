@@ -6,17 +6,28 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { formatearMonto, formatearPesos } from '../../../shared/solo-numeros/solo-numeros';
 import { sinEtiquetas } from '../../../shared/utils/validadores';
 import { OpcionCatalogo, RegistroSeccion } from '../../../core/services/secciones.service';
 import { CampoSeccion, condiciones, cumpleCondicion } from '../secciones';
 
 const MONEDA = /^\d+(\.\d{1,2})?$/;
 
-/** Monto en pesos: vacío vale; si no, número ≥ 0 con hasta 2 decimales. */
+/**
+ * Monto en pesos: vacío vale; si no, número ≥ 0 con hasta 2 decimales (las comas de miles se
+ * ignoran). El campo ya no deja capturar otra cosa; esto solo protege valores pegados o viejos.
+ */
 export const monedaValida: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v = c.value;
   if (v === null || v === undefined || v === '') return null;
-  return MONEDA.test(String(v).trim()) ? null : { moneda: true };
+  return MONEDA.test(String(v).trim().replace(/,/g, '')) ? null : { moneda: true };
+};
+
+/** Pesos enteros (con o sin comas de miles); vacío vale. */
+export const pesosValidos: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
+  const v = c.value;
+  if (v === null || v === undefined || v === '') return null;
+  return /^\d+$/.test(String(v).trim().replace(/,/g, '')) ? null : { moneda: true };
 };
 
 /** Entero dentro del rango que da `rango()` (se calcula al validar); vacío vale. */
@@ -57,7 +68,7 @@ export function crearGrupo(campos: CampoSeccion[]): FormGroup {
     }
     if (campo.tipo === 'telefono' && !campo.patron)
       validadores.push(Validators.pattern(/^\d{10}$/));
-    if (campo.tipo === 'moneda') validadores.push(monedaValida);
+    if (campo.tipo === 'moneda') validadores.push(campo.enteros ? pesosValidos : monedaValida);
     if (campo.patron) validadores.push(Validators.pattern(campo.patron));
     if (campo.rango) validadores.push(rangoValido(campo.rango));
     controles[campo.nombre] = new FormControl<unknown>(null, validadores);
@@ -155,7 +166,10 @@ export function recalcularCalculados(
       );
       valor = Number.isFinite(resultado) ? Math.round(resultado * 100) / 100 : null;
     }
-    if (control.value !== valor) control.setValue(valor, { emitEvent: false });
+    // Los calculados son totales en pesos: se muestran como los montos (`25,000.00`).
+    const texto =
+      valor === null ? null : campo.enteros ? formatearPesos(valor) : formatearMonto(valor);
+    if (control.value !== texto) control.setValue(texto, { emitEvent: false });
   }
 }
 

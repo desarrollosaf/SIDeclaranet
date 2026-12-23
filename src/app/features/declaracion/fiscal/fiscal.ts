@@ -9,7 +9,6 @@ import { ToastService } from '../../../core/services/toast.service';
 import { AclaracionSeccion } from '../../../shared/aclaracion-seccion/aclaracion-seccion';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { Icono } from '../../../shared/icono/icono';
-import { Ayuda } from '../../../shared/ayuda/ayuda';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { FileUpload } from '../../../shared/file-upload/file-upload';
 import { abrirPdf } from '../../../shared/utils/descarga';
@@ -24,7 +23,7 @@ export const CLAVE_FISCAL = 'declaracion-fiscal';
 @Component({
   selector: 'app-declaracion-fiscal',
   standalone: true,
-  imports: [AclaracionSeccion, Ayuda, FileUpload, Icono, RouterLink, TablaSkeleton],
+  imports: [AclaracionSeccion, FileUpload, Icono, RouterLink, TablaSkeleton],
   templateUrl: './fiscal.html',
   styleUrls: ['../seccion/seccion.scss', './fiscal.scss'],
 })
@@ -53,6 +52,7 @@ export class Fiscal {
     () => this.estado.resumen()?.aclaracion === 'disponible',
   );
   protected readonly siguiente = computed(() => this.estado.siguiente(CLAVE_FISCAL));
+  protected readonly anterior = computed(() => this.estado.anterior(CLAVE_FISCAL));
   /** Obligado sin acuse guardado ni elegido: falta el PDF. */
   protected readonly faltaArchivo = computed(
     () => this.obligado() === true && !this.archivo() && !this.datos()?.tieneArchivo,
@@ -72,7 +72,8 @@ export class Fiscal {
     this.fiscal.obtener(id).subscribe({
       next: (datos) => {
         this.datos.set(datos);
-        this.obligado.set(datos.requiereCargarEvidencia);
+        // Sin respuesta guardada arranca en «No», como en el sistema anterior.
+        this.obligado.set(datos.requiereCargarEvidencia ?? false);
         this.cargando.set(false);
       },
       error: (err: unknown) => {

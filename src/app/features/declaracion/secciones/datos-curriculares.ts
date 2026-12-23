@@ -1,4 +1,4 @@
-import { AVISO_NO_PUBLICO, ConfigSeccion } from './tipos';
+import { ConfigSeccion } from './tipos';
 
 // Como en el sistema viejo: primaria, secundaria y bachillerato no piden carrera; «cursando» no tiene documento.
 const NIVELES_SIN_CARRERA = [1, 2, 3];
@@ -7,9 +7,14 @@ const ESTATUS_CURSANDO = 1;
 export const DATOS_CURRICULARES: ConfigSeccion = {
   clave: 'datos-curriculares',
   titulo: 'Datos curriculares del declarante',
-  aviso: AVISO_NO_PUBLICO,
   instrucciones:
     'Deberá proporcionar la información correspondiente al nivel máximo de estudios y documento que lo acredite.',
+  leyendas: {
+    agregar: 'Seleccione si desea registrar información de datos curriculares.',
+    ninguno: 'Seleccione si no cuenta con información curricular.',
+    conRegistros:
+      'Seleccione si desea agregar otro registro de datos curriculares; de lo contrario, vaya al siguiente apartado.',
+  },
   ayuda: [
     'Nivel. Deberá elegir alguna de las siguientes opciones: primaria, secundaria, bachillerato, carrera técnica o comercial, licenciatura, especialidad, maestría o doctorado.',
     'Institución educativa. Escribir el nombre de la institución o escuela donde se realizaron los estudios.',
@@ -27,70 +32,80 @@ export const DATOS_CURRICULARES: ConfigSeccion = {
     { campo: 'estatusId', titulo: 'Estatus' },
     { campo: 'documentoId', titulo: 'Documento obtenido' },
   ],
-  campos: [
-    { nombre: 'tituloGrado', etiqueta: 'ÚLTIMO GRADO DE ESTUDIOS', tipo: 'seccionTitulo' },
+  campos: [],
+  grupos: [
     {
-      nombre: 'nivelId',
-      etiqueta: 'Nivel: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'niveles',
+      titulo: 'Último grado de estudios',
+      campos: [
+        {
+          nombre: 'nivelId',
+          etiqueta: 'Nivel: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'niveles',
+        },
+        {
+          nombre: 'institucionEducativa',
+          etiqueta: 'Institución educativa: *',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Institución Ejemplo',
+        },
+        {
+          // Primaria, secundaria y bachillerato no tienen carrera (como el JS del viejo).
+          nombre: 'carreraArea',
+          etiqueta: 'Carrera o área de conocimiento: *',
+          tipo: 'texto',
+          requerido: true,
+          maxLength: 255,
+          placeholder: 'Carrera Ejemplo',
+          visibleSi: { campo: 'nivelId', distintoDe: NIVELES_SIN_CARRERA },
+        },
+        {
+          nombre: 'estatusId',
+          etiqueta: 'Estatus: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'estatus',
+        },
+        {
+          // Cursando (1) todavía no tiene documento ni fecha de obtención.
+          nombre: 'documentoId',
+          etiqueta: 'Documento obtenido: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'documentos',
+          visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
+        },
+        {
+          nombre: 'fechaDocumento',
+          etiqueta: 'Fecha de obtención del documento: *',
+          tipo: 'fecha',
+          requerido: true,
+          visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
+        },
+        {
+          nombre: 'lugarUbicacionId',
+          etiqueta: 'Lugar donde se ubica: *',
+          tipo: 'select',
+          requerido: true,
+          catalogo: 'lugaresUbicacion',
+        },
+      ],
     },
     {
-      nombre: 'institucionEducativa',
-      etiqueta: 'Institución educativa: *',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Universidad Autónoma del Estado de México',
-    },
-    {
-      // Primaria, secundaria y bachillerato no tienen carrera (como el JS del viejo).
-      nombre: 'carreraArea',
-      etiqueta: 'Carrera o área de conocimiento: *',
-      tipo: 'texto',
-      requerido: true,
-      maxLength: 255,
-      placeholder: 'Licenciatura en Derecho',
-      visibleSi: { campo: 'nivelId', distintoDe: NIVELES_SIN_CARRERA },
-    },
-    {
-      nombre: 'estatusId',
-      etiqueta: 'Estatus: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'estatus',
-    },
-    {
-      // Cursando (1) todavía no tiene documento ni fecha de obtención.
-      nombre: 'documentoId',
-      etiqueta: 'Documento obtenido: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'documentos',
-      visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
-    },
-    {
-      nombre: 'fechaDocumento',
-      etiqueta: 'Fecha de obtención del documento: *',
-      tipo: 'fecha',
-      requerido: true,
-      visibleSi: { campo: 'estatusId', distintoDe: [ESTATUS_CURSANDO] },
-    },
-    {
-      nombre: 'lugarUbicacionId',
-      etiqueta: 'Lugar donde se ubica: *',
-      tipo: 'select',
-      requerido: true,
-      catalogo: 'lugaresUbicacion',
-    },
-    {
-      nombre: 'observaciones',
-      etiqueta: 'Aclaraciones / Observaciones:',
-      tipo: 'textarea',
-      maxLength: 1000,
-      ancho: 'completo',
-      privado: true,
+      titulo: 'Aclaraciones u observaciones',
+      campos: [
+        {
+          nombre: 'observaciones',
+          etiqueta: 'Aclaraciones / Observaciones:',
+          tipo: 'textarea',
+          maxLength: 1000,
+          ancho: 'completo',
+          privado: true,
+        },
+      ],
     },
   ],
 };

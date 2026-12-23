@@ -653,6 +653,22 @@ button {
   padding: 28px 24px 40px;
 }
 
+/* Dentro de una declaración (pantallas anchas) la página no se desplaza: el menú de secciones
+   y la sección tienen cada uno su propio scroll, y el pie queda fijo abajo. */
+@media (min-width: 901px) {
+  .scroll--paneles {
+    overflow: hidden;
+
+    .content {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding-bottom: 12px;
+    }
+  }
+}
+
 /* ---------- Pie (solo texto) ---------- */
 .foot {
   flex: none;

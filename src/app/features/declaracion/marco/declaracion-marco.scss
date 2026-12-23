@@ -46,14 +46,15 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Mismo `top` que el padding superior de `.content` en el shell (28px): así el menú
-   queda fijo desde el inicio y no se recorre hacia arriba al desplazar la sección. */
+/* El menú de secciones se desplaza por su cuenta, independiente de la sección. */
 .menu {
-  position: sticky;
-  top: 28px;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 8rem);
+  gap: 0.75rem;
+}
+
+/* Cada apartado del menú es una tarjeta: patrimonial, intereses y acciones. */
+.tarjeta-menu {
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -61,21 +62,125 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Los pasos se desplazan dentro del menú; las acciones quedan siempre a la vista. */
 .menu__pasos {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.grupo__titulo {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--brand-ink);
+}
+
+.grupo__boton {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+
+  &:is(button) {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.grupo__contador {
+  flex: none;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--brand-primary-soft);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.grupo__plegar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success-strong);
+  font-size: 1.1rem;
+
+  app-icono {
+    transform: rotate(180deg);
+  }
+}
+
+.grupo__boton:hover .grupo__plegar {
+  box-shadow: inset 0 0 0 1px var(--success-strong);
+}
+
+.grupo__barra {
+  height: 6px;
+  margin: 0.6rem 0 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.grupo__relleno {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  transition: width 0.25s;
+}
+
+.grupo--completo {
+  .grupo__contador {
+    background: var(--success-soft);
+    color: var(--success-strong);
+  }
+
+  .grupo__relleno {
+    background: var(--success-strong);
+  }
+}
+
+.grupo__plegado {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 0.2rem;
+  font-size: 0.84rem;
+  color: var(--brand-muted);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 .menu__acciones {
   display: flex;
+  flex: none;
   flex-direction: column;
-  gap: 0.3rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
+  gap: 0.4rem;
 }
 
 .menu__accion {
@@ -83,14 +188,19 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--brand-ink);
   cursor: pointer;
+
+  app-icono {
+    font-size: 1.25rem;
+  }
 
   &:hover {
     background: var(--hover);
@@ -106,74 +216,21 @@
     cursor: progress;
   }
 
-  // Estando en Enviar se marca igual que la sección activa del menú.
-  &--activa {
-    background: var(--hover);
+  // Ver y Enviar en rosa suave para que no distraigan del contenido.
+  &--suave {
+    background: var(--brand-primary-soft);
     color: var(--accent-text);
-  }
-}
 
-.avance {
-  margin-bottom: 0.9rem;
-
-  &__texto {
-    margin: 0 0 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--brand-ink);
+    &:hover {
+      background: var(--brand-primary-soft);
+      box-shadow: inset 0 0 0 1px var(--brand-primary);
+    }
   }
 
-  &__barra {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    overflow: hidden;
+  // Estando en Enviar se marca con borde.
+  &--activa {
+    box-shadow: inset 0 0 0 1.5px var(--brand-primary);
   }
-
-  &__relleno {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--brand-primary);
-    transition: width 0.25s;
-  }
-}
-
-.menu__grupo {
-  margin: 0.6rem 0 0.2rem;
-  padding: 0.55rem 0;
-  line-height: 1.35;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--brand-muted);
-}
-
-.menu__grupo-boton {
-  all: unset;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--brand-primary);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-}
-
-.menu__chevron {
-  flex: none;
-  transition: transform 0.15s;
-}
-
-.menu__chevron--abierto {
-  transform: rotate(180deg);
 }
 
 .menu__lista {
@@ -185,10 +242,10 @@
 .menu__item {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.4rem 0.55rem;
+  gap: 0.65rem;
+  padding: 0.45rem 0.55rem;
   border-radius: 10px;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--brand-ink);
   text-decoration: none;
   line-height: 1.3;
@@ -218,15 +275,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--border-strong);
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
   border-radius: 50%;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   color: var(--brand-muted);
 }
 
-.menu__item[data-estado='capturada'] .menu__icono {
+.menu__item[data-estado='capturada'] .menu__icono,
+.menu__item[data-estado='ninguno'] .menu__icono {
   border-color: var(--success-strong);
   background: var(--success-soft);
   color: var(--success-strong);
@@ -249,5 +307,51 @@
 @media (max-width: 900px) {
   .marco__cuerpo {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Las secciones pintan sus propias tarjetas: el contenedor no lleva fondo ni borde.
+.marco__contenido:has(> app-seccion) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Pantallas anchas: menú y sección llenan el alto disponible y cada uno tiene su scroll
+   (el shell deja de desplazar la página dentro de la declaración). */
+@media (min-width: 901px) {
+  :host {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .marco {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .marco__cuerpo {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .menu,
+  .marco__contenido {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  // Un poco de aire para que la sombra de las tarjetas no se corte en el borde del scroll.
+  .menu {
+    padding: 2px 6px 2px 2px;
   }
 }
