@@ -4,13 +4,16 @@ import { mkdtemp, readdir, rm } from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import { ArchivosService } from './archivos.service';
+import type { GeneradorPdfService } from './generador-pdf.service';
 import { PdfCacheService } from './pdf-cache.service';
-import type { PdfService } from './pdf.service';
 
 describe('PdfCacheService', () => {
   const opciones = { formato: 'A4' as const };
   const contenido = Buffer.from('%PDF-1');
-  const pdf = { generar: jest.fn() };
+  const pdf = {
+    generar: jest.fn(),
+    motorActivo: jest.fn().mockReturnValue('chromium'),
+  };
   let tmpDir: string;
   let servicio: PdfCacheService;
 
@@ -21,7 +24,7 @@ describe('PdfCacheService', () => {
     const config = { get: () => tmpDir } as unknown as ConfigService;
     servicio = new PdfCacheService(
       new ArchivosService(config),
-      pdf as unknown as PdfService,
+      pdf as unknown as GeneradorPdfService,
     );
   });
 

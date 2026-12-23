@@ -3,7 +3,8 @@ import { createHash } from 'crypto';
 import { readdir, readFile, unlink } from 'fs/promises';
 import * as path from 'path';
 import { ArchivosService } from './archivos.service';
-import { OpcionesPdf, PdfService } from './pdf.service';
+import { GeneradorPdfService } from './generador-pdf.service';
+import { OpcionesPdf } from './pdf.service';
 
 const SUBCARPETA = 'pdf-cache';
 
@@ -27,7 +28,7 @@ export class PdfCacheService {
 
   constructor(
     private readonly archivos: ArchivosService,
-    private readonly pdf: PdfService,
+    private readonly pdf: GeneradorPdfService,
   ) {}
 
   /**
@@ -67,6 +68,10 @@ export class PdfCacheService {
   private calcularVersion(html: string, opciones: OpcionesPdf): string {
     return createHash('sha256')
       .update(VERSION_MOTOR)
+      .update('\u0000')
+      // El motor activo (chromium/pdfkit) forma parte de la clave: al cambiarlo se
+      // invalidan los PDF guardados, porque el resultado puede diferir.
+      .update(this.pdf.motorActivo())
       .update('\u0000')
       .update(html)
       .update('\u0000')
