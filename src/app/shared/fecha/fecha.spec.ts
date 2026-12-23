@@ -302,7 +302,7 @@ describe('Fecha', () => {
       c.registerOnChange((v) => cambios.push(v));
       pegar('31-02-26');
       salir();
-      expect(error()).toBe('Fecha no válida: usa dd-mm-aa');
+      expect(error()).toBe('Fecha no válida: febrero no tiene día 31');
       expect(campo().getAttribute('aria-invalid')).toBe('true');
       expect(c.valor()).toBe('2026-03-15');
       expect(cambios).toEqual([]);
@@ -432,7 +432,7 @@ describe('Fecha', () => {
       campo.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste' }));
       campo.dispatchEvent(new Event('blur'));
       fixture.detectChanges();
-      expect(control.errors?.['fechaEscrita']).toBe('Fecha no válida: usa dd-mm-aa');
+      expect(control.errors?.['fechaEscrita']).toBe('Fecha no válida: el día 45 no existe');
       expect(el.querySelectorAll('.error-texto').length).toBe(1);
 
       campo.value = '05-11-26';
@@ -449,6 +449,141 @@ describe('Fecha', () => {
       fixture.detectChanges();
       expect((el.querySelector('.btn-calendario') as HTMLButtonElement).disabled).toBe(true);
       expect((el.querySelector('input.entrada') as HTMLInputElement).disabled).toBe(true);
+    });
+  });
+
+  describe('fechas que no existen', () => {
+    it.each([
+      ['32', '3', 'el día 32 no existe'],
+      ['1813', '18-1', 'el mes 13 no existe'],
+      ['3104', '31-0', 'abril no tiene día 31'],
+      ['3002', '30-0', 'febrero no tiene día 30'],
+      ['31-4-', '31-4', 'abril no tiene día 31'],
+      ['0-', '0', 'el día 00 no existe'],
+    ])('no deja escribir «%s»: queda «%s»', (tecleado, queda, motivo) => {
+      const { teclear, campo, error } = crear();
+      teclear(tecleado);
+      expect(campo().value).toBe(queda);
+      expect(campo().selectionStart).toBe(queda.length);
+      expect(error()).toBe(`Fecha no válida: ${motivo}`);
+    });
+
+    it('tras el rechazo ignora los separadores y conserva el aviso; se puede corregir', () => {
+      const { teclear, campo, error, borrar } = crear();
+      teclear('32-/ ');
+      expect(campo().value).toBe('3');
+      expect(error()).toBe('Fecha no válida: el día 32 no existe');
+      teclear('0');
+      expect(campo().value).toBe('30');
+      expect(error()).toBeNull();
+      teclear('9');
+      expect(campo().value).toBe('30-9');
+      teclear('9');
+      borrar();
+      expect(error()).toBeNull();
+    });
+
+    it('29-02-25 se deja escribir y avisa al completar el año', () => {
+      const { teclear, campo, error } = crear();
+      teclear('29022');
+      expect(error()).toBeNull();
+      teclear('5');
+      expect(campo().value).toBe('29-02-25');
+      expect(error()).toBe('Fecha no válida: 2025 no es bisiesto');
+    });
+
+    it('29-02-24 no avisa y se aplica al salir', () => {
+      const { c, teclear, error, salir, campo } = crear();
+      teclear('290224');
+      expect(error()).toBeNull();
+      salir();
+      expect(error()).toBeNull();
+      expect(c.valor()).toBe('2024-02-29');
+      expect(campo().value).toBe('29-02-2024');
+    });
+
+    it('pegar una fecha imposible se acepta y se avisa al salir', () => {
+      const { pegar, campo, error, salir } = crear();
+      pegar('31-04-26');
+      expect(campo().value).toBe('31-04-26');
+      expect(error()).toBeNull();
+      salir();
+      expect(error()).toBe('Fecha no válida: abril no tiene día 31');
+    });
+  });
+
+  describe('texto que no se pudo aplicar', () => {
+    const MENSAJE = 'Fecha no válida: febrero no tiene día 31';
+    /** Campo con «2026-03-15» aplicado y después «31-02-26» sin poder aplicarse. */
+    const montar = () => {
+      const fixture = TestBed.createComponent(Anfitrion);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const control = fixture.componentInstance.control;
+      control.setValue('2026-03-15');
+      fixture.detectChanges();
+      const campo = () => el.querySelector<HTMLInputElement>('input.entrada')!;
+      const clic = (sel: string) => {
+        el.querySelector<HTMLElement>(sel)!.click();
+        fixture.detectChanges();
+      };
+      const error = () => el.querySelector('.error-texto')?.textContent?.trim() ?? null;
+      campo().value = '31-02-26';
+      campo().dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste' }));
+      campo().dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      return { fixture, control, campo, clic, error };
+    };
+
+    it('deja el control inválido y conserva el valor', () => {
+      const { control } = montar();
+      expect(control.errors).toEqual({ fechaEscrita: MENSAJE });
+      expect(control.value).toBe('2026-03-15');
+    });
+
+    it('abrir y cerrar (botón, Escape, clic fuera) no quita el error', () => {
+      const { fixture, control, campo, clic, error } = montar();
+      clic('.btn-calendario');
+      clic('.btn-calendario');
+      clic('.btn-calendario');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      clic('.btn-calendario');
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      fixture.detectChanges();
+      expect(error()).toBe(MENSAJE);
+      expect(campo().value).toBe('31-02-26');
+      expect(control.hasError('fechaEscrita')).toBe(true);
+    });
+
+    it('elegir el mismo día quita el error y repone el texto', () => {
+      const { control, campo, clic, error } = montar();
+      clic('.btn-calendario');
+      clic('button[aria-label="15 de marzo de 2026"]');
+      expect(error()).toBeNull();
+      expect(campo().value).toBe('15-03-2026');
+      expect(control.valid).toBe(true);
+      expect(control.value).toBe('2026-03-15');
+    });
+
+    it('Limpiar quita el error, vacía el campo y el valor', () => {
+      const { control, campo, clic, error } = montar();
+      clic('.btn-calendario');
+      clic('[data-accion="limpiar"]');
+      expect(error()).toBeNull();
+      expect(campo().value).toBe('');
+      expect(control.value).toBeNull();
+      expect(control.hasError('fechaEscrita')).toBe(false);
+    });
+
+    it.each(['2026-03-15', null])('setValue o reset con %s quita el error', (valor) => {
+      const { fixture, control, campo, error } = montar();
+      if (valor) control.setValue(valor);
+      else control.reset();
+      fixture.detectChanges();
+      expect(error()).toBeNull();
+      expect(campo().value).toBe(valor ? '15-03-2026' : '');
+      expect(control.hasError('fechaEscrita')).toBe(false);
     });
   });
 });

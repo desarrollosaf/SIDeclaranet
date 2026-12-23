@@ -1,6 +1,7 @@
 import {
   enmascararFecha,
   formatearFechaEscrita,
+  motivoFechaImposible,
   parsearFechaEscrita,
   parsearRangoEscrito,
 } from './parsear-fecha-escrita';
@@ -147,4 +148,40 @@ describe('formatearFechaEscrita', () => {
     expect(formatearFechaEscrita('2026-08-18')).toBe('18-08-2026');
     expect(formatearFechaEscrita(null)).toBe('');
   });
+});
+
+describe('motivoFechaImposible', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 1, 10, 0, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ['32', 'el día 32 no existe'],
+    ['00', 'el día 00 no existe'],
+    ['18-13', 'el mes 13 no existe'],
+    ['18-00', 'el mes 00 no existe'],
+    ['31-04', 'abril no tiene día 31'],
+    ['30-02', 'febrero no tiene día 30'],
+    ['29-02-25', '2025 no es bisiesto'],
+    ['29-02-2023', '2023 no es bisiesto'],
+    ['18-08-26 - 31-04', 'abril no tiene día 31'],
+    ['18-08-26 - 32', 'el día 32 no existe'],
+  ])('«%s»: %s', (texto, motivo) => {
+    expect(motivoFechaImposible(texto)).toBe(motivo);
+  });
+
+  it.each([
+    '',
+    '3',
+    '31',
+    '31-1',
+    '29-02',
+    '29-02-2',
+    '29-02-24',
+    '29-02-19',
+    '29-02-20',
+    '18-08-26 - ',
+  ])('«%s» todavía puede existir', (texto) => expect(motivoFechaImposible(texto)).toBeNull());
 });

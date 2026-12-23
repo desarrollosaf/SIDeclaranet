@@ -172,3 +172,96 @@ export function enmascararFecha(
   if (abierta) salida += ` - ${dibujar(1)}`;
   return salida;
 }
+
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** Grupos [día, mes, año] de cada fecha de un texto ya enmascarado (una fecha o un periodo). */
+const grupos = (enmascarado: string): string[][] =>
+  enmascarado.split(/\s+-\s*/).map((fecha) => fecha.split('-'));
+
+/** Día o mes que ya no pueden existir; solo juzga grupos completos (2 dígitos). */
+function motivoDiaOMes([d = '', m = '']: string[]): string | null {
+  const dia = d.length === 2 ? Number(d) : null;
+  const mes = m.length === 2 ? Number(m) : null;
+  if (dia !== null && (dia < 1 || dia > 31)) return `el día ${d} no existe`;
+  if (mes === null) return null;
+  if (mes < 1 || mes > 12) return `el mes ${m} no existe`;
+  // 2024 es bisiesto: febrero admite 29 mientras no se sepa el año.
+  if (dia !== null && dia > new Date(2024, mes, 0).getDate()) {
+    return `${MESES[mes - 1]} no tiene día ${dia}`;
+  }
+  return null;
+}
+
+/** 29 de febrero en un año completo no bisiesto («19» y «20» pueden ser el inicio de uno de 4). */
+function motivoBisiesto([d = '', m = '', a = '']: string[]): string | null {
+  if (d !== '29' || m !== '02') return null;
+  if (a.length !== 4 && (a.length !== 2 || a === '19' || a === '20')) return null;
+  const anio = anioCompleto(a);
+  return new Date(anio, 1, 29).getDate() === 29 ? null : `${anio} no es bisiesto`;
+}
+
+/** Primer motivo que da `revisar` en las fechas del texto. */
+const primerMotivo = (texto: string, revisar: (fecha: string[]) => string | null): string | null =>
+  grupos(texto).map(revisar).find(Boolean) ?? null;
+
+/**
+ * Por qué alguna fecha del texto enmascarado (completo o a medias) ya no puede existir,
+ * o null si todavía puede.
+ */
+export function motivoFechaImposible(enmascarado: string): string | null {
+  return primerMotivo(enmascarado, (fecha) => motivoDiaOMes(fecha) ?? motivoBisiesto(fecha));
+}
+
+/** Aviso de fecha imposible que se muestra bajo el campo. */
+export const avisoFechaImposible = (motivo: string): string => `Fecha no válida: ${motivo}`;
+
+/** Lo que se sabe de una pulsación en un campo de fecha, ya enmascarada. */
+export interface Escritura {
+  /** `inputType` del evento. */
+  tipo: string;
+  /** Lo que quedó en el campo antes de enmascarar. */
+  crudo: string;
+  /** El cursor estaba al final. */
+  alFinal: boolean;
+  anterior: string;
+  nuevo: string;
+  /** La pulsación anterior se rechazó y su aviso sigue a la vista. */
+  trasRechazo: boolean;
+}
+
+/**
+ * Decide si se acepta lo tecleado. No se deja escribir un día o mes que no existe; el año no
+ * bisiesto se acepta y solo se avisa. Pegar o editar en medio se acepta (se avisa al salir).
+ * `aviso` null = conservar el que está.
+ */
+export function revisarEscritura(e: Escritura): { aceptar: boolean; aviso: string | null } {
+  const tecleada =
+    e.tipo.startsWith('insert') &&
+    !['insertFromPaste', 'insertFromDrop', 'insertReplacementText'].includes(e.tipo) &&
+    e.alFinal &&
+    e.crudo.length <= e.anterior.length + 1;
+  if (!tecleada) return { aceptar: true, aviso: '' };
+  // Tras un rechazo un separador completaría con cero («32-» quedaría «03-»).
+  if (e.trasRechazo && SEPARADOR.test(e.crudo.slice(-1))) return { aceptar: false, aviso: null };
+
+  const motivo = primerMotivo(e.nuevo, motivoDiaOMes);
+  if (motivo && !primerMotivo(e.anterior, motivoDiaOMes)) {
+    return { aceptar: false, aviso: avisoFechaImposible(motivo) };
+  }
+  const bisiesto = primerMotivo(e.nuevo, motivoBisiesto);
+  return { aceptar: true, aviso: bisiesto ? avisoFechaImposible(bisiesto) : '' };
+}

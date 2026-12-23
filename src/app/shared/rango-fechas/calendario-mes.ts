@@ -1,11 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
+  inject,
   input,
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 
 type Vista = 'dias' | 'meses' | 'anios';
@@ -113,6 +118,9 @@ const capitalizar = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1
   styleUrl: './calendario-mes.scss',
 })
 export class CalendarioMes {
+  private readonly injector = inject(Injector);
+  private readonly listaAnios = viewChild<ElementRef<HTMLElement>>('listaAnios');
+
   readonly titulo = input.required<string>();
   /** Fecha elegida en este calendario («AAAA-MM-DD») o null. */
   readonly seleccion = input<string | null>(null);
@@ -192,6 +200,18 @@ export class CalendarioMes {
 
   protected alternarVista(vista: 'meses' | 'anios'): void {
     this.vista.set(this.vista() === vista ? 'dias' : vista);
+    if (this.vista() === 'anios') {
+      afterNextRender(() => this.centrarAnio(), { injector: this.injector });
+    }
+  }
+
+  /** Desplaza solo la lista de años (no la página) para dejar a la vista el año actual. */
+  private centrarAnio(): void {
+    const lista = this.listaAnios()?.nativeElement;
+    const elegido = lista?.querySelector<HTMLElement>('.sel');
+    if (!lista || !elegido) return;
+    const arriba = elegido.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+    lista.scrollTop += arriba - (lista.clientHeight - elegido.offsetHeight) / 2;
   }
 
   protected mover(n: number): void {

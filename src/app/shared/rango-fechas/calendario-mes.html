@@ -50,7 +50,7 @@
 
   @switch (vista()) {
     @case ('anios') {
-      <div class="rejilla" data-cuerpo="anios">
+      <div #listaAnios class="rejilla rejilla--anios" data-cuerpo="anios">
         @for (a of anios(); track a.anio) {
           <button
             type="button"

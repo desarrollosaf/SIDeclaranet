@@ -24,9 +24,12 @@ import {
 } from '@angular/forms';
 import { CalendarioMes, aIso, hoyIso, largo, partes } from '../rango-fechas/calendario-mes';
 import {
+  avisoFechaImposible,
   enmascararFecha,
   formatearFechaEscrita,
+  motivoFechaImposible,
   parsearFechaEscrita,
+  revisarEscritura,
 } from './parsear-fecha-escrita';
 
 let siguienteId = 0;
@@ -39,6 +42,9 @@ let siguienteId = 0;
  *   se conserva la fecha anterior y se avisa bajo el campo. Mientras se
  *   escribe pone los guiones solos (`180826` → `18-08-26`); también acepta `18/08/2026`,
  *   `18.08.2026`, `18082026` y `2026-08-18` (p. ej. al pegar).
+ * - No deja teclear un día o mes que no existe y dice el motivo; lo pegado se avisa al salir.
+ * - El aviso solo se quita al volver a escribir, elegir un día, «Limpiar» o cuando el
+ *   formulario asigna un valor; abrir y cerrar el calendario no lo quita.
  * - Tocar un día fija la fecha al instante y cierra; «Limpiar» la borra y cierra.
  *   Escape o clic fuera cierran sin cambiar nada (el borrador solo marca el día en el calendario).
  * - Año y mes solo navegan; el día siempre lo elige la persona.
@@ -112,6 +118,8 @@ export class Fecha implements ControlValueAccessor, Validator {
   protected readonly texto = signal('');
   /** Aviso bajo el campo cuando lo escrito no se pudo aplicar. */
   protected readonly errorTexto = signal('');
+  /** Aviso de la última tecla rechazada; mientras siga a la vista se ignoran separadores. */
+  private rechazo = '';
 
   protected readonly textoCampo = computed(() => formatearFechaEscrita(this.valor()));
 
@@ -182,6 +190,9 @@ export class Fecha implements ControlValueAccessor, Validator {
   // --- ControlValueAccessor ---
   writeValue(valor: string | null): void {
     this.valor.set(valor || null);
+    // Aunque el valor sea el mismo, se descarta lo escrito; el formulario revalida después.
+    this.texto.set(formatearFechaEscrita(valor));
+    this.errorTexto.set('');
   }
   registerOnChange(fn: (valor: string | null) => void): void {
     this.alCambiar = fn;
@@ -197,12 +208,26 @@ export class Fecha implements ControlValueAccessor, Validator {
   // --- Escritura a mano ---
   protected alEscribir(evento: Event): void {
     const campo = evento.target as HTMLInputElement;
-    const borrando = ((evento as InputEvent).inputType ?? '').startsWith('delete');
-    const enmascarado = enmascararFecha(campo.value, { borrando });
+    const tipo = (evento as InputEvent).inputType ?? '';
+    const borrando = tipo.startsWith('delete');
+    const nuevo = enmascararFecha(campo.value, { borrando });
+    const anterior = this.texto();
+    const { aceptar, aviso } = revisarEscritura({
+      tipo,
+      crudo: campo.value,
+      alFinal: campo.selectionStart === campo.value.length,
+      anterior,
+      nuevo,
+      trasRechazo: !!this.rechazo && this.errorTexto() === this.rechazo,
+    });
+    const enmascarado = aceptar ? nuevo : anterior;
     campo.value = enmascarado;
     campo.setSelectionRange(enmascarado.length, enmascarado.length);
     this.texto.set(enmascarado);
-    this.ponerErrorTexto('');
+    if (aviso !== null) {
+      this.rechazo = aceptar ? '' : aviso;
+      this.ponerErrorTexto(aviso);
+    }
     // Con el calendario abierto, lo escrito se marca en él al momento.
     if (this.abierto()) {
       const iso = parsearFechaEscrita(enmascarado);
@@ -235,7 +260,8 @@ export class Fecha implements ControlValueAccessor, Validator {
     }
     const iso = parsearFechaEscrita(escrito);
     if (!iso) {
-      this.ponerErrorTexto('Fecha no válida: usa dd-mm-aa');
+      const motivo = motivoFechaImposible(escrito);
+      this.ponerErrorTexto(motivo ? avisoFechaImposible(motivo) : 'Fecha no válida: usa dd-mm-aa');
       return;
     }
     const hoy = hoyIso();
@@ -255,6 +281,9 @@ export class Fecha implements ControlValueAccessor, Validator {
 
   /** Fija la fecha y avisa al formulario, igual que al elegir en el calendario. */
   private fijar(nuevo: string | null): void {
+    // También si es la misma fecha: el texto vuelve a la aplicada.
+    this.texto.set(formatearFechaEscrita(nuevo));
+    this.ponerErrorTexto('');
     this.valor.set(nuevo);
     this.alCambiar(nuevo);
   }
@@ -274,7 +303,6 @@ export class Fecha implements ControlValueAccessor, Validator {
     if (this.inactivo()) return;
     const hoy = hoyIso();
     this.hoy.set(hoy);
-    this.ponerErrorTexto('');
     this.borrador.set(this.valor());
     let mes = this.valor() || hoy;
     if (!this.valor()) {
@@ -324,8 +352,6 @@ export class Fecha implements ControlValueAccessor, Validator {
   /** Borra la fecha de inmediato y cierra; si es requerida, queda inválida al tocarse. */
   protected limpiar(): void {
     this.borrador.set(null);
-    this.texto.set('');
-    this.ponerErrorTexto('');
     this.fijar(null);
     this.cerrar(true);
   }
