@@ -2907,8 +2907,8 @@
                 | PERSONA QUE CAUSA CONFLICTO DE INTERES: {{$item->nombre}} {{$item->primer_apellido}} {{$item->segundo_apellido}}
             @endforeach
         @endif
-        | PRESENTA DECLARACIÓN FISCAL: {{$declaracion->DocumentoSat && $declaracion->DocumentoSat->requiere_cargar_evidencia ? "SI" : "NO"}} ||
-        ACLARACIÓNES: {{$declaracion->fecha_envio_aclaracion  ? "SI || FECHA ENVIO ACLARACIÓN: ".$declaracion->fecha_envio_aclaracion : "NO"}}
+        | PRESENTA DECLARACIÓN FISCAL: {{$declaracion->DocumentoSat && $declaracion->DocumentoSat->requiere_cargar_evidencia ? "SI" : "NO"}} |
+        ACLARACIÓNES: {{$declaracion->fecha_envio_aclaracion  ? "SI || FECHA ENVIO ACLARACIÓN: ".$declaracion->fecha_envio_aclaracion : "NO"}}||
         </strong>
     @endcapture
 
