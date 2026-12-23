@@ -269,7 +269,7 @@ describe('SolicitudService', () => {
       const buffer = Buffer.from('%PDF');
       declaracionPdf.generar.mockResolvedValue(buffer);
       await expect(service.pdf('ok')).resolves.toBe(buffer);
-      expect(declaracionPdf.generar).toHaveBeenCalledWith(5, 77);
+      expect(declaracionPdf.generar).toHaveBeenCalledWith(5, 77, true);
     });
 
     it('lanza 410 si la declaración ya no existe', async () => {

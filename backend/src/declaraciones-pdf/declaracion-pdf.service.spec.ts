@@ -1,8 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
-import { OpcionesPdf, PdfService } from '../documentos/pdf.service';
+import { PdfCacheService } from '../documentos/pdf-cache.service';
+import { OpcionesPdf } from '../documentos/pdf.service';
 import { PlantillasService } from '../documentos/plantillas.service';
 import { Modelo } from './blade/valores';
 import {
+  conservarSangrias,
   DeclaracionPdfService,
   documentoHtml,
   elegirVista,
@@ -35,20 +37,23 @@ describe('encabezado y pie', () => {
     expect(html).toContain('left:16mm;top:10mm;width:270mm');
   });
 
-  it('el pie es "Página X/Y" en helvetica 8 centrado a 282 mm y a 10 mm del margen', () => {
+  it('el pie es "Página X/Y" en helvetica 8, alineado a la izquierda a 762.7 pt', () => {
     const html = pieHtml();
     expect(html).toContain(
       'Página <span class="pageNumber"></span>/<span class="totalPages"></span>',
     );
     expect(html).toContain('font-size:8pt');
-    expect(html).toContain('text-align:center');
-    // 267 mm + 30 mm / 2 = 282 mm.
-    expect(html).toContain('margin:10mm 0 0 267mm;width:30mm');
+    expect(html).toContain('text-align:left');
+    expect(html).toContain('margin:calc(10mm + 0.6pt) 0 0 762.7pt;width:80pt');
   });
 
-  it('la vista previa lleva la marca BORRADOR y la definitiva no', () => {
-    expect(documentoHtml('<p>x</p>', 2026, true)).toContain('BORRADOR');
-    expect(documentoHtml('<p>x</p>', 2026)).not.toContain('BORRADOR');
+  it('conserva como TCPDF los espacios del mismo renglón al inicio de una celda', () => {
+    expect(conservarSangrias('<td colspan="2">  JOYAS </td>')).toBe(
+      '<td colspan="2">&nbsp;&nbsp;JOYAS </td>',
+    );
+    for (const html of ['<td>\n    JOYAS</td>', '<td>  <b>x</b></td>']) {
+      expect(conservarSangrias(html)).toBe(html);
+    }
   });
 
   it('el documento lleva el título con el año', () => {
@@ -60,8 +65,8 @@ describe('encabezado y pie', () => {
 
 describe('DeclaracionPdfService', () => {
   const plantillas = new PlantillasService();
-  const pdf = {
-    generar: jest.fn<Promise<Buffer>, [string, OpcionesPdf]>(),
+  const cache = {
+    generar: jest.fn<Promise<Buffer>, [number, string, OpcionesPdf, boolean]>(),
   };
   const consulta = jest.fn<
     Promise<unknown[]>,
@@ -86,7 +91,7 @@ describe('DeclaracionPdfService', () => {
     servicio = new DeclaracionPdfService(
       cargador as unknown as CargadorEloquent,
       plantillas,
-      pdf as unknown as PdfService,
+      cache as unknown as PdfCacheService,
       declaranet as never,
       principal as never,
     );
@@ -195,14 +200,20 @@ describe('DeclaracionPdfService', () => {
 
   it('genera el PDF A4 horizontal con márgenes 8/40/15/25 y la imagen de encabezado que toca', async () => {
     prepararDeclaracion(1, '32-1');
-    pdf.generar.mockResolvedValue(Buffer.from('%PDF'));
+    cache.generar.mockResolvedValue(Buffer.from('%PDF'));
     expect(await servicio.generar(1, 21)).toEqual(Buffer.from('%PDF'));
-    const [html, opciones] = pdf.generar.mock.calls[0];
+    const [, html, opciones] = cache.generar.mock.calls[0];
+    expect(cache.generar.mock.calls[0][3]).toBe(false);
     expect(html).toContain('<!doctype html>');
     expect(opciones).toMatchObject({
       formato: 'A4',
       horizontal: true,
-      margenes: { top: '40mm', right: '15mm', bottom: '25mm', left: '8mm' },
+      margenes: {
+        top: '40.39mm',
+        right: '15mm',
+        bottom: '25mm',
+        left: '8mm',
+      },
     });
     expect(opciones.pieHtml).toContain('totalPages');
 
@@ -212,7 +223,7 @@ describe('DeclaracionPdfService', () => {
 
     prepararDeclaracion(5, '32-1');
     await servicio.generar(1, 21);
-    expect(pdf.generar.mock.calls[1][1].encabezadoHtml).toContain(
+    expect(cache.generar.mock.calls[1][2].encabezadoHtml).toContain(
       imagen('encabezadoInteresesD.jpg'),
     );
   });

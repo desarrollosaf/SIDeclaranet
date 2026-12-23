@@ -2,7 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { PdfService } from '../documentos/pdf.service';
+import { OpcionesPdf } from '../documentos/pdf.service';
+import { PdfCacheService } from '../documentos/pdf-cache.service';
 import { PlantillasService } from '../documentos/plantillas.service';
 import {
   armarAclaraciones,
@@ -39,26 +40,28 @@ export function encabezadoHtml(imagenUri: string): string {
 }
 
 /**
- * Pie de TCPDF: helvetica 8, "Página X/Y" en una celda de 548 mm que arranca en el
- * margen izquierdo (8 mm), por lo que el centro queda a 282 mm del borde izquierdo;
- * a 15 mm del borde inferior, con la celda de 10 mm de alto centrada.
+ * Pie de TCPDF: helvetica 8, "Página X/Y" alineado a la izquierda a 762.7 pt del borde (el
+ * texto de TCPDF siempre arranca ahí, sin importar cuántos dígitos tenga la página), con la
+ * línea base a 569.8 pt del borde superior.
  */
 export function pieHtml(): string {
-  return `<div style="margin:10mm 0 0 267mm;width:30mm;height:10mm;line-height:10mm;white-space:nowrap;text-align:center;font-family:${FUENTE};font-size:8pt;font-weight:normal;padding:0;">Página <span class="pageNumber"></span>/<span class="totalPages"></span></div>`;
+  return `<div style="margin:calc(10mm + 0.6pt) 0 0 762.7pt;width:80pt;height:10mm;line-height:10mm;white-space:nowrap;text-align:left;font-family:${FUENTE};font-size:8pt;font-weight:normal;padding:0;">Página <span class="pageNumber"></span>/<span class="totalPages"></span></div>`;
 }
 
 /**
- * Marca de agua de la vista previa (declaración sin enviar): `position: fixed` hace que
- * Chromium la repita en cada página del PDF.
+ * TCPDF conserva los espacios entre `<td>` y el valor cuando van en el mismo renglón
+ * (`<td> @if ... {{ valor }} @endif</td>`); Chromium los descarta, así que se fijan.
  */
-export const MARCA_BORRADOR = `<div aria-hidden="true" style="position:fixed;top:45%;left:0;width:100%;text-align:center;transform:rotate(-30deg);font-family:${FUENTE};font-size:110pt;font-weight:bold;color:rgba(150,0,72,0.12);z-index:1000;pointer-events:none;">BORRADOR</div>`;
+export function conservarSangrias(html: string): string {
+  return html.replace(
+    /(<td\b[^>]*>)([ \t]+)(?=[^\s<])/g,
+    (_, celda: string, espacios: string) =>
+      celda + '&nbsp;'.repeat(espacios.length),
+  );
+}
 
-export function documentoHtml(
-  cuerpo: string,
-  anio: number,
-  borrador = false,
-): string {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(`Declaracion patrimonial e intereses ${anio}`)}</title></head><body>${borrador ? MARCA_BORRADOR : ''}${cuerpo}</body></html>`;
+export function documentoHtml(cuerpo: string, anio: number): string {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(`Declaracion patrimonial e intereses ${anio}`)}</title></head><body>${cuerpo}</body></html>`;
 }
 
 @Injectable()
@@ -71,43 +74,44 @@ export class DeclaracionPdfService {
   constructor(
     private readonly cargador: CargadorEloquent,
     private readonly plantillas: PlantillasService,
-    private readonly pdf: PdfService,
+    private readonly cache: PdfCacheService,
     @InjectConnection('declaranet') private readonly declaranet: Sequelize,
     @InjectConnection() private readonly principal: Sequelize,
   ) {}
 
-  /**
-   * PDF de la declaración del servidor (el dueño ya se verificó en el controlador).
-   * `borrador`: vista previa de una declaración sin enviar, con marca de agua.
-   */
+  /** PDF de la declaración del servidor (el dueño ya se verificó en el controlador). */
   async generar(
     servidorId: number,
     declaracionId: number,
-    borrador = false,
+    cachear = false,
   ): Promise<Buffer> {
     const { html, intereses } = await this.generarHtml(
       servidorId,
       declaracionId,
-      borrador,
     );
     const imagen = this.plantillas.imagenBase64(
       intereses ? 'encabezadoInteresesD.jpg' : 'encabezado.jpg',
     );
-    return this.pdf.generar(html, {
+    const opciones: OpcionesPdf = {
       formato: 'A4',
       horizontal: true,
       // SetMargins(8, 40, 15) y SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM = 25).
-      margenes: { top: '40mm', right: '15mm', bottom: '25mm', left: '8mm' },
+      margenes: {
+        top: '40.39mm',
+        right: '15mm',
+        bottom: '25mm',
+        left: '8mm',
+      },
       encabezadoHtml: encabezadoHtml(imagen),
       pieHtml: pieHtml(),
-    });
+    };
+    return this.cache.generar(declaracionId, html, opciones, cachear);
   }
 
   /** HTML completo (sin encabezado ni pie) de la vista que corresponda. */
   async generarHtml(
     servidorId: number,
     declaracionId: number,
-    borrador = false,
   ): Promise<{ html: string; vista: VistaDeclaracion; intereses: boolean }> {
     // El nivel del cargo está en la declaración: se necesita antes de elegir la vista.
     const filas = await this.declaranet.query<{ nivel_cargo: string | null }>(
@@ -167,7 +171,7 @@ export class DeclaracionPdfService {
       sesion: { intereses },
     });
     return {
-      html: documentoHtml(html, new Date().getFullYear(), borrador),
+      html: documentoHtml(conservarSangrias(html), new Date().getFullYear()),
       vista,
       intereses,
     };

@@ -133,6 +133,15 @@ describe('CargadorEloquent', () => {
     expect(d.llamadas).toHaveLength(0);
   });
 
+  it('DatosPareja tiene la relación respuesta (¿Es dependiente económico?)', () => {
+    expect(CATALOGO['DatosPareja'].relaciones['respuesta']).toMatchObject({
+      tipo: 'belongsTo',
+      destino: 'Respuesta',
+      claveLocal: 'respuesta_dependiente_id',
+      claveDestino: 'id',
+    });
+  });
+
   it('cada modelo usa su conexión: mysql2 declara declaranet y sin $connection va a la principal', async () => {
     const principales = Object.entries(CATALOGO)
       .filter(([, m]) => m.conexion === 'principal')
@@ -140,7 +149,6 @@ describe('CargadorEloquent', () => {
       .sort();
     expect(principales).toEqual([
       'Folio',
-      'Respuesta',
       'ServidorPublico',
       'TipoCorreo',
       'TipoMovimientoMCG',
@@ -149,6 +157,8 @@ describe('CargadorEloquent', () => {
       'tipoDireccion',
     ]);
     expect(CATALOGO['Declaracion'].conexion).toBe('declaranet');
+    // Corregida a mano: el viejo lee «Sí»/«No» de declaranet-v2, no «Si» de cddiputados.
+    expect(CATALOGO['Respuesta'].conexion).toBe('declaranet');
 
     const { cargador, p, d } = crear(
       {

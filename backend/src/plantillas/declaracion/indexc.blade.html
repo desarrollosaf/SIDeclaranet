@@ -1,69 +1,87 @@
 <style>
     /*
-     * Adaptación a Chromium del bloque <style> original (TCPDF): los px de TCPDF
-     * equivalen a pt (72 dpi), y se agregan las reglas que TCPDF aplica por omisión
-     * a las tablas (borde fino, celdas alineadas arriba, th heredando la alineación).
+     * Adaptación a Chromium del bloque <style> original (TCPDF). Los px de TCPDF equivalen a pt
+     * (72 dpi). Medidas tomadas del PDF original: sangría de la lista a 62.7 pt, tablas de 717.6 pt a
+     * 67.2 pt, renglón de 10 pt, fila de tabla de 14 pt, y TCPDF parte los renglones con un ancho de
+     * 736.7 pt aunque justifica a 731.2 pt (de ahí el word-spacing negativo).
      */
-    body {
-        font-family: helvetica, Arial, 'Liberation Sans', sans-serif;
-        font-size: 7.7pt;
-        line-height: 1.25;
-        margin: 0;
-    }
-
-    h1 {
-        font-size: 12pt;
-        font-weight: bold;
-    }
-
-    th {
-        font-weight: bold;
-        background-color: #d2d3d5;
-        text-align: inherit;
-    }
-
-    h5 {
-        font-size: 11pt;
-        font-weight: bold;
-        text-align: justify;
-    }
-
-    .texta {
-        font-weight: bold;
-        text-align: justify;
-        color: #960048;
-        font-size: 8pt;
-    }
-
-    span {
-        font-size: 10pt;
-        font-weight: bold;
-        text-align: justify;
-    }
-
-    ol {
-        text-align: justify;
-        font-size: 8pt;
-        padding-left: 8mm;
-    }
-
-    table {
-        border-collapse: collapse;
-    }
-
-    table, td, th {
-        border: 0.57pt solid #000;
-    }
-
-    td, th {
-        vertical-align: top;
-        padding: 2pt;
-        height: 9.6pt;
-    }
-
-    tr {
-        break-inside: avoid;
-    }
+    body { font-family: helvetica, Arial, 'Liberation Sans', sans-serif; font-size: 7.7pt; line-height: 1.25; margin: 0; font-kerning: none; font-variant-ligatures: none; }
+    h1 { font-size: 12pt; font-weight: bold; line-height: 15pt; margin: 0; }
+    /* Separados en margin y padding: al empezar página Chromium descarta el margin y conserva el padding. */
+    ol:has(> h1:first-child) { margin-top: 0; }
+    ol > h1:first-child { margin-top: 23.5pt; padding-top: 19.5pt; padding-bottom: 4pt; }
+    ol > h1:first-child:has(+ br + div) { margin-top: 0; padding-top: 44pt; padding-bottom: 0; }
+    div + h1, strong > h1:first-child { margin-top: 19.1pt; }
+    h1:has(hr) { height: 39.7pt; }
+    hr { border: 0; border-top: 0.75pt solid #000; margin: 0; position: relative; top: 24pt; }
+    th { font-weight: bold; background-color: #d2d3d5; }
+    th:not([align]) { text-align: left; }
+    h5 { font-size: 11pt; font-weight: bold; text-align: justify; }
+    .texta { font-weight: bold; text-align: justify; color: #960048; font-size: 8pt; }
+    span { font-size: 10pt; font-weight: bold; text-align: justify; line-height: 12.5pt; }
+    ol { text-align: justify; font-size: 8pt; line-height: 10pt; word-spacing: -0.09pt; margin: 0; padding: 0 6.3pt 0 41pt; }
+    ol:first-of-type { margin-top: 19.5pt; }
+    li { orphans: 1; widows: 1; font-size: 10pt; font-weight: bold; line-height: 12.5pt; text-indent: 5.56pt; margin-bottom: 7.2pt; }
+    li.s0 { text-indent: 0; }
+    li.s1 { text-indent: 2.8pt; }
+    li.s1j { text-indent: 4.7pt; }
+    /*
+     * TCPDF conserva el espacio entre <li> y el título: un salto de línea en la plantilla anterior son 5.56 pt,
+     * un espacio (s1) 2.8 pt (s1j: estirado al justificar) y ninguno (s0) 0. El Folio va a 5.56 pt; la continuación, a 0.
+     */
+    li > * { text-indent: 0; }
+    li > strong { margin-left: 5.56pt; }
+    li + br, br:has(+ table) { display: none; }
+    ol + ol { margin-top: 23.4pt; }
+    td, th { word-spacing: 0; }
+    table + li { margin-top: 13pt; }
+    div[align="justify"] { margin-top: 9.2pt; text-indent: 4.45pt; }
+    ol > span + br + div[align="justify"] { text-indent: 6.4pt; }
+    /*
+     * TCPDF dibuja cada fila con su propio ancho: width="N%" es N% de 725 pt, y la celda sin width toma
+     * una parte igual del ancho de la cuadrícula (--g: 725 pt, o 717.75 pt si la primera fila trae width="33%").
+     * Por eso cada fila es su propia tabla; el borde superior de la primera fila no ocupa espacio.
+     */
+    table { --g: 725pt; display: block; margin-left: 3.75pt; border: 0; }
+    table:has(> tbody > tr:first-child > [width="33%"]) { --g: 717.75pt; }
+    tbody { display: block; }
+    tr { display: table; border-collapse: separate; border-spacing: 0; border-left: 0.75pt solid #000; break-inside: avoid; }
+    tbody > tr:first-child { border-top: 0.75pt solid #000; margin-top: -0.75pt; }
+    tbody > tr + tr { box-shadow: 0 -0.75pt 0 #000; }
+    table:has(+ table) { margin-bottom: 0; }
+    td, th { box-sizing: border-box; border: 0; border-right: 0.75pt solid #000; border-bottom: 0.75pt solid #000; vertical-align: top; padding: 2pt 2pt 1.25pt 2pt; height: calc(1lh + 4pt); width: calc(var(--g) / 3); }
+    td[colspan="2"], th[colspan="2"] { width: calc(var(--g) * 2 / 3); }
+    td[colspan="3"], th[colspan="3"] { width: var(--g); }
+    th[colspan="2"]:not([width]) { width: 616.25pt; }
+    th[colspan="2"]:not([width]) + td:not([width]) { width: 108.75pt; }
+    th[width="33%"], td[width="33%"] { width: 239.25pt; }
+    th[width="66%"], td[width="66%"] { width: 478.5pt; }
+    th[width="85%"], td[width="85%"] { width: 616.25pt; }
+    th[width="15%"], td[width="15%"] { width: 108.75pt; }
+    th[width="45%"], td[width="45%"] { width: 326.25pt; }
+    th[width="55%"], td[width="55%"] { width: 398.75pt; }
+    th[width="99%"], td[width="99%"] { width: 717.75pt; }
+    table[border="0"] tr, table[border="0"] td { border: 0; }
+    table[border="0"][align="right"] { font-size: 8pt; margin-top: 18pt; }
+    table[border="0"][align="right"] td { width: 764.1pt; text-align: right; font-weight: normal; }
+    table[border="0"][align="right"] td strong { margin-left: 6.9pt; }
+    .centrado { display: block; text-align: center; margin-left: 39.6pt; }
+    th[align="center"][width="99%"] { padding-right: 8.6pt; }
+    th[align="center"][colspan="3"] { padding-right: 1.6pt; }
+    /* Hueco antes de la tabla: si la página se corta entre el Folio y ella, TCPDF lo deja al inicio de la siguiente. */
+    li:has(+ br + table), li:has(+ br + br + table) { margin-bottom: -2.75pt; }
+    li + br + table, li + br + br + table { padding-top: 9.7pt; }
+    /*
+     * Cortes de página como TCPDF: la primera fila y las de varios renglones se parten entre páginas;
+     * las demás, de un renglón, pasan completas a la siguiente (con un poco de holgura).
+     */
+    tr { break-inside: auto; orphans: 1; widows: 1; }
+    tbody > tr:not(:first-child):not(:has(br)) { break-inside: avoid; border-bottom: 1.5pt solid transparent; margin-bottom: -1.5pt; }
+    /* En TCPDF un </span> sobrante cierra el estilo de la lista: lo que sigue usa la letra del body (7.7 pt). */
+    li.resto ~ :not(li) { font-size: 7.7pt; line-height: 1.25; }
+    li.resto > strong { display: block; font-size: 8pt; line-height: 10pt; margin-top: 9.3pt; }
+    li.resto { margin-bottom: 9.6pt; }
+    li.resto:has(+ br + table), li.resto:has(+ br + br + table) { margin-bottom: 0.1pt; }
 </style>
 
 <body>
@@ -104,7 +122,7 @@
     </div>
 
 
-    @if(!session('intereses'))<br><span style="text-align: center">DECLARACIÓN DE SITUACIÓN PATRIMONIAL</span>@endif
+    @if(!session('intereses'))<br><span class="centrado">DECLARACIÓN DE SITUACIÓN PATRIMONIAL</span>@endif
 </ol>
 @if(!session('intereses'))
 <ol>
@@ -715,14 +733,14 @@
 
 
 
-    <li><span>
+    <li class="resto"><span>
          @if($declaracion->tipo_movimiento_id == 1 || $declaracion->tipo_movimiento_id == 2) 
                 INGRESOS NETOS DEL DECLARANTE, PAREJA Y/O DEPENDIENTES ECONÓMICOS (SITUACIÓN ACTUAL)
             @elseif($declaracion->tipo_movimiento_id == 3)
                 INGRESOS NETOS DEL DECLARANTE, PAREJA Y/O DEPENDIENTES ECONÓMICOS (ENTRE EL 1 DE ENERO AL 31 DE DICIEMBRE DEL AÑO INMEDIATO ANTERIOR)
             @elseif($declaracion->tipo_movimiento_id == 4)
                 INGRESOS NETOS DEL AÑO EN CURSO A LA FECHA DE CONCLUSIÓN DEL EMPLEO, CARGO O COMISIÓN DEL DECLARANTE, PAREJA Y/O DEPENDIENTES ECONÓMICOS
-            @endif</span><br></span><br>
+            @endif</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
     <br>
@@ -992,7 +1010,7 @@
 
 
 
-    <li><span>
+    <li class="s0"><span>
         COMPROBANTE DE DECLARACIÓN FISCAL</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1023,7 +1041,7 @@
 
     @if($declaracion->tipo_movimiento_id != 3 )
 
-        <li><span>
+        <li class="s1"><span>
          ¿TE DESEMPEÑASTE COMO SERVIDOR PÚBLICO EN EL AÑO INMEDIATO ANTERIOR?</span><br>
         <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
         </li>
@@ -1242,7 +1260,7 @@
 </ol>
 <ol>
 
-     <li><span>
+     <li class="s1j"><span>
          PARTICIPACIÓN ECONÓMICA O FINANCIERA EN EMPRESAS, SOCIEDADES Y ASOCIACIONES DEL DECLARANTE, CONCUBINA,
     CONCUBINARIO, FAMILIARES CONSANGUÍNEOS HASTA EL CUARTO GRADO, POR AFINIDAD O CIVIL Y/O DEPENDIENTES ECONÓMICOS (HASTA
     LOS ÚLTIMOS DOS AÑOS)</span><br>
@@ -1332,7 +1350,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          ¿PARTICIPA EN LA TOMA DE DECISIONES DE ALGUNA DE ESTAS INSTITUCIONES? (HASTA LOS ÚLTIMOS DOS AÑOS)</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1409,7 +1427,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          APOYOS O BENEFICIOS PÚBLICOS (HASTA LOS ÚLTIMOS DOS AÑOS)</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1477,7 +1495,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          REPRESENTACIÓN (HASTA LOS ÚLTIMOS DOS AÑOS)</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1561,7 +1579,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          CLIENTES PRINCIPALES</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1669,7 +1687,7 @@
         </table>
     @endif
 
-    <li><span>
+    <li class="s1"><span>
          BENEFICIOS PRIVADOS (HASTA LOS ÚLTIMOS DOS AÑOS)</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1748,7 +1766,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          FIDEICOMISOS (HASTA LOS ÚLTIMOS DOS AÑOS)</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1854,7 +1872,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          DONATIVOS</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -1915,7 +1933,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          INTERESES PERSONALES</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -2014,7 +2032,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          PARTICIPACIONES</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -2093,7 +2111,7 @@
     @endif
 
 
-    <li><span>
+    <li class="s1"><span>
          VIAJES</span><br>
     <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatus !!}</strong>
     </li>
@@ -2226,7 +2244,7 @@
         @foreach ($aclaraciones as $key => $data)
             <!--    1    -->
             @if($key == "DATOS GENERALES")
-                <li><span>
+                <li class="s1"><span>
                      DATOS GENERALES DEL DECLARANTE</span><br>
                 <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {{ $estatusAclaracion }}</strong>
                 </li>

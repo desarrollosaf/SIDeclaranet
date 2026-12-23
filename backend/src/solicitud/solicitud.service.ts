@@ -206,9 +206,11 @@ export class SolicitudService {
     );
     if (!declaracion) throw new GoneException(MENSAJE_ENLACE_CADUCADO);
     this.exigirFechaLimite(declaracion.tipoMovimientoId);
+    // El token solo se emite para una declaración ya enviada, así que se cachea el PDF.
     return this.declaracionPdf.generar(
       datos.servidorPublicoId,
       datos.declaracionId,
+      true,
     );
   }
 

@@ -26,8 +26,8 @@ export const mensajeFechaLimite = (fecha: string) =>
   `Podrá visualizar su declaración a partir del ${textoFechaLimite(fecha)}`;
 
 // PDF de la declaración del propio declarante (siempre se revisa el dueño).
-// Como «Ver declaración» del sistema anterior, también mientras se captura: sale como
-// BORRADOR. Una modificación enviada no se muestra antes de FECHA_LIMITE_MODIFICACION.
+// Como «Ver declaración» del sistema anterior, también mientras se captura (sin marca de
+// agua). Una modificación enviada no se muestra antes de FECHA_LIMITE_MODIFICACION.
 @Controller('declaraciones/:id/pdf')
 @Autenticado()
 export class DeclaracionPdfController {
@@ -57,7 +57,7 @@ export class DeclaracionPdfController {
     const pdf = await this.servicio.generar(
       declaracion.servidorPublicoId,
       declaracion.id,
-      !enviada,
+      enviada,
     );
     return respuestaPdf(pdf, NOMBRE_PDF);
   }

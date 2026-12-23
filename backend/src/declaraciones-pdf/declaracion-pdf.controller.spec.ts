@@ -34,18 +34,18 @@ describe('DeclaracionPdfController', () => {
     acceso.obtenerPropia.mockResolvedValue(enviada());
     const respuesta = await controlador.pdf(8, req);
     expect(acceso.obtenerPropia).toHaveBeenCalledWith(8, 7);
-    expect(servicio.generar).toHaveBeenCalledWith(3, 8, false);
+    expect(servicio.generar).toHaveBeenCalledWith(3, 8, true);
     expect(respuesta.getHeaders().type).toBe('application/pdf');
     expect(respuesta.getHeaders().disposition).toContain('inline');
     expect(respuesta.getHeaders().disposition).toContain('declaracion.pdf');
   });
 
-  it('sin enviar sale como vista previa (BORRADOR)', async () => {
+  it('sin enviar también se muestra, como vista previa', async () => {
     acceso.obtenerPropia.mockResolvedValue(
       enviada({ estatusDeclaracionId: 1, fechaEnvio: null }),
     );
     await controlador.pdf(8, req);
-    expect(servicio.generar).toHaveBeenCalledWith(3, 8, true);
+    expect(servicio.generar).toHaveBeenCalledWith(3, 8, false);
   });
 
   it('modificación enviada antes de la fecha límite: 409 con el texto del sistema anterior', async () => {

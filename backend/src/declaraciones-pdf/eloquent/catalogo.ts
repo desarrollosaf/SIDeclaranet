@@ -52,6 +52,17 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       claveDestino: 'id',
     },
   ],
+  // DatosPareja::respuesta() del viejo (belongsTo Respuesta por respuesta_dependiente_id): la
+  // vista la lee en «¿Es dependiente económico?». El generador no la incluyó.
+  DatosPareja: [
+    {
+      nombre: 'respuesta',
+      tipo: 'belongsTo',
+      destino: 'Respuesta',
+      claveLocal: 'respuesta_dependiente_id',
+      claveDestino: 'id',
+    },
+  ],
   DependienteEconomico: [
     {
       nombre: 'relacionDeclarante',
@@ -104,6 +115,9 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
 
 function aplicar(): Record<string, ModeloMeta> {
   const catalogo = structuredClone(GENERADO);
+  // App\Respuesta no declara conexión: en el viejo lee la base por defecto (declaranet-v2,
+  // «Sí»/«No»), no cddiputados (que tiene «Si» sin acento).
+  catalogo.Respuesta.conexion = 'declaranet';
   for (const [clase, relaciones] of Object.entries(CORRECCIONES)) {
     for (const rel of relaciones) {
       catalogo[clase].relaciones[rel.nombre.toLowerCase()] = rel;
