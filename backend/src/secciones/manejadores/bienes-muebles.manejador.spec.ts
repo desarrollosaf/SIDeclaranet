@@ -14,7 +14,7 @@ const body = {
   descripcionBien: 'sala de piel',
   formaAdquisicionId: 1,
   formaPagoId: 2,
-  valorAdquisicion: '5,000.50',
+  valorAdquisicion: '5,000',
   tipoMonedaId: 101,
   fechaAdquisicion: '2020-01-02',
 };
@@ -65,7 +65,7 @@ describe('BienesMueblesManejador', () => {
         tipoOperacionId: TIPO_OPERACION.AGREGAR,
         nombreTransmisor: 'JUAN PÉREZ',
         descripcionBien: 'SALA DE PIEL',
-        valorAdquisicion: 5000.5,
+        valorAdquisicion: 5000,
       }),
     );
   });

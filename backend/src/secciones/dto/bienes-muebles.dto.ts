@@ -8,13 +8,8 @@ import {
   TIPO_PERSONA_MORAL,
   TITULAR_TERCERO,
 } from './bienes-comunes';
-import {
-  FechaIso,
-  IdCatalogo,
-  Moneda,
-  Opcional,
-  RequeridoSi,
-} from './validadores';
+import { FechaIso, IdCatalogo, Opcional, RequeridoSi } from './validadores';
+import { EnteroMonto } from './personas-comunes.dto';
 
 /** tipo_bien_bienes_muebles.id "otros (especifique)": pide «Especifique» y no la descripción. */
 export const MUEBLE_OTRO = 6;
@@ -138,7 +133,9 @@ export class BienMuebleDto {
   @RequeridoSi(conPago, 'La forma de pago es obligatoria')
   formaPagoId?: number | null;
 
-  @Moneda('El valor de adquisición no es válido')
+  @EnteroMonto(
+    'El valor de adquisición no es válido (solo enteros, sin centavos)',
+  )
   @RequeridoSi(conPago, 'El valor de adquisición es obligatorio')
   valorAdquisicion?: number | null;
 

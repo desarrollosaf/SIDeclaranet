@@ -17,11 +17,11 @@ import {
   FechaIso,
   IdCatalogo,
   MENSAJE_NUM_SERIE,
-  Moneda,
   NUM_SERIE_VEHICULO,
   Opcional,
   RequeridoSi,
 } from './validadores';
+import { EnteroMonto } from './personas-comunes.dto';
 
 /** tipo_vehiculos.id "otros (especifique)". */
 export const VEHICULO_OTRO = 4;
@@ -167,7 +167,9 @@ export class VehiculoDto {
   @RequeridoSi(conPago, 'La forma de pago es obligatoria')
   formaPagoId?: number | null;
 
-  @Moneda('El valor de adquisición no es válido')
+  @EnteroMonto(
+    'El valor de adquisición no es válido (solo enteros, sin centavos)',
+  )
   @RequeridoSi(conPago, 'El valor de adquisición es obligatorio')
   valor?: number | null;
 

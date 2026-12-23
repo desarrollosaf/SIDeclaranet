@@ -3,6 +3,7 @@ import { validate } from 'class-validator';
 import { AdeudoDto } from './adeudos.dto';
 import { BienInmuebleDto } from './bienes-inmuebles.dto';
 import { ClientePrincipalDto } from './clientes-principales.dto';
+import { DonativoDto } from './donativos.dto';
 import { EmpleoDto } from './empleo.dto';
 import { PrestamoComodatoDto } from './prestamo-comodato.dto';
 import { TomaDecisionesDto } from './toma-decisiones.dto';
@@ -29,6 +30,33 @@ async function mensajes<T extends object>(
     .filter((e) => e.property === propiedad)
     .flatMap((e) => Object.values(e.constraints ?? {}));
 }
+
+describe('montos: enteros (columnas INT) frente a centavos (DOUBLE)', () => {
+  it('valor de inmuebles y vehículos rechaza decimales y acepta enteros', async () => {
+    for (const [clase, prop] of [
+      [BienInmuebleDto, 'valorAdquisicion'],
+      [VehiculoDto, 'valor'],
+    ] as [new () => object, string][]) {
+      expect(await mensajes(clase, prop, 1500.5)).not.toEqual([]);
+      expect(await mensajes(clase, prop, '1,500.50')).not.toEqual([]);
+      expect(await mensajes(clase, prop, 1500)).toEqual([]);
+      expect(await mensajes(clase, prop, '1,500')).toEqual([]);
+    }
+  });
+
+  it('el monto del donativo acepta centavos pero no más de 2 decimales', async () => {
+    expect(await mensajes(DonativoDto, 'montoDonativo', 1500.5)).toEqual([]);
+    expect(await mensajes(DonativoDto, 'montoDonativo', '1,500.25')).toEqual(
+      [],
+    );
+    expect(await mensajes(DonativoDto, 'montoDonativo', 1.234)).not.toEqual([]);
+  });
+
+  it('el saldo del adeudo rechaza decimales', async () => {
+    expect(await mensajes(AdeudoDto, 'montoAdeudo', 10.5)).not.toEqual([]);
+    expect(await mensajes(AdeudoDto, 'montoAdeudo', 10)).toEqual([]);
+  });
+});
 
 describe('RFC: una sola regla', () => {
   it('persona física: 10 o 13 caracteres, con Ñ y &', () => {

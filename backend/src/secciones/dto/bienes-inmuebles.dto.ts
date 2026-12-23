@@ -19,10 +19,10 @@ import {
   IdCatalogo,
   MAXIMO_CP_EXTRANJERO,
   MENSAJE_CP_EXTRANJERO,
-  Moneda,
   Opcional,
   RequeridoSi,
 } from './validadores';
+import { EnteroMonto } from './personas-comunes.dto';
 
 /** tipo_inmuebles.id "otros (especifique)" y "terreno" (un terreno no tiene construcción). */
 export const INMUEBLE_OTRO = 9;
@@ -161,7 +161,9 @@ export class BienInmuebleDto {
   )
   relacionTransmisor?: string | null;
 
-  @Moneda('El valor de adquisición no es válido')
+  @EnteroMonto(
+    'El valor de adquisición no es válido (solo enteros, sin centavos)',
+  )
   @RequeridoSi(conPago, 'El valor de adquisición es obligatorio')
   valorAdquisicion?: number | null;
 

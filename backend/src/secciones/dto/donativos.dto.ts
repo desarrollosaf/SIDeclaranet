@@ -1,7 +1,7 @@
 import { IsString, MaxLength } from 'class-validator';
 import { TextoMayusculas } from './transformaciones';
-import { IdCatalogo, Opcional, RequeridoSi } from './validadores';
-import { Entero, MAXIMO_TEXTO } from './intereses-b.comun';
+import { IdCatalogo, Moneda, Opcional, RequeridoSi } from './validadores';
+import { MAXIMO_TEXTO } from './intereses-b.comun';
 
 // Ids fijos del sistema viejo: tipo_titular_donativos 7 «dependiente» y 20 «fundación»;
 // forma_recepcion_donativos 2 «en especie» y 3 «otro».
@@ -58,7 +58,7 @@ export class DonativoDto {
   @MaxLength(MAXIMO_TEXTO)
   especifiqueDonativo?: string | null;
 
-  @Entero('El monto del donativo no es válido (solo enteros, hasta 9 dígitos)')
+  @Moneda('El monto del donativo no es válido (hasta 2 decimales)')
   montoDonativo!: number;
 
   @IdCatalogo('El tipo de moneda es obligatorio')
