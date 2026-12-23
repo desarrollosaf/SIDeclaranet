@@ -6,6 +6,10 @@ import { DocumentoSat } from '../database/models/documento-sat.model';
 import { ApiExternaController } from './api-externa.controller';
 import { ApiExternaService } from './api-externa.service';
 import { TokenServicioGuard } from './token-servicio.guard';
+import { BdPdnService } from './pdn/bd-pdn.service';
+import { OauthService } from './pdn/oauth.service';
+import { PdnController } from './pdn/pdn.controller';
+import { PdnService } from './pdn/pdn.service';
 
 @Module({
   imports: [
@@ -14,7 +18,13 @@ import { TokenServicioGuard } from './token-servicio.guard';
       'declaranet',
     ),
   ],
-  controllers: [ApiExternaController],
-  providers: [ApiExternaService, TokenServicioGuard],
+  controllers: [ApiExternaController, PdnController],
+  providers: [
+    ApiExternaService,
+    TokenServicioGuard,
+    BdPdnService,
+    PdnService,
+    OauthService,
+  ],
 })
 export class ApiExternaModule {}

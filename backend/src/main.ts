@@ -15,7 +15,8 @@ async function bootstrap() {
   // en X-Forwarded-For solo de los proxies indicados (nginx = 1 salto). 0 = sin proxy.
   const saltosProxy = parseInt(process.env.TRUST_PROXY_SALTOS ?? '1', 10);
   app.set('trust proxy', Number.isNaN(saltosProxy) ? 1 : saltosProxy);
-  app.setGlobalPrefix('api');
+  // /oauth/token queda en la raíz, como en Laravel Passport (lo usa la SESNA).
+  app.setGlobalPrefix('api', { exclude: ['oauth/token'] });
   app.use(seguridadMiddleware);
 
   // El front llega por el mismo origen (proxy), así que CORS queda apagado salvo que
