@@ -3696,13 +3696,19 @@ export function armarResultados(v: Variables): void {
         ]),
       );
     } else {
+      // Corrección acordada del fallo heredado: el PHP original dejaba `ninguno_muebles`
+      // sin valor cuando la declaración tenía muebles pero ninguno a nombre del declarante
+      // (no entra al `titular_bien_id == 1` de abajo), y al leerlo después reventaba con 500.
+      // Se inicializa en false antes del bucle, igual que la sección de vehículos: hay bienes
+      // muebles capturados aunque ninguno sea del declarante, así que `ninguno` es false y la
+      // lista va vacía (los de la pareja o dependientes no se envían, como el sistema anterior).
+      v.escribir('ninguno_muebles', false);
       v.escribir('aclaraciones_muebles', null);
       v.escribir('muebles', PhpArray.lista([]));
       for (const [k8, x8] of recorrer(prop(v.leer('title'), 'BienesMuebles'))) {
         void k8;
         v.escribir('mueble', x8);
         if (igual(prop(v.leer('mueble'), 'titular_bien_id'), 1)) {
-          v.escribir('ninguno_muebles', false);
           v.escribir(
             'aclaraciones_muebles',
             concat(
