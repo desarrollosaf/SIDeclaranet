@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHash, timingSafeEqual } from 'crypto';
 import type { Request } from 'express';
+import { OauthService } from './pdn/oauth.service';
 
 /** Largo mínimo del token para que la API se active (evita tokens triviales). */
 export const LARGO_MINIMO_TOKEN = 32;
@@ -15,28 +16,48 @@ export const LARGO_MINIMO_TOKEN = 32;
 const resumen = (texto: string) => createHash('sha256').update(texto).digest();
 
 /**
- * API para otros sistemas (servidores-publicos, SIMCG): exige
- * `Authorization: Bearer <API_SERVICIO_TOKEN>`. Sin token configurado la API queda
- * apagada (nunca abierta). La comparación es en tiempo constante.
+ * API para otros sistemas (servidores-publicos, SIMCG). Acepta dos formas de autenticación,
+ * las dos como en el Declaranet anterior:
+ *  - `Authorization: Bearer <API_SERVICIO_TOKEN>`: token de servicio fijo. Sin él configurado
+ *    esta vía queda apagada (nunca abierta). La comparación es en tiempo constante.
+ *  - `Authorization: Bearer <token OAuth con scope read>`: el que ya usan SIMCG y
+ *    servidores-publicos (grant password en /oauth/token). El viejo protegía get_file con
+ *    `auth:api` + `scope:read`, así que esto conserva su comportamiento sin tocar esos sistemas.
  */
 @Injectable()
 export class TokenServicioGuard implements CanActivate {
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly oauth: OauthService,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const esperado = this.config.get<string>('apiServicio.token') ?? '';
     if (esperado.length < LARGO_MINIMO_TOKEN) {
       throw new ServiceUnavailableException('API no disponible');
     }
     const req = context.switchToHttp().getRequest<Request>();
-    const [esquema, recibido] = (req.headers.authorization ?? '').split(' ');
+    const autorizacion = req.headers.authorization ?? '';
+    const [esquema, recibido] = autorizacion.split(' ');
+
+    // 1) Token de servicio fijo.
     if (
-      esquema !== 'Bearer' ||
-      !recibido ||
-      !timingSafeEqual(resumen(recibido), resumen(esperado))
+      esquema === 'Bearer' &&
+      recibido &&
+      timingSafeEqual(resumen(recibido), resumen(esperado))
     ) {
-      throw new UnauthorizedException('Token no válido');
+      return true;
     }
-    return true;
+
+    // 2) Token OAuth con scope read (SIMCG, servidores-publicos).
+    const token = await this.oauth.validar(autorizacion);
+    if (
+      token &&
+      (token.scopes.includes('read') || token.scopes.includes('*'))
+    ) {
+      return true;
+    }
+
+    throw new UnauthorizedException('Token no válido');
   }
 }
