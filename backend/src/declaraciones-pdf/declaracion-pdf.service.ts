@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
+import { createHash } from 'crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { OpcionesPdf } from '../documentos/pdf.service';
@@ -26,6 +27,12 @@ export const NOMBRE_PDF = 'declaracion.pdf';
 
 const TIPO_MOVIMIENTO_INTERESES = 5;
 const FUENTE = "helvetica, Arial, 'Liberation Sans', sans-serif";
+
+// Súbela cuando cambie algo que afecte el PDF y NO viaje en el sello: el motor del blade,
+// los manejadores, el catálogo eloquent o conservarSangrias. Los cambios de plantilla/
+// estilos SÍ entran solos (el sello incluye el hash de index/indexc.blade.html), y la
+// aclaración, el motor y el año también. Al subirla se invalidan los PDF ya guardados.
+const VERSION_VISTA = '1';
 
 /** Vista del PDF según la versión de la declaración (única regla: versionDeclaracion). */
 export function elegirVista(
@@ -66,10 +73,14 @@ export function documentoHtml(cuerpo: string, anio: number): string {
 
 @Injectable()
 export class DeclaracionPdfService {
+  private readonly logger = new Logger(DeclaracionPdfService.name);
   private readonly compiladas = new Map<
     VistaDeclaracion,
     { nodos: Nodo[]; arboles: Record<string, Arbol> }
   >();
+  // Hash de las plantillas index/indexc.blade.html; se calcula una vez (cambia al reiniciar
+  // tras editar la plantilla), y entra en el sello para invalidar los PDF guardados.
+  private selloPlantillas?: string;
 
   constructor(
     private readonly cargador: CargadorEloquent,
@@ -85,6 +96,17 @@ export class DeclaracionPdfService {
     declaracionId: number,
     cachear = false,
   ): Promise<Buffer> {
+    // Atajo para las enviadas: si el PDF guardado sigue vigente (mismo sello), se sirve sin
+    // rearmar el HTML (que son ~119 consultas). El sello se recalcula con una consulta chica.
+    let sello: string | undefined;
+    if (cachear) {
+      sello = await this.calcularSello(servidorId, declaracionId);
+      if (sello) {
+        const guardado = await this.cache.servirPorSello(declaracionId, sello);
+        if (guardado) return guardado;
+      }
+    }
+
     const { html, intereses } = await this.generarHtml(
       servidorId,
       declaracionId,
@@ -105,7 +127,86 @@ export class DeclaracionPdfService {
       encabezadoHtml: encabezadoHtml(imagen),
       pieHtml: pieHtml(),
     };
-    return this.cache.generar(declaracionId, html, opciones, cachear);
+    return this.cache.generar(declaracionId, html, opciones, cachear, sello);
+  }
+
+  /**
+   * "Sello" barato de una declaración enviada: cambia cuando cambiaría el PDF, sin armar el
+   * HTML. Con una sola consulta a la declaración toma lo que puede variar el contenido y lo
+   * combina con el motor activo, el año y el hash de las plantillas. Incluye `updated_at` de
+   * la declaración, que se mueve al enviar, al enviar una aclaración y también al GUARDAR una
+   * aclaración en borrador (AclaracionesService la "toca"), para que el PDF guardado también
+   * refleje los borradores, como el sistema anterior. Devuelve undefined si la declaración no
+   * existe o no es del servidor (ese caso lo resuelve el camino normal, que lanza NotFound).
+   */
+  private async calcularSello(
+    servidorId: number,
+    declaracionId: number,
+  ): Promise<string | undefined> {
+    const filas = await this.declaranet.query<{
+      nivel_cargo: string | null;
+      fecha_envio: Date | string | null;
+      fecha_envio_aclaracion: Date | string | null;
+      updated_at: Date | string | null;
+    }>(
+      'SELECT nivel_cargo, fecha_envio, fecha_envio_aclaracion, updated_at FROM declaraciones WHERE id = :declaracionId AND servidor_publico_id = :servidorId AND deleted_at IS NULL',
+      { type: QueryTypes.SELECT, replacements: { declaracionId, servidorId } },
+    );
+    const fila = filas[0];
+    if (!fila) return undefined;
+    return createHash('sha256')
+      .update(VERSION_VISTA)
+      .update('\u0000')
+      .update(this.cache.motorActivo())
+      .update('\u0000')
+      .update(this.hashPlantillas())
+      .update('\u0000')
+      .update(String(fila.nivel_cargo ?? ''))
+      .update('\u0000')
+      .update(String(new Date().getFullYear()))
+      .update('\u0000')
+      .update(String(fila.fecha_envio ?? ''))
+      .update('\u0000')
+      .update(String(fila.fecha_envio_aclaracion ?? ''))
+      .update('\u0000')
+      .update(String(fila.updated_at ?? ''))
+      .digest('hex')
+      .slice(0, 32);
+  }
+
+  /** Hash de las dos plantillas del PDF (se calcula una vez; cubre cambios de plantilla). */
+  private hashPlantillas(): string {
+    if (this.selloPlantillas === undefined) {
+      this.selloPlantillas = createHash('sha256')
+        .update(this.plantillas.cargar('declaracion/index.blade'))
+        .update('\u0000')
+        .update(this.plantillas.cargar('declaracion/indexc.blade'))
+        .digest('hex')
+        .slice(0, 16);
+    }
+    return this.selloPlantillas;
+  }
+
+  /**
+   * Arma y guarda el PDF en caché en segundo plano, tras enviar la declaración o una
+   * aclaración. No se debe esperar: el envío no debe tardar ni fallar por esto. Nunca
+   * lanza; si algo falla, el PDF se arma igual en la primera apertura (como hoy). La fila
+   * de GeneradorPdfService/PdfService limita cuántos se dibujan a la vez en un pico.
+   */
+  async precalentarCache(
+    servidorId: number,
+    declaracionId: number,
+  ): Promise<void> {
+    try {
+      await this.generar(servidorId, declaracionId, true);
+      this.logger.log(
+        `PDF de la declaración ${declaracionId} guardado tras el envío`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo pre-generar el PDF de la declaración ${declaracionId}: ${String(error)}`,
+      );
+    }
   }
 
   /** HTML completo (sin encabezado ni pie) de la vista que corresponda. */

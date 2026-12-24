@@ -5,6 +5,7 @@ import type { Aclaracion } from '../database/models/aclaracion.model';
 import type { Declaracion } from '../database/models/declaracion.model';
 import type { DocumentoSatAclaracion } from '../database/models/documento-sat-aclaracion.model';
 import type { PeriodoAclaracion } from '../database/models/periodo-aclaracion.model';
+import type { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import type { ArchivosService } from '../documentos/archivos.service';
 import {
   AclaracionesService,
@@ -41,6 +42,9 @@ describe('AclaracionesService', () => {
     eliminar: jest.fn(),
     descargar: jest.fn(),
   };
+  const pdfDeclaracion = {
+    precalentarCache: jest.fn<Promise<void>, [number, number]>(),
+  };
   let servicio: AclaracionesService;
 
   const declaracion = (extra: Partial<Declaracion> = {}) =>
@@ -75,7 +79,9 @@ describe('AclaracionesService', () => {
       principal as never,
       archivos as unknown as ArchivosService,
       { get: jest.fn().mockReturnValue(10) } as unknown as ConfigService,
+      pdfDeclaracion as unknown as DeclaracionPdfService,
     );
+    pdfDeclaracion.precalentarCache.mockResolvedValue(undefined);
     periodoModel.findOne.mockResolvedValue({ id: 1 });
     aclaracionModel.findAll.mockResolvedValue([]);
     archivos.guardar.mockResolvedValue('documentosat/acl.pdf');
@@ -142,6 +148,23 @@ describe('AclaracionesService', () => {
         observaciones: 'Se vendió',
       }),
     );
+  });
+
+  it('guardar toca updated_at de la declaración para refrescar el PDF guardado', async () => {
+    conRegistros({ vehiculos: [71] });
+    aclaracionModel.findAll.mockResolvedValue([]);
+    aclaracionModel.findOne.mockResolvedValue(null);
+    aclaracionModel.create.mockResolvedValue({ id: 900 });
+    await servicio.guardar(declaracion(), 'vehiculos', 'Se vendió', undefined);
+    const llamadas = declaranet.query.mock.calls as [
+      string,
+      { replacements: Record<string, unknown> },
+    ][];
+    const toque = llamadas.find(([sql]) =>
+      /UPDATE declaraciones SET updated_at/.test(sql),
+    );
+    expect(toque).toBeDefined();
+    expect(toque?.[1].replacements).toMatchObject({ id: 50 });
   });
 
   it('guardar actualiza la existente del primer registro que la tenga', async () => {
@@ -237,6 +260,8 @@ describe('AclaracionesService', () => {
     expect(actualizar).toHaveBeenCalledWith({
       fechaEnvioAclaracion: r.fechaEnvioAclaracion,
     });
+    // La aclaración cambia el PDF: se vuelve a armar y guardar en segundo plano.
+    expect(pdfDeclaracion.precalentarCache).toHaveBeenCalledWith(9, 50);
     await expect(
       servicio.enviar(
         declaracion({ estatusDeclaracionId: 1, fechaEnvio: null }),

@@ -31,6 +31,7 @@ import {
 import { versionDeclaracion } from '../declaracion/version-declaracion';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
+import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import { horaMexico } from './envio.fechas';
 import {
   TABLAS_ENVIO,
@@ -87,6 +88,7 @@ export class EnvioService {
     private readonly servidorModel: typeof ServidorPublico,
     private readonly acceso: DeclaracionAccesoService,
     private readonly config: ConfigService,
+    private readonly pdfDeclaracion: DeclaracionPdfService,
   ) {}
 
   /** Estado de envío y secciones que faltan (vacío si ya se envió). */
@@ -190,6 +192,13 @@ export class EnvioService {
       }
       throw error;
     }
+
+    // Deja el PDF armado y guardado para que las aperturas posteriores sean solo lectura
+    // del archivo. En segundo plano (sin await): el envío ya está hecho y no debe esperar
+    // ni fallar por el PDF; si falla, se arma en la primera apertura, como hoy.
+    void this.pdfDeclaracion
+      .precalentarCache(declaracion.servidorPublicoId, declaracion.id)
+      .catch(() => undefined);
 
     return { mensaje: MENSAJE_ENVIO_EXITOSO, fechaEnvio, horaEnvio };
   }

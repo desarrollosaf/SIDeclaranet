@@ -5,6 +5,7 @@ import { Aclaracion } from '../database/models/aclaracion.model';
 import { DocumentoSatAclaracion } from '../database/models/documento-sat-aclaracion.model';
 import { PeriodoAclaracion } from '../database/models/periodo-aclaracion.model';
 import { DeclaracionModule } from '../declaracion/declaracion.module';
+import { DeclaracionesPdfModule } from '../declaraciones-pdf/declaraciones-pdf.module';
 import { AclaracionesController } from './aclaraciones.controller';
 import { AclaracionesService } from './aclaraciones.service';
 
@@ -12,6 +13,7 @@ import { AclaracionesService } from './aclaraciones.service';
   imports: [
     JwtAuthModule,
     forwardRef(() => DeclaracionModule),
+    forwardRef(() => DeclaracionesPdfModule),
     SequelizeModule.forFeature(
       [Aclaracion, DocumentoSatAclaracion, PeriodoAclaracion],
       'declaranet',

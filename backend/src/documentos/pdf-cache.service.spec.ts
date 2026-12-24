@@ -65,6 +65,12 @@ describe('PdfCacheService', () => {
     expect(archivos[0]).not.toBe(anterior);
   });
 
+  it('tieneGuardado indica si ya hay un PDF para la declaración', async () => {
+    expect(await servicio.tieneGuardado(99)).toBe(false);
+    await servicio.generar(99, '<p>a</p>', opciones, true);
+    expect(await servicio.tieneGuardado(99)).toBe(true);
+  });
+
   it('dos peticiones simultáneas comparten una sola generación', async () => {
     pdf.generar.mockImplementation(
       () => new Promise((ok) => setTimeout(() => ok(contenido), 50)),
@@ -75,5 +81,35 @@ describe('PdfCacheService', () => {
     ]);
     expect(pdf.generar).toHaveBeenCalledTimes(1);
     expect(a).toBe(b);
+  });
+
+  it('motorActivo refleja el del generador', () => {
+    expect(servicio.motorActivo()).toBe('chromium');
+  });
+
+  it('con sello deja el metadato y luego sirve sin volver a generar', async () => {
+    await servicio.generar(5, '<p>a</p>', opciones, true, 'sello-1');
+    expect(pdf.generar).toHaveBeenCalledTimes(1);
+    expect(await readdir(carpeta(5))).toContain('vigente.json');
+
+    // Mismo sello: sirve el archivo guardado sin volver a generar.
+    expect(await servicio.servirPorSello(5, 'sello-1')).toEqual(contenido);
+    expect(pdf.generar).toHaveBeenCalledTimes(1);
+
+    // Sello distinto o sin metadato: null (el llamador rearma el HTML).
+    expect(await servicio.servirPorSello(5, 'otro')).toBeNull();
+    expect(await servicio.servirPorSello(777, 'x')).toBeNull();
+  });
+
+  it('al cambiar el PDF, el sidecar apunta a la versión nueva', async () => {
+    await servicio.generar(6, '<p>a</p>', opciones, true, 'sa');
+    const v1 = await servicio.servirPorSello(6, 'sa');
+    expect(v1).toEqual(contenido);
+    const otro = Buffer.from('%PDF-2');
+    pdf.generar.mockResolvedValue(otro);
+    await servicio.generar(6, '<p>b</p>', opciones, true, 'sb');
+    // El metadato ahora corresponde al nuevo sello y al nuevo archivo.
+    expect(await servicio.servirPorSello(6, 'sb')).toEqual(otro);
+    expect(await servicio.servirPorSello(6, 'sa')).toBeNull();
   });
 });

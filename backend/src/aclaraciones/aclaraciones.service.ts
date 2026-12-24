@@ -25,6 +25,7 @@ import {
   SeccionClave,
 } from '../declaracion/secciones.catalogo';
 import { versionDeclaracion } from '../declaracion/version-declaracion';
+import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import { ArchivosService } from '../documentos/archivos.service';
 import { validarPdf } from '../documentos/validar-pdf';
 import { CARPETA_FISCAL } from '../fiscal/fiscal.service';
@@ -61,6 +62,7 @@ export class AclaracionesService {
     @InjectConnection() private readonly principal: Sequelize,
     private readonly archivos: ArchivosService,
     private readonly config: ConfigService,
+    private readonly pdfDeclaracion: DeclaracionPdfService,
   ) {}
 
   /**
@@ -178,6 +180,15 @@ export class AclaracionesService {
         tieneArchivo = await this.archivos.existe(documento?.ruta);
       }
     }
+    // Un borrador guardado también cambia el PDF: tocamos updated_at de la declaración para
+    // que el "sello" del PDF guardado cambie y la próxima apertura lo rearme (como el sistema
+    // anterior, que lo regenera cada vez). La aclaración enviada ya mueve updated_at al fijar
+    // su fecha de envío.
+    await this.declaranet.query(
+      'UPDATE declaraciones SET updated_at = :ahora WHERE id = :id',
+      { replacements: { ahora, id: declaracion.id }, type: QueryTypes.UPDATE },
+    );
+
     return {
       clave: seccion.clave,
       nombre: seccion.nombre,
@@ -202,6 +213,12 @@ export class AclaracionesService {
     await this.exigirDisponible(declaracion);
     const fechaEnvioAclaracion = hoyMexico();
     await declaracion.update({ fechaEnvioAclaracion });
+    // La aclaración cambia el contenido del PDF: se vuelve a armar y guardar en segundo
+    // plano (sin await) para que la versión vigente quede en caché. Si falla, se arma en
+    // la primera apertura.
+    void this.pdfDeclaracion
+      .precalentarCache(declaracion.servidorPublicoId, declaracion.id)
+      .catch(() => undefined);
     return { fechaEnvioAclaracion };
   }
 

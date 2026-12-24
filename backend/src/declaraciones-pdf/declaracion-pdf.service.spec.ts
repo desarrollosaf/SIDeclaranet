@@ -66,7 +66,12 @@ describe('encabezado y pie', () => {
 describe('DeclaracionPdfService', () => {
   const plantillas = new PlantillasService();
   const cache = {
-    generar: jest.fn<Promise<Buffer>, [number, string, OpcionesPdf, boolean]>(),
+    generar: jest.fn<
+      Promise<Buffer>,
+      [number, string, OpcionesPdf, boolean, string?]
+    >(),
+    servirPorSello: jest.fn<Promise<Buffer | null>, [number, string]>(),
+    motorActivo: jest.fn<'chromium' | 'pdfkit', []>(),
   };
   const consulta = jest.fn<
     Promise<unknown[]>,
@@ -88,6 +93,9 @@ describe('DeclaracionPdfService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    // Por defecto no hay PDF vigente (se arma el HTML); el motor es chromium.
+    cache.servirPorSello.mockResolvedValue(null);
+    cache.motorActivo.mockReturnValue('chromium');
     servicio = new DeclaracionPdfService(
       cargador as unknown as CargadorEloquent,
       plantillas,
@@ -226,6 +234,89 @@ describe('DeclaracionPdfService', () => {
     expect(cache.generar.mock.calls[1][2].encabezadoHtml).toContain(
       imagen('encabezadoInteresesD.jpg'),
     );
+  });
+
+  it('precalentarCache arma el PDF pidiendo que se guarde (cachear=true)', async () => {
+    prepararDeclaracion(1, '32-1');
+    cache.generar.mockResolvedValue(Buffer.from('%PDF'));
+    await servicio.precalentarCache(1, 21);
+    expect(cache.generar).toHaveBeenCalledTimes(1);
+    expect(cache.generar.mock.calls[0][0]).toBe(21);
+    expect(cache.generar.mock.calls[0][3]).toBe(true);
+  });
+
+  it('precalentarCache nunca lanza aunque falle la generación', async () => {
+    prepararDeclaracion(1, '32-1');
+    cache.generar.mockRejectedValue(new Error('chromium caído'));
+    await expect(servicio.precalentarCache(1, 21)).resolves.toBeUndefined();
+  });
+
+  it('en una enviada sirve el PDF guardado por sello SIN rearmar el HTML', async () => {
+    prepararDeclaracion(1, '32-1');
+    cache.servirPorSello.mockResolvedValue(Buffer.from('%PDF-guardado'));
+    const r = await servicio.generar(1, 21, true);
+    expect(r).toEqual(Buffer.from('%PDF-guardado'));
+    // Atajo: no se arma el HTML (no se consulta el cargador) ni se regenera.
+    expect(cargador.buscar).not.toHaveBeenCalled();
+    expect(cache.generar).not.toHaveBeenCalled();
+    expect(cache.servirPorSello.mock.calls[0][0]).toBe(21);
+    expect(typeof cache.servirPorSello.mock.calls[0][1]).toBe('string');
+  });
+
+  it('si el sello no coincide, arma el HTML y guarda el PDF con ese sello', async () => {
+    prepararDeclaracion(1, '32-1');
+    cache.servirPorSello.mockResolvedValue(null);
+    cache.generar.mockResolvedValue(Buffer.from('%PDF'));
+    await servicio.generar(1, 21, true);
+    expect(cargador.buscar).toHaveBeenCalled();
+    expect(cache.generar).toHaveBeenCalledTimes(1);
+    expect(cache.generar.mock.calls[0][3]).toBe(true);
+    expect(typeof cache.generar.mock.calls[0][4]).toBe('string');
+  });
+
+  it('el sello cambia con la aclaración y con el motor del PDF', async () => {
+    // Capturamos el sello que se calcula a partir de la consulta chica (sin armar el HTML:
+    // servirPorSello devuelve algo, así que el atajo corta ahí).
+    const selloDe = async (
+      fila: Record<string, unknown>,
+      motor: 'chromium' | 'pdfkit',
+    ) => {
+      consulta.mockResolvedValue([fila]);
+      cache.motorActivo.mockReturnValue(motor);
+      cache.servirPorSello.mockReset();
+      cache.servirPorSello.mockResolvedValue(Buffer.from('x'));
+      await servicio.generar(1, 21, true);
+      return cache.servirPorSello.mock.calls[0][1];
+    };
+    const fila = {
+      nivel_cargo: '32-1',
+      fecha_envio: '2024-01-03',
+      updated_at: '2024-01-03 10:00:00',
+    };
+    const base = await selloDe(
+      { ...fila, fecha_envio_aclaracion: null },
+      'chromium',
+    );
+    const conAclaracion = await selloDe(
+      { ...fila, fecha_envio_aclaracion: '2024-02-01' },
+      'chromium',
+    );
+    const otroMotor = await selloDe(
+      { ...fila, fecha_envio_aclaracion: null },
+      'pdfkit',
+    );
+    // Un borrador de aclaración mueve updated_at: el sello cambia y el PDF se rearma.
+    const conBorrador = await selloDe(
+      {
+        ...fila,
+        fecha_envio_aclaracion: null,
+        updated_at: '2024-03-01 09:00:00',
+      },
+      'chromium',
+    );
+    expect(conAclaracion).not.toBe(base);
+    expect(otroMotor).not.toBe(base);
+    expect(conBorrador).not.toBe(base);
   });
 
   it('2. el respaldo de aclaraciones solo toma las que no pertenecen a un registro de la tabla del tipo', async () => {

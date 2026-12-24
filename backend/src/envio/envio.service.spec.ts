@@ -8,6 +8,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { DeclaracionAccesoService } from '../declaracion/declaracion-acceso.service';
+import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import {
   MENSAJE_ENVIO_EXITOSO,
   mensajeAntesDeFechaLimite,
@@ -32,6 +33,9 @@ describe('EnvioService', () => {
   };
 
   const acceso = { obtenerPropia: jest.fn(), obtenerEditable: jest.fn() };
+  const pdfDeclaracion = {
+    precalentarCache: jest.fn<Promise<void>, [number, number]>(),
+  };
   const servidorModel = { findByPk: jest.fn() };
   const transaccion = { commit: jest.fn(), rollback: jest.fn() };
   const conexion = {
@@ -64,6 +68,7 @@ describe('EnvioService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    pdfDeclaracion.precalentarCache.mockResolvedValue(undefined);
     fechaLimite = null;
     general = [{ situacion_personal_id: 1 }];
     parejas = [{ id: 1 }];
@@ -99,6 +104,7 @@ describe('EnvioService', () => {
         { provide: getModelToken(ServidorPublico), useValue: servidorModel },
         { provide: DeclaracionAccesoService, useValue: acceso },
         { provide: ConfigService, useValue: config },
+        { provide: DeclaracionPdfService, useValue: pdfDeclaracion },
       ],
     }).compile();
     modulo.useLogger(false);
@@ -315,6 +321,25 @@ describe('EnvioService', () => {
         hora: r.horaEnvio,
       });
       expect(candado[1]?.transaction).toBe(transaccion);
+    });
+
+    it('tras enviar deja el PDF armándose en caché (sin esperar) y no falla si eso falla', async () => {
+      pdfDeclaracion.precalentarCache.mockRejectedValue(new Error('pdf'));
+      const r = await service.enviar(10, 1);
+      expect(r.mensaje).toBe(MENSAJE_ENVIO_EXITOSO);
+      expect(pdfDeclaracion.precalentarCache).toHaveBeenCalledWith(4, 10);
+      expect(pdfDeclaracion.precalentarCache).toHaveBeenCalledTimes(1);
+    });
+
+    it('no arma el PDF si el envío no se concreta', async () => {
+      afectadasCandado = 0;
+      await expect(service.enviar(10, 1)).rejects.toThrow(ConflictException);
+      general = [{ situacion_personal_id: null }];
+      domicilio = [];
+      await expect(service.enviar(10, 1)).rejects.toThrow(
+        UnprocessableEntityException,
+      );
+      expect(pdfDeclaracion.precalentarCache).not.toHaveBeenCalled();
     });
 
     it('0 filas afectadas por el candado: 409 y rollback sin marcar tablas', async () => {
