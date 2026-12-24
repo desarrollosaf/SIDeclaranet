@@ -42,4 +42,8 @@ export default registerAs('database', () => ({
     ),
     idle: enteroPositivo(process.env.DB_POOL_IDLE_MS, POOL_IDLE_MS_DEFECTO),
   },
+  // Registro de cada consulta SQL. Apagado por defecto: las consultas llevan datos
+  // personales y no deben quedar en la bitácora del contenedor en producción. Se puede
+  // encender con DB_LOG=true solo para depurar en local.
+  logQueries: process.env.DB_LOG === 'true',
 }));

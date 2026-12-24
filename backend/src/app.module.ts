@@ -63,6 +63,9 @@ function dialectOptions(config: ConfigService) {
           ...db,
           dialectOptions: dialectOptions(config),
           pool: config.get('database.pool'),
+          logging: config.get<boolean>('database.logQueries')
+            ? console.log
+            : false,
           models: [],
           autoLoadModels: true,
           synchronize: false,
@@ -80,6 +83,9 @@ function dialectOptions(config: ConfigService) {
           ...db,
           dialectOptions: dialectOptions(config),
           pool: config.get('database.pool'),
+          logging: config.get<boolean>('database.logQueries')
+            ? console.log
+            : false,
           models: [],
           autoLoadModels: true,
           synchronize: false,
