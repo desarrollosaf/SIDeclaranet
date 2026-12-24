@@ -44,8 +44,44 @@ export class PdnController {
     private readonly oauth: OauthService,
   ) {}
 
+  /**
+   * Límite de 60 peticiones por minuto por IP (throttle:60,1 del grupo `api` de Laravel, que
+   * cubría tanto /oauth/token como /api/declaraciones). El contador es por IP y se comparte
+   * entre las dos rutas, igual que en el sistema anterior.
+   */
+  private contar(ip: string): {
+    bloqueado: boolean;
+    retryAfter: number;
+    restante: number;
+  } {
+    const ahora = Date.now();
+    const reg = this.intentos.get(ip);
+    const actual =
+      !reg || ahora - reg.inicio >= 60_000 ? { inicio: ahora, n: 0 } : reg;
+    actual.n++;
+    this.intentos.set(ip, actual);
+    return {
+      bloqueado: actual.n > LIMITE_POR_MINUTO,
+      retryAfter: Math.ceil((actual.inicio + 60_000 - ahora) / 1000),
+      restante: Math.max(0, LIMITE_POR_MINUTO - actual.n),
+    };
+  }
+
   @Post('oauth/token')
   async token(@Req() req: Request, @Res() res: Response): Promise<void> {
+    // Mismo límite por IP que /api/declaraciones (grupo `api` de Laravel).
+    const limite = this.contar(req.ip ?? '');
+    res.set('X-RateLimit-Limit', String(LIMITE_POR_MINUTO));
+    res.set('X-RateLimit-Remaining', String(limite.restante));
+    if (limite.bloqueado) {
+      res
+        .status(429)
+        .set('Retry-After', String(limite.retryAfter))
+        .set('Cache-Control', 'no-store')
+        .json({ message: 'Too Many Attempts.' });
+      return;
+    }
+
     const r = await this.oauth.token({
       ...(req.query as object),
       ...((req.body as object) ?? {}),
@@ -64,18 +100,9 @@ export class PdnController {
       res.status(estado).type('application/json').send(cuerpo);
 
     // Límite de 60 peticiones por minuto por IP (antes de la autenticación, como en Laravel).
-    const ahora = Date.now();
-    const clave = req.ip ?? '';
-    const reg = this.intentos.get(clave);
-    const actual =
-      !reg || ahora - reg.inicio >= 60_000 ? { inicio: ahora, n: 0 } : reg;
-    actual.n++;
-    this.intentos.set(clave, actual);
-    if (actual.n > LIMITE_POR_MINUTO) {
-      res.set(
-        'Retry-After',
-        String(Math.ceil((actual.inicio + 60_000 - ahora) / 1000)),
-      );
+    const limite = this.contar(req.ip ?? '');
+    if (limite.bloqueado) {
+      res.set('Retry-After', String(limite.retryAfter));
       if (json)
         return void enviarJson(
           500,
@@ -87,7 +114,7 @@ export class PdnController {
         .send(paginaError(429, 'Too Many Requests'));
     }
     res.set('X-RateLimit-Limit', String(LIMITE_POR_MINUTO));
-    res.set('X-RateLimit-Remaining', String(LIMITE_POR_MINUTO - actual.n));
+    res.set('X-RateLimit-Remaining', String(limite.restante));
 
     // La ruta vieja solo existía por HTTPS (nginx manda X-Forwarded-Proto).
     if (req.protocol !== 'https') {
