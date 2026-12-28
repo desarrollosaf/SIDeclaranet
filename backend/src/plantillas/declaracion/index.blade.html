@@ -4276,7 +4276,7 @@
 @endif
 <ol>
 
-    {{-- Cadena original: se arma una sola vez; la imprime el texto y su base64. --}}
+    {{-- Cadena original: el texto que se imprime al final. --}}
     @capture($cadena)
     <strong>|| {!! $declaracion->tipo_movimiento->valor !!}:@if(!session('intereses')){{$declaracion->id}}@else {{$declaracion->folioIntereses->folio}}-D.INT.@endif |
             FOLIO:@if(!session('intereses')){{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}}@else {{str_pad($declaracion->folioIntereses->folio, 10, "0", STR_PAD_LEFT)}}-D.INT. @endif | RFC:{{$servidor->rfc}}
@@ -4313,13 +4313,14 @@
         </strong>
     @endcapture
 
+    {{-- El código del recuadro es fijo, igual que en el sistema anterior. --}}
     @if ($declaracion->estatus_declaracion->estatus == "Enviada")
         <br><br>
         <br>
         <table width="99%" border="1" cellpadding="2">
             <tbody>
             <tr>
-                <td style="word-break: break-all;"><strong>Cadena Original:</strong><br>{{ base64_encode(texto_plano($cadena)) }}
+                <td style="word-break: break-all;"><strong>Cadena Original:</strong><br>UG9yIGVsIHByZXNlbnRlIHNlIGhhY2UgY29uc3RhciBxdWUgTk9NQlJFICwgcHJlc2Vuw7MgYW50ZSBsYSBDb250cmFsb3LDrWEgZGVsIFBvZGVyIExlZ2lzbGF0aXZvIGRlbCBFc3RhZG8gZGUgTcOpeGljbyB1dGlsaXphbmRvIGVsIERlY2xAcmEgTGVnaXMgTkVULCBkZQphY3VlcmRvIGEgbG9zIGFydMOtY3Vsb3MgMywgZnJhY2Npb25lcyBWIHkgVklJSSwgNywgZnJhY2Npb25lcyBJSSB5IElYLCA5LCBmcmFjY2nDs24gSVgsIDI5LCAzMCwgMzMsIDM0LCBmcmFjY2nDs24gSUksIDM1LCAzNywgMzgsIDM5LCA0MCwgNDQsIDQ1IHkgNDYgZGUgbGEgTGV5IGRlClJlc3BvbnNhYmlsaWRhZGVzIEFkbWluaXN0cmF0aXZhcyBkZWwgRXN0YWRvIGRlIE3DqXhpY28geSBNdW5pY2lwaW9zOyBzdSBEZWNsYXJhY2nDs24gZGUgU2l0dWFjw7NuIFBhdHJpbW9uaWFsIHkgZGUgSW50ZXJlc2VzIHBvciBUSVBPIERFCk1PVklNSUVOVE8uIA==
                 </td>
             </tr>
             </tbody>

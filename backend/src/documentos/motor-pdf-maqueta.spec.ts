@@ -28,6 +28,23 @@ describe('maquetar', () => {
     expect(hoja.cajas).toHaveLength(5);
   });
 
+  it('un colspan mayor que la tabla llega solo hasta su orilla', () => {
+    const [hoja] = armar(
+      '<table><tr><th width="33%">A</th><th width="33%">B</th><th width="33%">C</th></tr><tr><th>FECHA</th><td colspan="32">2024</td></tr></table>',
+    );
+    const orillas = hoja.cajas.map((c) => c.x + c.ancho);
+    const c = hoja.cajas.find((k) => k.y > 120 && k.x > 100);
+    expect(c && c.x + c.ancho).toBeCloseTo(Math.max(...orillas), 3);
+    expect(Math.max(...orillas)).toBeLessThan(PAGINA.ancho - 40);
+  });
+
+  it('la raya que abre un título centrado empieza a media hoja, como en la reducida anterior', () => {
+    const [normal] = armar('<ol><h1 align="center"> <hr></h1></ol>');
+    const [centrada] = armar('<ol><h1 align="center"><hr></h1></ol>');
+    expect(normal.lineas[0].x1).toBeCloseTo(62.71);
+    expect(centrada.lineas[0].x1).toBeCloseTo(424.27);
+  });
+
   it('una celda más larga que la hoja continúa en la siguiente, sin perder texto ni salirse', () => {
     const palabras = Array.from({ length: 4000 }, (_, i) => `p${i}`);
     const hojas = armar(

@@ -63,6 +63,8 @@ const TABLA_DER = 792.05; // hasta aquí llega el 100 % de una tabla
 const RESUMEN_DER = 791.6; // y hasta aquí la línea "Fecha de entrega"
 const CUERPO_BASE = 7.7;
 const RELLENO = 2; // cellpadding
+const COLUMNAS_MAX = 12;
+const RAYA_CORRIDA = 361.56; // la raya de un título centrado empieza a media hoja
 const GRIS_TH = '#d2d3d5';
 
 const interlinea = (cuerpo: number): number => cuerpo * 1.25;
@@ -207,7 +209,7 @@ class Maqueta {
       case 'hr':
         this.exige(this.pendiente);
         this.y += interlinea(12) + 0.5;
-        this.hoja.lineas.push({ x1: TEXTO_X, x2: DERECHA, y: this.y });
+        this.raya(ctx.alineacion === 'C' && !this.trasEspacio);
         this.y += 0.5;
         this.separacion = 0.5;
         return;
@@ -219,6 +221,16 @@ class Maqueta {
       default:
         this.bloques(n.hijos, ctx);
     }
+  }
+
+  // Si un título centrado empieza con la raya (la reducida), TCPDF la corre hasta la orilla de
+  // la hoja; con un espacio antes (la completa) la deja en su lugar.
+  private raya(corrida: boolean): void {
+    this.hoja.lineas.push({
+      x1: TEXTO_X + (corrida ? RAYA_CORRIDA : 0),
+      x2: corrida ? PAGINA.ancho : DERECHA,
+      y: this.y,
+    });
   }
 
   // Hueco antes de un bloque: `linea` cierra lo anterior y `extra` es el margen propio.
@@ -485,12 +497,14 @@ class Maqueta {
       .filter((h) => h.tag === 'tr');
     const deFila = (tr: Nodo) =>
       tr.hijos.filter((h) => h.tag === 'td' || h.tag === 'th');
-    // Un colspan mayor que la tabla (hay uno de 32 en la plantilla) cuenta como toda la fila.
     const span = (c: Nodo) =>
-      Math.min(Math.max(parseInt(c.attrs.colspan ?? '1', 10) || 1, 1), 3);
+      Math.max(parseInt(c.attrs.colspan ?? '1', 10) || 1, 1);
+    // Un colspan que no cabe en la tabla (hay uno de 32 en la plantilla) llega hasta su orilla.
     const columnas = Math.max(
       1,
-      ...trs.map((tr) => deFila(tr).reduce((s, c) => s + span(c), 0)),
+      ...trs
+        .map((tr) => deFila(tr).reduce((s, c) => s + span(c), 0))
+        .filter((s) => s <= COLUMNAS_MAX),
     );
     // Cada celda con ancho propio deja ese ancho a su columna para las filas que siguen.
     const anchos = new Array<number>(columnas).fill(
@@ -500,7 +514,7 @@ class Maqueta {
       let col = 0;
       let x = izquierda;
       return deFila(tr).map((c) => {
-        const cols = span(c);
+        const cols = Math.max(1, Math.min(span(c), columnas - col));
         const pct = /^([\d.]+)%$/.exec(c.attrs.width ?? '');
         if (pct) {
           const w = (completo * parseFloat(pct[1])) / 100 / cols;

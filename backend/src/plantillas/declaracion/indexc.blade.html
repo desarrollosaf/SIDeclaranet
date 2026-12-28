@@ -13,7 +13,7 @@
     ol > h1:first-child:has(+ br + div) { margin-top: 0; padding-top: 44pt; padding-bottom: 0; }
     div + h1, strong > h1:first-child { margin-top: 19.1pt; }
     h1:has(hr) { height: 39.7pt; }
-    hr { border: 0; border-top: 0.75pt solid #000; margin: 0; position: relative; top: 24pt; }
+    hr { border: 0; border-top: 0.75pt solid #000; margin: 0 0 0 361.56pt; position: relative; top: 24pt; }
     th { font-weight: bold; background-color: #d2d3d5; }
     th:not([align]) { text-align: left; }
     h5 { font-size: 11pt; font-weight: bold; text-align: justify; }
@@ -2884,7 +2884,7 @@
 <ol>
 
 
-    {{-- Cadena original: se arma una sola vez; la imprime el texto y su base64. --}}
+    {{-- Cadena original: el texto que se imprime al final (la reducida no lleva el recuadro). --}}
     @capture($cadena)
     <strong>|| {!! $declaracion->tipo_movimiento->valor !!}:@if(!session('intereses')){{$declaracion->id}}@else {{$declaracion->folioIntereses->folio}}-D.INT.@endif | FOLIO:@if(!session('intereses')){{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}}@else {{str_pad($declaracion->folioIntereses->folio, 10, "0", STR_PAD_LEFT)}}-D.INT. @endif | RFC:{{$servidor->rfc}}
         | PRIMER APELLIDO:{{$servidor->primer_apellido}} | SEGUNDO APELLIDO:{{$servidor->segundo_apellido}} | NOMBRE:{{$servidor->nombre}}
@@ -2912,19 +2912,6 @@
         </strong>
     @endcapture
 
-    @if ($declaracion->estatus_declaracion->estatus == "Enviada")
-        <br><br>
-        <br>
-        <table width="99%" border="1" cellpadding="2">
-            <tbody>
-            <tr>
-                <td style="word-break: break-all;"><strong>Cadena Original:</strong><br>{{ base64_encode(texto_plano($cadena)) }}
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-    @endif
 
 
     <h1 align="center">PROTESTO LO NECESARIO</h1><br>
