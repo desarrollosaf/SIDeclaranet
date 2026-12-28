@@ -1,4 +1,5 @@
 import { ConfigSeccion } from './tipos';
+import { UMA } from './uma';
 import {
   MENSAJE_RFC_AMBOS,
   MENSAJE_RFC_FISICA,
@@ -16,8 +17,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
   clave: 'clientes-principales',
   titulo: 'CLIENTES PRINCIPALES',
   subtitulo: 'Hasta los dos últimos años',
-  instrucciones:
-    'En caso de tener alguna empresa, negocio o actividad lucrativa, deberá señalar a sus clientes principales, siempre y cuando el beneficio o ganancia directa al declarante supere mensualmente 250 Unidades de Medida y Actualización (UMA), refiriéndose al valor diario de esta. Para 2024, el valor diario es de $108.57 (ciento ocho pesos 57/100 m.n.), por lo que deberá registrar los beneficios o ganancias directas al declarante, sí es igual o superior a $27,142.50 (veintisiete mil ciento cuarenta y dos pesos 50/100 m.n.).',
+  instrucciones: `En caso de tener alguna empresa, negocio o actividad lucrativa, deberá señalar a sus clientes principales, siempre y cuando el beneficio o ganancia directa al declarante supere mensualmente 250 Unidades de Medida y Actualización (UMA), refiriéndose al valor diario de esta. Para ${UMA.anio}, el valor diario es de ${UMA.diario}, por lo que deberá registrar los beneficios o ganancias directas al declarante, sí es igual o superior a ${UMA.por250}.`,
   aviso: 'Todos los datos de clientes de la pareja o dependientes económicos no serán públicos.',
   // Renglones «Agregar» / «Ninguno» de la lista (texto propio, sin «pulse»).
   leyendas: {
@@ -27,7 +27,7 @@ export const CLIENTES_PRINCIPALES: ConfigSeccion = {
       'Seleccione si desea agregar otro registro de clientes principales; de lo contrario, vaya al siguiente apartado.',
   },
   ayuda: [
-    'En caso de tener alguna empresa, negocio o actividad lucrativa, deberá señalar a sus clientes principales, siempre y cuando el beneficio o ganancia directa al declarante supere mensualmente 250 Unidades de Medida y Actualización (UMA) refiriéndose al valor diario de esta. Para 2023, el valor diario es de $103.74 (ciento tres pesos 74/100 m.n.), por lo que deberá registrar los beneficios o ganancias directas al declarante, sí es igual o superior a $25,935.00 (veinticinco mil novecientos treinta y cinco pesos 00/100 m.n.).',
+    `En caso de tener alguna empresa, negocio o actividad lucrativa, deberá señalar a sus clientes principales, siempre y cuando el beneficio o ganancia directa al declarante supere mensualmente 250 Unidades de Medida y Actualización (UMA) refiriéndose al valor diario de esta. Para ${UMA.anio}, el valor diario es de ${UMA.diario}, por lo que deberá registrar los beneficios o ganancias directas al declarante, sí es igual o superior a ${UMA.por250}.`,
     'Realiza alguna actividad lucrativa independiente al empleo cargo o comisión. Seleccionar sí o no.',
     'Nombre de la empresa o servicio que proporciona. Señalar nombre o razón social completos de la empresa, o en su caso, el servicio que proporciona.',
     'RFC. Proporcionar los doce dígitos del registro federal de contribuyentes de la empresa.',

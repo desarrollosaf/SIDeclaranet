@@ -30,6 +30,17 @@
     }
   }
 
+  &__visor {
+    width: 100%;
+    height: 32rem;
+    border: 1px solid var(--border);
+  }
+
+  &__imagen {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
   .etiqueta {
     margin: 0;
     font-size: 0.78rem;

@@ -191,15 +191,23 @@ describe('BienesInmueblesManejador', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  it('tipo «otros» pide especifique; porcentaje fuera de 1 a 100 es 400', async () => {
+  it('tipo «otros» pide especifique; porcentaje fuera de 0 a 100 es 400', async () => {
     await expect(
       manejador.crear(declaracion, { ...body, tipoInmuebleId: 9 }),
     ).rejects.toBeInstanceOf(BadRequestException);
-    for (const p of [0, 101]) {
+    for (const p of [-1, 101, 250, null]) {
       await expect(
         manejador.crear(declaracion, { ...body, porcentajePropiedad: p }),
       ).rejects.toBeInstanceOf(BadRequestException);
     }
+  });
+
+  it('porcentaje 0 vale (inmueble de la pareja o de un dependiente)', async () => {
+    await manejador.crear(declaracion, { ...body, porcentajePropiedad: 0 });
+    expect(modelo.create).toHaveBeenCalledWith(
+      expect.objectContaining({ porcentajePropiedad: 0 }),
+      expect.anything(),
+    );
   });
 
   it('donación (sin pago) limpia forma de pago, valor y moneda', async () => {

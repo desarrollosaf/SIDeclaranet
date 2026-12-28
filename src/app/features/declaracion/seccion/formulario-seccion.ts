@@ -41,6 +41,16 @@ export const rangoValido =
     return Number.isInteger(n) && n >= min && n <= max ? null : { rango: mensaje };
   };
 
+/** Patrón según el valor de otro campo del mismo formulario; vacío vale. */
+export const patronSegunValido =
+  (segun: NonNullable<CampoSeccion['patronSegun']>): ValidatorFn =>
+  (c: AbstractControl): ValidationErrors | null => {
+    const regla = segun.patrones[Number(c.parent?.get(segun.campo)?.value)];
+    const v = c.value;
+    if (!regla || v === null || v === undefined || v === '') return null;
+    return regla.patron.test(String(v)) ? null : { patronSegun: regla.mensaje };
+  };
+
 /** Campos que tienen control en el formulario (los `fijo` y los encabezados no). */
 export function camposConControl(campos: CampoSeccion[]): CampoSeccion[] {
   return campos.filter((c) => !c.fijo && c.tipo !== 'seccionTitulo');
@@ -71,6 +81,7 @@ export function crearGrupo(campos: CampoSeccion[]): FormGroup {
     if (campo.tipo === 'moneda') validadores.push(campo.enteros ? pesosValidos : monedaValida);
     if (campo.patron) validadores.push(Validators.pattern(campo.patron));
     if (campo.rango) validadores.push(rangoValido(campo.rango));
+    if (campo.patronSegun) validadores.push(patronSegunValido(campo.patronSegun));
     controles[campo.nombre] = new FormControl<unknown>(null, validadores);
   }
   return new FormGroup(controles);

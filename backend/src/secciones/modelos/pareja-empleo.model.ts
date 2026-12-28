@@ -76,8 +76,9 @@ export class ExperienciaLaboralPersona extends Model {
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare respuestaProveedorId: number | null;
 
-  @Column({ type: DataType.BOOLEAN })
-  declare proveedorGobierno: boolean | null;
+  // TINYINT como el sistema viejo: 1 = sí; 2 (alta) o 0 (edición) = no.
+  @Column({ type: DataType.TINYINT })
+  declare proveedorGobierno: number | null;
 
   @Column({ type: DataType.BIGINT.UNSIGNED })
   declare tipoOperacionId: number | null;

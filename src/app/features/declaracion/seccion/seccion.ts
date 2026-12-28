@@ -472,6 +472,7 @@ export class Seccion {
     this.formulario.vaciar();
     this.formulario.rellenar(registro);
     this.formulario.sincronizar();
+    this.formulario.marcarPendientes();
     this.capturaAbierta.set(true);
     this.irAlInicio();
   }

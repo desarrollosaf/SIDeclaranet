@@ -7,12 +7,14 @@ export interface DeclaracionFiscal {
   /** null = todavía no contesta si está obligado. */
   requiereCargarEvidencia: boolean | null;
   tieneArchivo: boolean;
+  /** Adjuntó un acuse, pero el servidor ya no encuentra el archivo. */
+  archivoPerdido: boolean;
 }
 
 /** Tamaño máximo del acuse en PDF (el servidor lo vuelve a revisar con ARCHIVOS_MAX_MB). */
 export const MAX_BYTES_PDF = 5 * 1024 * 1024;
 
-/** Sección «Declaración fiscal»: si está obligado y el acuse del SAT en PDF. */
+/** Sección «Declaración fiscal»: si está obligado y el acuse del SAT (nuevo: PDF). */
 @Injectable({ providedIn: 'root' })
 export class FiscalService {
   private readonly http = inject(HttpClient);

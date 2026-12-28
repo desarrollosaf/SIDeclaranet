@@ -8,6 +8,7 @@ import { SeccionMenu, SeccionesService } from '../../../core/services/secciones.
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
 import { DeclaracionEstado } from '../declaracion-estado';
+import { MENSAJE_RFC_FISICA, MENSAJE_RFC_MORAL } from '../secciones/patrones';
 import { Seccion } from './seccion';
 
 const menu = (clave: string, extra: Partial<SeccionMenu> = {}): SeccionMenu => ({
@@ -952,6 +953,107 @@ describe('Seccion', () => {
         expect(form.controls['remuneracionNeta'].value).toBeNull();
         expect(radios()[1].checked).toBe(true);
       });
+    });
+  });
+
+  describe('registro guardado con datos por corregir', () => {
+    const conDatos = (clave: string, registro: Record<string, unknown>) => {
+      api.obtener.mockReturnValue(
+        of({ clave, editable: true, ninguno: false, registros: [registro], catalogos: {} }),
+      );
+      return crear(clave, true, [menu(clave, { cardinalidad: 'multiple' })]);
+    };
+    const abrir = async (fixture: ReturnType<typeof crear>, registro: Record<string, unknown>) => {
+      await interno(fixture).editar(registro);
+      fixture.detectChanges();
+    };
+    const aviso = (fixture: ReturnType<typeof crear>) =>
+      (fixture.nativeElement as HTMLElement).querySelector('.aviso--advertencia');
+    // Como lo dejó el sistema viejo: completo salvo el RFC.
+    const socio = {
+      id: 1,
+      relacionTransmisoresId: 1,
+      nombreEmpresa: 'ACME',
+      rfcEmpresa: null,
+      porcentaje: 50,
+      tipoParticipacionId: 1,
+      tipoSociedadId: 1,
+      especifiqueSociedad: 'COOPERATIVA',
+      tipoModalidadId: 1,
+      tipoRespuestaId: 2,
+      partUbicacionId: 1,
+      sectorProductivoId: 1,
+    };
+
+    it('marca solo los inválidos, avisa y deja el formulario sin cambios', async () => {
+      const fixture = conDatos('participacion-empresas', socio);
+      await abrir(fixture, socio);
+      const { controls } = interno(fixture).form();
+      const marcados = Object.keys(controls).filter((n) => controls[n].touched);
+      expect(marcados).toEqual(['rfcEmpresa']);
+      expect(controls['rfcEmpresa'].invalid).toBe(true);
+      expect(interno(fixture).form().dirty).toBe(false);
+      expect(aviso(fixture)?.textContent).toContain('datos por corregir');
+      expect(aviso(fixture)?.getAttribute('role')).toBe('status');
+
+      await interno(fixture).cancelarCaptura();
+      fixture.detectChanges();
+      expect(aviso(fixture)).toBeNull();
+    });
+
+    it('viajes: el RFC del tercero se valida según el tipo y el aviso se va al corregir', async () => {
+      const viaje = {
+        id: 1,
+        nombrePariente: 'ANA',
+        primerApellido: 'RUIZ',
+        cumpleanosPariente: '1990-01-01',
+        rfcPariente: 'GOLM850312AB1',
+        tipoResponsableId: 1,
+        tipoTerceroId: 1,
+        nombreTercero: 'JUAN PEREZ',
+        rfcTercero: 'SIC150310QR5',
+        ambitoTerceroId: 3,
+        especifiqueAmbito: 'OTRO',
+        lugarViajeId: 1,
+        motivoViajeId: 1,
+        montoViaje: 100,
+        tipoMonedaId: 101,
+      };
+      const fixture = conDatos('viajes', viaje);
+      await abrir(fixture, viaje);
+      const form = interno(fixture).form();
+      const rfc = form.controls['rfcTercero'];
+      expect(Object.keys(form.controls).filter((n) => form.controls[n].invalid)).toEqual([
+        'rfcTercero',
+      ]);
+      expect(rfc.touched).toBe(true);
+      expect(form.dirty).toBe(false);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.textContent).toContain(MENSAJE_RFC_FISICA);
+      expect(aviso(fixture)).not.toBeNull();
+
+      // Como persona moral el mismo RFC vale.
+      form.controls['tipoTerceroId'].setValue(2);
+      form.controls['razonSocialTercero'].setValue('ACME');
+      fixture.detectChanges();
+      expect(rfc.valid).toBe(true);
+      expect(aviso(fixture)).toBeNull();
+      expect(form.dirty).toBe(false);
+
+      rfc.setValue('GOLM850312AB1');
+      expect(rfc.errors?.['patronSegun']).toBe(MENSAJE_RFC_MORAL);
+      // Sin tipo, cualquiera de los dos formatos.
+      form.controls['tipoTerceroId'].setValue(null);
+      expect(rfc.valid).toBe(true);
+    });
+
+    it('un registro correcto no muestra aviso ni marca campos', async () => {
+      const bueno = { ...socio, rfcEmpresa: 'SIC150310QR5' };
+      const fixture = conDatos('participacion-empresas', bueno);
+      await abrir(fixture, bueno);
+      const controles = Object.values(interno(fixture).form().controls);
+      expect(controles.some((c) => c.invalid || c.touched)).toBe(false);
+      expect(aviso(fixture)).toBeNull();
     });
   });
 });

@@ -240,7 +240,13 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
       puesto: d.puesto ?? null,
       sectorId: d.sectorId ?? null,
       sector: d.sectorId === SECTOR_OTRO ? (d.sector ?? null) : null,
-      proveedorGobierno: d.proveedorGobiernoId === RESPUESTA_SI,
+      // Se guarda 1 = sí, 2 = no, como la captura del sistema viejo.
+      proveedorGobierno:
+        d.proveedorGobiernoId == null
+          ? null
+          : d.proveedorGobiernoId === RESPUESTA_SI
+            ? RESPUESTA_SI
+            : RESPUESTA_NO,
     };
   }
 
@@ -317,11 +323,11 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
         puesto: l?.puesto ?? null,
         sectorId: l?.sectorId ?? null,
         sector: l?.sector ?? null,
-        // La columna es booleana: true = sí (1), false = no (2).
+        // Solo 1 es «sí»; el viejo guardó el «no» como 2 o como 0.
         proveedorGobiernoId:
           l?.proveedorGobierno == null
             ? null
-            : l.proveedorGobierno
+            : Number(l.proveedorGobierno) === RESPUESTA_SI
               ? RESPUESTA_SI
               : RESPUESTA_NO,
       });

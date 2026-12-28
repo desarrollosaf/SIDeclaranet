@@ -44,6 +44,11 @@
             </ul>
           </div>
         }
+        @if (formulario.porCorregir()) {
+          <div class="aviso aviso--advertencia" role="status">
+            Este registro tiene datos por corregir. Revisa los campos con mensaje en rojo.
+          </div>
+        }
         <app-campos-formulario
           [prefijo]="'sub-' + definicion().clave"
           [form]="formulario.form()"

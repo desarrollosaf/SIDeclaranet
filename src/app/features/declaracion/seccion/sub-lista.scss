@@ -19,6 +19,11 @@
   }
 }
 
+.aviso--advertencia {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;

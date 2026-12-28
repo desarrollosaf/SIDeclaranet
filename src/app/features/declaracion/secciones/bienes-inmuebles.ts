@@ -173,6 +173,12 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
           tipo: 'numero',
           requerido: true,
           placeholder: '50',
+          // 0 vale: el inmueble puede ser de la pareja o de un dependiente.
+          rango: () => ({
+            min: 0,
+            max: 100,
+            mensaje: 'El porcentaje de propiedad debe estar entre 0 y 100',
+          }),
         },
         {
           nombre: 'superficieTerreno',

@@ -48,7 +48,11 @@ describe('FiscalService', () => {
       requiereCargarEvidencia: true,
       ruta: 'documentosat/nuevo.pdf',
     });
-    expect(r).toEqual({ requiereCargarEvidencia: true, tieneArchivo: true });
+    expect(r).toEqual({
+      requiereCargarEvidencia: true,
+      tieneArchivo: true,
+      archivoPerdido: false,
+    });
   });
 
   it('obligado sin PDF y sin archivo anterior: 400', async () => {
@@ -98,7 +102,11 @@ describe('FiscalService', () => {
     });
     expect(archivos.guardar).not.toHaveBeenCalled();
     expect(archivos.eliminar).toHaveBeenCalledWith('documentosat/viejo.pdf');
-    expect(r).toEqual({ requiereCargarEvidencia: false, tieneArchivo: false });
+    expect(r).toEqual({
+      requiereCargarEvidencia: false,
+      tieneArchivo: false,
+      archivoPerdido: false,
+    });
   });
 
   it('capturada: sin fila no; no obligado sí; obligado solo si el archivo existe', async () => {
@@ -113,5 +121,39 @@ describe('FiscalService', () => {
     );
     archivos.existe.mockResolvedValueOnce(false);
     expect(await servicio.capturada(4)).toBe(false);
+  });
+
+  it('obtener: distingue el acuse perdido del que nunca se adjuntó', async () => {
+    archivos.existe.mockResolvedValue(false);
+    documentoModel.findOne.mockResolvedValueOnce(
+      fila({ requiereCargarEvidencia: true, ruta: 'documentosat/x.pdf' }),
+    );
+    expect(await servicio.obtener(4)).toEqual({
+      requiereCargarEvidencia: true,
+      tieneArchivo: false,
+      archivoPerdido: true,
+    });
+    documentoModel.findOne.mockResolvedValueOnce(
+      fila({ requiereCargarEvidencia: true, ruta: null }),
+    );
+    expect((await servicio.obtener(4)).archivoPerdido).toBe(false);
+    documentoModel.findOne.mockResolvedValueOnce(
+      fila({ requiereCargarEvidencia: false, ruta: 'documentosat/x.pdf' }),
+    );
+    expect((await servicio.obtener(4)).archivoPerdido).toBe(false);
+  });
+
+  it.each([
+    ['x.pdf', 'inline'],
+    ['x.JPG', 'inline'],
+    ['x.png', 'inline'],
+    ['x.docx', 'attachment'],
+    ['x.doc', 'attachment'],
+    ['x.html', 'attachment'],
+  ])('descargar %s va como %s', async (nombre, disposicion) => {
+    const ruta = `documentosat/${nombre}`;
+    documentoModel.findOne.mockResolvedValue(fila({ ruta }));
+    await servicio.descargar(4);
+    expect(archivos.descargar).toHaveBeenCalledWith(ruta, disposicion);
   });
 });

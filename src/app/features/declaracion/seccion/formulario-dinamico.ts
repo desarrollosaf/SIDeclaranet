@@ -70,6 +70,13 @@ export class FormularioDinamico {
     return bloques;
   });
 
+  private readonly conPendientes = signal(false);
+  /** El registro abierto traía datos por corregir y todavía no quedan bien. */
+  readonly porCorregir = computed(() => {
+    this.valoresActuales(); // la validez del formulario no es una señal
+    return this.conPendientes() && this.form().invalid;
+  });
+
   private rellenando = false;
   private suscripciones: Subscription[] = [];
 
@@ -88,6 +95,7 @@ export class FormularioDinamico {
   /** Construye el formulario de la config actual (opcionalmente relleno con un registro). */
   preparar(registro?: RegistroSeccion | null): void {
     this.cancelar();
+    this.conPendientes.set(false);
     const campos = this.campos();
     const grupo = crearGrupo(campos);
     this.form.set(grupo);
@@ -110,6 +118,10 @@ export class FormularioDinamico {
         this.ctx.soloLectura(),
       ),
     );
+    // Se revalida por si cambió el campo del que depende; sin emitir (ni ciclos ni «dirty»).
+    for (const campo of this.campos().filter((c) => c.patronSegun)) {
+      grupo.controls[campo.nombre]?.updateValueAndValidity({ emitEvent: false });
+    }
     const valores = grupo.getRawValue() as Record<string, unknown>;
     this.valoresActuales.set(valores);
     const config = this.ctx.config();
@@ -143,10 +155,23 @@ export class FormularioDinamico {
     }
   }
 
+  /**
+   * Al abrir un registro guardado (p. ej. del sistema viejo): marca como tocados solo los campos
+   * con error, para que se vean sin esperar a «Guardar». El formulario sigue sin cambios.
+   */
+  marcarPendientes(): boolean {
+    if (this.ctx.soloLectura()) return false;
+    const invalidos = Object.values(this.form().controls).filter((c) => c.invalid);
+    invalidos.forEach((c) => c.markAsTouched());
+    this.conPendientes.set(invalidos.length > 0);
+    return invalidos.length > 0;
+  }
+
   /** Deja el formulario vacío; en una alta (`alta`) pone los `valorInicial` de los campos. */
   vaciar(alta = false): void {
     const grupo = this.form();
     grupo.reset();
+    this.conPendientes.set(false);
     if (alta) this.ponerIniciales(grupo, this.campos());
     this.dependientes.set({});
     this.sincronizar();

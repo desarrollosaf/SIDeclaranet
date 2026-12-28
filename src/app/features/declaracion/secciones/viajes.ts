@@ -2,8 +2,10 @@ import { ConfigSeccion } from './tipos';
 import {
   MENSAJE_RFC_AMBOS,
   MENSAJE_RFC_FISICA,
+  MENSAJE_RFC_MORAL,
   PATRON_RFC_AMBOS,
   PATRON_RFC_FISICA,
+  PATRON_RFC_MORAL,
 } from './patrones';
 
 // tipo_monedas.id del peso mexicano (101).
@@ -180,7 +182,7 @@ export const VIAJES: ConfigSeccion = {
           visibleSi: { campo: 'tipoTerceroId', valores: [2] },
         },
         {
-          // Física 10 o 13 caracteres, moral 12: el servidor valida según el tipo del tercero.
+          // Física 10 o 13 caracteres, moral 12: según el tipo del tercero.
           nombre: 'rfcTercero',
           etiqueta: 'RFC: *',
           tipo: 'texto',
@@ -188,6 +190,13 @@ export const VIAJES: ConfigSeccion = {
           maxLength: 13,
           patron: PATRON_RFC_AMBOS,
           mensajePatron: MENSAJE_RFC_AMBOS,
+          patronSegun: {
+            campo: 'tipoTerceroId',
+            patrones: {
+              1: { patron: PATRON_RFC_FISICA, mensaje: MENSAJE_RFC_FISICA },
+              2: { patron: PATRON_RFC_MORAL, mensaje: MENSAJE_RFC_MORAL },
+            },
+          },
           placeholder: 'GOLM850312AB1 o SIC150310QR5',
           privado: true,
         },

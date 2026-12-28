@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { of } from 'rxjs';
 import { SeccionesService } from '../../../core/services/secciones.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -82,5 +83,31 @@ describe('SubLista', () => {
     fixture.detectChanges();
     expect(confirmacion.confirmar).not.toHaveBeenCalled();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-modal-baja')).not.toBeNull();
+  });
+
+  it('al editar un registro incompleto marca el campo y avisa, sin ensuciar el formulario', () => {
+    const fixture = crear([{ id: 8, empresa: null }]);
+    const interno = fixture.componentInstance as unknown as {
+      editar: (r: object) => void;
+      agregar: () => void;
+      formulario: { form: () => FormGroup };
+    };
+    const aviso = () => (fixture.nativeElement as HTMLElement).querySelector('.aviso--advertencia');
+
+    interno.editar({ id: 8, empresa: null });
+    fixture.detectChanges();
+    const form = interno.formulario.form();
+    expect(form.controls['empresa'].touched).toBe(true);
+    expect(form.dirty).toBe(false);
+    expect(aviso()?.textContent).toContain('datos por corregir');
+
+    form.controls['empresa'].setValue('ACME');
+    fixture.detectChanges();
+    expect(aviso()).toBeNull();
+
+    interno.agregar();
+    fixture.detectChanges();
+    expect(aviso()).toBeNull();
+    expect(interno.formulario.form().controls['empresa'].touched).toBe(false);
   });
 });

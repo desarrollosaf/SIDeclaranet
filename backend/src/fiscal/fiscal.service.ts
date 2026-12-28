@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 import type { ArchivoSubido } from '../common/archivo-subido';
 import { DocumentoSat } from '../database/models/documento-sat.model';
 import { ArchivosService } from '../documentos/archivos.service';
+import { contentTypeDe } from '../documentos/respuestas';
 import { validarPdf } from '../documentos/validar-pdf';
 
 // Misma subcarpeta que el sistema anterior (storage/app/documentosat): los archivos
@@ -16,10 +17,20 @@ import { validarPdf } from '../documentos/validar-pdf';
 export const CARPETA_FISCAL = 'documentosat';
 export const MENSAJE_FALTA_ACUSE =
   'Adjunte el acuse de la declaración fiscal en PDF';
+// Lo que el navegador puede mostrar dentro de la página; lo demás se descarga.
+const TIPOS_EN_LINEA = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+];
 
 export interface DeclaracionFiscal {
   requiereCargarEvidencia: boolean | null;
   tieneArchivo: boolean;
+  /** Está obligado y adjuntó un acuse, pero el archivo ya no está en disco. */
+  archivoPerdido: boolean;
 }
 
 @Injectable()
@@ -40,12 +51,16 @@ export class FiscalService {
 
   async obtener(declaracionId: number): Promise<DeclaracionFiscal> {
     const documento = await this.buscar(declaracionId);
+    const tieneArchivo = await this.archivos.existe(documento?.ruta);
     return {
       requiereCargarEvidencia:
         documento?.requiereCargarEvidencia == null
           ? null
           : Boolean(documento.requiereCargarEvidencia),
-      tieneArchivo: await this.archivos.existe(documento?.ruta),
+      tieneArchivo,
+      archivoPerdido: Boolean(
+        documento?.requiereCargarEvidencia && documento.ruta && !tieneArchivo,
+      ),
     };
   }
 
@@ -94,12 +109,20 @@ export class FiscalService {
     if (rutaAnterior && rutaAnterior !== ruta) {
       await this.archivos.eliminar(rutaAnterior);
     }
-    return { requiereCargarEvidencia, tieneArchivo: ruta !== null };
+    return {
+      requiereCargarEvidencia,
+      tieneArchivo: ruta !== null,
+      archivoPerdido: false,
+    };
   }
 
   async descargar(declaracionId: number): Promise<StreamableFile> {
     const documento = await this.buscar(declaracionId);
-    return this.archivos.descargar(documento?.ruta, 'inline');
+    const tipo = contentTypeDe(documento?.ruta ?? '');
+    return this.archivos.descargar(
+      documento?.ruta,
+      TIPOS_EN_LINEA.includes(tipo) ? 'inline' : 'attachment',
+    );
   }
 
   private get maxMb(): number {

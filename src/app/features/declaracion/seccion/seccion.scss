@@ -212,6 +212,11 @@
   }
 }
 
+.aviso--advertencia {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
 // Aviso de datos no públicos: franja propia entre el encabezado y los campos.
 .aviso-texto {
   display: flex;

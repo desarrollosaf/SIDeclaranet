@@ -57,5 +57,9 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
+  },
 ];

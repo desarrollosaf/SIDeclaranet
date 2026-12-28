@@ -112,6 +112,8 @@ export class CamposFormulario {
     if (errores['fechaEscrita']) return '';
     if (errores['required']) return 'Este campo es obligatorio.';
     if (errores['email']) return 'Captura un correo válido, por ejemplo nombre@dominio.com.';
+    // Antes que el patrón general: su mensaje es más preciso.
+    if (errores['patronSegun']) return String(errores['patronSegun']);
     if (errores['pattern']) return campo.mensajePatron ?? 'El formato no es válido.';
     if (errores['rango']) return String(errores['rango']);
     if (errores['maxlength']) return `Máximo ${campo.maxLength} caracteres.`;

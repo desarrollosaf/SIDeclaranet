@@ -14,6 +14,7 @@ import {
   PATRON_RFC_MORAL,
 } from './patrones';
 import { ConfigSeccion, SUBTITULO_PATRIMONIAL } from './tipos';
+import { UMA } from './uma';
 
 // tipo_monedas.id del peso mexicano (101).
 const MONEDA_MXN = 101;
@@ -30,7 +31,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
   instruccionesPorTipo: instruccionesBienes('CADA UNO de los bienes muebles', 'los de su pareja'),
   encabezadoLista: 'Se consideran bienes muebles los siguientes:',
   instruccionesLista: [
-    'Menaje de casa (muebles y accesorios de casa). El cual será declarado solamente si es mayor a 1200 UMAS que nos da la cantidad de $124,488.00 (ciento veinticuatro mil cuatrocientos ochenta y ocho pesos 00/100 m.n.).',
+    `Menaje de casa (muebles y accesorios de casa). El cual será declarado solamente si es mayor a 1200 UMAS que nos da la cantidad de ${UMA.por1200}.`,
     'Aparatos electrónicos y electrodomésticos (PC, tableta electrónica, teléfono celular, televisión, refrigerador, lavadora, etc.)',
     'Colecciones (libros, sellos, etc.)',
     'Obras de arte',

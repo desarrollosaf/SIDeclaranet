@@ -1,4 +1,5 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import {
   DeclaracionFiscal,
@@ -11,14 +12,26 @@ import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.s
 import { Icono } from '../../../shared/icono/icono';
 import { TablaSkeleton } from '../../../shared/estado/tabla-skeleton';
 import { FileUpload } from '../../../shared/file-upload/file-upload';
-import { abrirPdf } from '../../../shared/utils/descarga';
+import { abrirPdf, descargarBlob } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
 
 export const CLAVE_FISCAL = 'declaracion-fiscal';
 
+/** Acuse guardado listo para mostrarse, según el tipo que manda el servidor. */
+type VistaAcuse =
+  | { tipo: 'pdf'; blob: Blob; url: SafeResourceUrl }
+  | { tipo: 'imagen'; blob: Blob; url: string }
+  | { tipo: 'otro'; blob: Blob; nombre: string };
+
+const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const NOMBRES_DESCARGA: Record<string, string> = {
+  'application/msword': 'acuse.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'acuse.docx',
+};
+
 /**
  * Sección «Declaración fiscal» (documentosat del sistema anterior): si está obligado a
- * presentarla y, si sí, el acuse del SAT en PDF. Es la única sección con archivo.
+ * presentarla y, si sí, el acuse del SAT (nuevo: PDF). Es la única sección con archivo.
  */
 @Component({
   selector: 'app-declaracion-fiscal',
@@ -34,6 +47,10 @@ export class Fiscal {
   private readonly router = inject(Router);
   private readonly confirmacion = inject(ConfirmacionService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sanitizer = inject(DomSanitizer);
+  private urlAcuse: string | null = null;
+  /** Cambia cada vez que se suelta la vista, para ignorar respuestas tardías. */
+  private peticionAcuse = 0;
   private destruido = false;
   private preguntando = false;
 
@@ -45,7 +62,9 @@ export class Fiscal {
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal(false);
   protected readonly guardando = signal(false);
-  protected readonly abriendo = signal(false);
+  protected readonly vista = signal<VistaAcuse | null>(null);
+  protected readonly cargandoVista = signal(false);
+  protected readonly errorVista = signal(false);
 
   protected readonly soloLectura = computed(() => !this.estado.resumen()?.editable);
   protected readonly aclaracionDisponible = computed(
@@ -59,24 +78,40 @@ export class Fiscal {
   );
 
   constructor() {
-    this.destroyRef.onDestroy(() => (this.destruido = true));
+    this.destroyRef.onDestroy(() => {
+      this.destruido = true;
+      this.liberarVista();
+    });
     effect(() => {
       const id = this.estado.declaracionId();
-      if (id !== null) this.cargar(id);
+      if (id !== null) untracked(() => this.cargar(id));
+    });
+    // Con acuse guardado y «Sí», se muestra dentro de la página.
+    effect(() => {
+      const id = this.estado.declaracionId();
+      if (id === null || !this.datos()?.tieneArchivo || !this.obligado()) return;
+      untracked(() => {
+        if (!this.vista() && !this.cargandoVista() && !this.errorVista()) this.cargarVista(id);
+      });
     });
   }
 
   protected cargar(id: number): void {
     this.cargando.set(true);
     this.errorCarga.set(false);
+    // Nada de la declaración anterior se queda a la vista.
+    this.liberarVista();
+    this.datos.set(null);
     this.fiscal.obtener(id).subscribe({
       next: (datos) => {
+        if (this.estado.declaracionId() !== id) return;
         this.datos.set(datos);
         // Sin respuesta guardada arranca en «No», como en el sistema anterior.
         this.obligado.set(datos.requiereCargarEvidencia ?? false);
         this.cargando.set(false);
       },
       error: (err: unknown) => {
+        if (this.estado.declaracionId() !== id) return;
         this.cargando.set(false);
         this.errorCarga.set(true);
         this.toast.errorHttp(err, 'No se pudo cargar la declaración fiscal.');
@@ -125,13 +160,16 @@ export class Fiscal {
   private enviar(id: number, obligado: boolean): void {
     this.guardando.set(true);
     // Con «No» no se manda archivo.
-    this.fiscal.guardar(id, obligado, obligado ? this.archivo() : null).subscribe({
+    const nuevo = obligado ? this.archivo() : null;
+    this.fiscal.guardar(id, obligado, nuevo).subscribe({
       next: (datos) => {
         this.toast.success('Declaración fiscal guardada.');
         this.estado.recargarSecciones();
         // Si el usuario ya se fue (otra declaración o pantalla), no se toca ni se navega.
         if (this.destruido || this.estado.declaracionId() !== id) return;
         this.guardando.set(false);
+        // Archivo nuevo o «No»: la vista anterior ya no sirve.
+        if (nuevo || !obligado) this.liberarVista();
         this.datos.set(datos);
         this.archivo.set(null);
         const sig = this.siguiente();
@@ -144,19 +182,62 @@ export class Fiscal {
     });
   }
 
-  protected verAcuse(): void {
+  protected reintentarVista(): void {
     const id = this.estado.declaracionId();
-    if (id === null || this.abriendo()) return;
-    this.abriendo.set(true);
+    if (id === null) return;
+    this.liberarVista();
+    this.cargarVista(id);
+  }
+
+  protected verAcuse(): void {
+    const vista = this.vista();
+    if (vista && vista.tipo !== 'otro') abrirPdf(vista.blob);
+  }
+
+  protected descargarAcuse(): void {
+    const vista = this.vista();
+    if (vista?.tipo === 'otro') descargarBlob(vista.blob, vista.nombre);
+  }
+
+  private cargarVista(id: number): void {
+    const peticion = ++this.peticionAcuse;
+    const vigente = () => peticion === this.peticionAcuse && this.estado.declaracionId() === id;
+    this.cargandoVista.set(true);
     this.fiscal.archivo(id).subscribe({
       next: (blob) => {
-        this.abriendo.set(false);
-        abrirPdf(blob);
+        if (!vigente()) return;
+        this.cargandoVista.set(false);
+        this.vista.set(this.crearVista(blob));
       },
-      error: (err: unknown) => {
-        this.abriendo.set(false);
-        this.toast.errorHttp(err, 'No se pudo abrir el acuse.');
+      error: () => {
+        if (!vigente()) return;
+        this.cargandoVista.set(false);
+        this.errorVista.set(true);
       },
     });
+  }
+
+  /** Solo los tipos de la lista se muestran; cualquier otro se ofrece para descargar. */
+  private crearVista(blob: Blob): VistaAcuse {
+    if (blob.type === 'application/pdf') {
+      this.urlAcuse = URL.createObjectURL(blob);
+      // Solo se confía en la URL blob: creada aquí y para un PDF.
+      const url = this.sanitizer.bypassSecurityTrustResourceUrl(this.urlAcuse);
+      return { tipo: 'pdf', blob, url };
+    }
+    if (TIPOS_IMAGEN.includes(blob.type)) {
+      this.urlAcuse = URL.createObjectURL(blob);
+      return { tipo: 'imagen', blob, url: this.urlAcuse };
+    }
+    return { tipo: 'otro', blob, nombre: NOMBRES_DESCARGA[blob.type] ?? 'acuse' };
+  }
+
+  private liberarVista(): void {
+    this.peticionAcuse++;
+    if (this.urlAcuse) URL.revokeObjectURL(this.urlAcuse);
+    this.urlAcuse = null;
+    this.vista.set(null);
+    this.cargandoVista.set(false);
+    this.errorVista.set(false);
   }
 }

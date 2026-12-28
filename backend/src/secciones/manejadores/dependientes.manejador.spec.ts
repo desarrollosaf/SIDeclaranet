@@ -109,7 +109,7 @@ describe('DependientesManejador', () => {
     );
   });
 
-  it('actividad privada guarda proveedor como booleano y RFC del empleador', async () => {
+  it('actividad privada guarda proveedor 1 = sí y RFC del empleador', async () => {
     await manejador.crear(declaracion, {
       ...base,
       ambitoSectorId: 2,
@@ -125,11 +125,50 @@ describe('DependientesManejador', () => {
     expect(laboralModel.create).toHaveBeenCalledWith(
       expect.objectContaining({
         rfc: 'ACM010101AB1',
-        proveedorGobierno: true,
+        proveedorGobierno: 1,
         sector: null,
         entePublico: null,
       }),
     );
+  });
+
+  it('proveedor «no» se guarda como 2, como la captura del sistema viejo', async () => {
+    await manejador.crear(declaracion, {
+      ...base,
+      ambitoSectorId: 2,
+      regimenFiscalId: 2,
+      nombreEmpresa: 'acme',
+      empleadorRfc: 'acm010101ab1',
+      puesto: 'gerente',
+      sectorId: 1,
+      salarioMensualNeto: 100,
+      fechaIngreso: '2020-01-01',
+      proveedorGobiernoId: 2,
+    });
+    expect(laboralModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({ proveedorGobierno: 2 }),
+    );
+  });
+
+  it.each([
+    [1, 1],
+    ['1', 1],
+    [true, 1],
+    [2, 2],
+    [0, 2],
+    [false, 2],
+    [null, null],
+  ])('al leer proveedor_gobierno %p responde %p', async (columna, id) => {
+    catalogo.findAll.mockResolvedValue([]);
+    motivoBaja.findAll.mockResolvedValue([]);
+    entidadModel.findAll.mockResolvedValue([]);
+    modelo.findAll.mockResolvedValue([{ id: 3 }]);
+    domicilioModel.findAll.mockResolvedValue([]);
+    laboralModel.findAll.mockResolvedValue([
+      { experienciableId: 3, proveedorGobierno: columna },
+    ]);
+    const datos = await manejador.obtener(declaracion);
+    expect(datos.registros[0]['proveedorGobiernoId']).toBe(id);
   });
 
   it('no habita con el declarante: domicilio en México en domicilios polimórficos', async () => {

@@ -50,6 +50,8 @@ export interface CampoSeccion {
   maxLength?: number;
   patron?: RegExp | string;
   mensajePatron?: string;
+  /** Patrón que depende del valor de otro campo (además de `patron`); sin regla para ese valor no aplica. */
+  patronSegun?: { campo: string; patrones: Record<number, { patron: RegExp; mensaje: string }> };
   /** Número entero: rango admitido, calculado al validar (p. ej. «hasta el año actual + 1»). */
   rango?: () => { min: number; max: number; mensaje: string };
   placeholder?: string;

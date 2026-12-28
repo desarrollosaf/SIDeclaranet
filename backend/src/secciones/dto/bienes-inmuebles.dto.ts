@@ -91,7 +91,8 @@ export class BienInmuebleDto {
   )
   rfcTerceroMoral?: string | null;
 
-  @Entero(1, 100, 'El porcentaje de propiedad debe estar entre 1 y 100')
+  // 0 vale: el inmueble puede ser de la pareja o de un dependiente.
+  @Entero(0, 100, 'El porcentaje de propiedad debe estar entre 0 y 100')
   porcentajePropiedad!: number;
 
   @Entero(

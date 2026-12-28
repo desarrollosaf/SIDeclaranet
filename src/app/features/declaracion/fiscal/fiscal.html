@@ -96,14 +96,41 @@
           />
         }
         @if (datos()?.tieneArchivo) {
-          <button
-            type="button"
-            class="btn btn--outline"
-            (click)="verAcuse()"
-            [disabled]="abriendo()"
-          >
-            Ver acuse guardado
-          </button>
+          @if (cargandoVista()) {
+            <p class="hint" role="status">Cargando el acuse…</p>
+          } @else if (errorVista()) {
+            <p class="hint" role="alert">No se pudo mostrar el acuse.</p>
+            <button type="button" class="btn btn--outline" (click)="reintentarVista()">
+              Reintentar
+            </button>
+          } @else if (vista(); as acuse) {
+            @if (acuse.tipo === 'pdf') {
+              <iframe
+                class="fiscal__visor"
+                [src]="acuse.url"
+                title="Acuse de la declaración fiscal"
+              ></iframe>
+            } @else if (acuse.tipo === 'imagen') {
+              <img class="fiscal__imagen" [src]="acuse.url" alt="Acuse de la declaración fiscal" />
+            } @else {
+              <p class="hint">Este acuse no se puede ver aquí. Descárgalo para abrirlo.</p>
+              <button type="button" class="btn btn--outline" (click)="descargarAcuse()">
+                Descargar acuse
+              </button>
+            }
+            @if (acuse.tipo !== 'otro') {
+              <button type="button" class="btn btn--outline" (click)="verAcuse()">
+                Ver acuse guardado
+              </button>
+            }
+          }
+        } @else if (datos()?.archivoPerdido) {
+          <p class="hint" role="alert">
+            No se encontró el archivo del acuse.
+            @if (!soloLectura()) {
+              Vuelve a adjuntarlo.
+            }
+          </p>
         } @else if (soloLectura()) {
           <p class="hint">No se adjuntó acuse.</p>
         }

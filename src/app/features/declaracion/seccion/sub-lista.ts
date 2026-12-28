@@ -131,6 +131,7 @@ export class SubLista {
     this.formulario.vaciar();
     this.formulario.rellenar(registro);
     this.formulario.sincronizar();
+    this.formulario.marcarPendientes();
     this.modalAbierto.set(true);
   }
 

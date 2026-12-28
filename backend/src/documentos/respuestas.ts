@@ -5,6 +5,15 @@ const CONTENT_TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
   '.tif': 'image/tiff',
   '.tiff': 'image/tiff',
+  // Acuses del sistema anterior (no todos eran PDF). Nunca HTML ni SVG.
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.doc': 'application/msword',
+  '.docx':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
 export function contentTypeDe(nombre: string): string {

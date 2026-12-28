@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AclaracionesService } from '../../../core/services/aclaraciones.service';
 import { FiscalService } from '../../../core/services/fiscal.service';
 import { ConfirmacionService } from '../../../shared/confirmacion/confirmacion.service';
@@ -45,6 +45,10 @@ describe('Fiscal', () => {
       ],
     });
     servicio.obtener.mockReturnValue(of({ requiereCargarEvidencia: null, tieneArchivo: false }));
+    servicio.archivo.mockReturnValue(of(new Blob(['%PDF'], { type: 'application/pdf' })));
+    estado.declaracionId.set(8);
+    URL.createObjectURL = vi.fn(() => 'blob:acuse');
+    URL.revokeObjectURL = vi.fn();
   });
 
   describe('«No» con archivo', () => {
@@ -200,7 +204,8 @@ describe('Fiscal', () => {
   it('enviada: solo lectura, sin botón de guardar', () => {
     estado.resumen.set({ editable: false });
     servicio.obtener.mockReturnValue(of({ requiereCargarEvidencia: true, tieneArchivo: true }));
-    const { el } = crear();
+    const { el, fixture } = crear();
+    fixture.detectChanges();
     expect(el.querySelector('button[type="submit"]')).toBeNull();
     expect(el.textContent).toContain('Ver acuse guardado');
   });
@@ -209,5 +214,108 @@ describe('Fiscal', () => {
     estado.resumen.set({ editable: false, aclaracion: 'disponible' });
     const { el } = crear();
     expect(el.querySelector('app-aclaracion-seccion')).not.toBeNull();
+  });
+
+  describe('acuse dentro de la página', () => {
+    const guardado = { requiereCargarEvidencia: true, tieneArchivo: true, archivoPerdido: false };
+    const abrir = (tipo = 'application/pdf') => {
+      servicio.obtener.mockReturnValue(of(guardado));
+      servicio.archivo.mockReturnValue(of(new Blob(['x'], { type: tipo })));
+      const r = crear();
+      r.fixture.detectChanges();
+      return r;
+    };
+
+    it('PDF en un iframe y se revoca la URL al destruir', () => {
+      const { el, fixture } = abrir();
+      expect(el.querySelector('iframe')?.getAttribute('src')).toBe('blob:acuse');
+      expect(el.textContent).toContain('Ver acuse guardado');
+      fixture.destroy();
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:acuse');
+    });
+
+    it('imagen en un img', () => {
+      const { el } = abrir('image/png');
+      expect(el.querySelector('img')?.alt).toBe('Acuse de la declaración fiscal');
+      expect(el.querySelector('iframe')).toBeNull();
+      expect(el.textContent).toContain('Ver acuse guardado');
+    });
+
+    it.each(['application/msword', 'text/html', 'image/svg+xml', ''])(
+      'tipo «%s»: no se muestra, solo se descarga',
+      (tipo) => {
+        const { el } = abrir(tipo);
+        expect(el.querySelector('iframe, img')).toBeNull();
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
+        expect(el.textContent).toContain('Descargar acuse');
+        expect(el.textContent).not.toContain('Ver acuse guardado');
+      },
+    );
+
+    it('si falla avisa y «Reintentar» lo vuelve a pedir', () => {
+      servicio.obtener.mockReturnValue(of(guardado));
+      servicio.archivo.mockReturnValue(throwError(() => new Error('x')));
+      const { el, fixture } = crear();
+      fixture.detectChanges();
+      expect(el.textContent).toContain('No se pudo mostrar el acuse.');
+      expect(el.querySelector('button[type="submit"]')).not.toBeNull();
+
+      servicio.archivo.mockReturnValue(of(new Blob(['x'], { type: 'application/pdf' })));
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes('Reintentar'))
+        ?.click();
+      fixture.detectChanges();
+      expect(el.querySelector('iframe')).not.toBeNull();
+    });
+
+    it('al cambiar de declaración suelta la URL e ignora la respuesta tardía', () => {
+      const tardia = new Subject<Blob>();
+      servicio.obtener.mockReturnValue(of(guardado));
+      servicio.archivo.mockReturnValue(tardia);
+      const { el, fixture } = crear();
+      fixture.detectChanges();
+      servicio.obtener.mockReturnValue(of({ ...guardado, tieneArchivo: false }));
+      estado.declaracionId.set(9);
+      fixture.detectChanges();
+      tardia.next(new Blob(['x'], { type: 'application/pdf' }));
+      fixture.detectChanges();
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+      expect(el.querySelector('iframe')).toBeNull();
+    });
+
+    it('guardar un archivo nuevo vuelve a cargar; guardar «No» lo quita', async () => {
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      servicio.guardar.mockReturnValue(of({ ...guardado }));
+      const { c, fixture } = abrir();
+      c.archivo.set(new File(['%PDF'], 'a.pdf', { type: 'application/pdf' }));
+      c.guardar();
+      fixture.detectChanges();
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:acuse');
+      expect(servicio.archivo).toHaveBeenCalledTimes(2);
+
+      servicio.guardar.mockReturnValue(of({ ...guardado, tieneArchivo: false }));
+      vi.spyOn(TestBed.inject(ConfirmacionService), 'confirmar').mockResolvedValue(true);
+      c.obligado.set(false);
+      c.guardar();
+      await new Promise((r) => setTimeout(r));
+      fixture.detectChanges();
+      expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
+      expect(servicio.archivo).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      [true, 'No se encontró el archivo del acuse. Vuelve a adjuntarlo.'],
+      [false, 'No se encontró el archivo del acuse.'],
+    ])('archivo perdido (editable: %s)', (editable, texto) => {
+      estado.resumen.set({ editable });
+      servicio.obtener.mockReturnValue(
+        of({ requiereCargarEvidencia: true, tieneArchivo: false, archivoPerdido: true }),
+      );
+      const { el } = crear();
+      const aviso = el.querySelector('.fiscal__archivo [role="alert"]')?.textContent;
+      expect(aviso?.replace(/\s+/g, ' ').trim()).toBe(texto);
+      expect(el.textContent).not.toContain('No se adjuntó acuse.');
+      expect(servicio.archivo).not.toHaveBeenCalled();
+    });
   });
 });
