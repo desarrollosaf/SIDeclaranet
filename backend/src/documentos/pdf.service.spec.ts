@@ -74,7 +74,7 @@ describe('PdfService', () => {
     expect(lanzar).toHaveBeenCalledWith(
       expect.objectContaining({
         executablePath: '/usr/bin/chromium-fake',
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        args: [],
       }),
     );
     expect(pagina.pdf).toHaveBeenCalledWith(
@@ -85,6 +85,16 @@ describe('PdfService', () => {
       }),
     );
     expect(pagina.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('solo apaga el aislamiento de Chromium si se pide', async () => {
+    process.env.PDF_CHROMIUM_SIN_SANDBOX = 'true';
+    await servicio.generar('<p/>', { formato: 'A4' });
+    expect(lanzar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      }),
+    );
   });
 
   it('cierra la pestaña aunque falle la generación', async () => {

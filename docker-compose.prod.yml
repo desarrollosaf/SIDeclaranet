@@ -25,6 +25,9 @@ services:
       - ./backend/.env
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # Perfil de Docker más lo que Chromium necesita para correr aislado (respaldo del PDF).
+    security_opt:
+      - seccomp=./backend/seccomp-chromium.json
     environment:
       NODE_OPTIONS: "--dns-result-order=ipv4first"
     volumes:

@@ -70,6 +70,8 @@ services:
 
     environment:
       NODE_ENV: development
+      # Este contenedor corre como root y así Chromium no arranca aislado. Solo en desarrollo.
+      PDF_CHROMIUM_SIN_SANDBOX: "true"
       PORT: 3075
       # En Windows los cambios de archivos no llegan al contenedor: tsc --watch revisa por sondeo
       # (más seguido los archivos que cambian, menos los que no).

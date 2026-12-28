@@ -25,6 +25,14 @@ function enteroNoNegativo(valor: string | undefined, defecto: number): number {
   return Number.isInteger(n) && n >= 0 ? n : defecto;
 }
 
+// Chromium corre aislado (sandbox). Solo se apaga a propósito: en el contenedor de desarrollo,
+// que corre como root, Chromium no arranca con él.
+function argumentosChromium(): string[] {
+  return process.env.PDF_CHROMIUM_SIN_SANDBOX === 'true'
+    ? ['--no-sandbox', '--disable-setuid-sandbox']
+    : [];
+}
+
 export interface OpcionesPdf {
   formato: 'letter' | 'A4';
   horizontal?: boolean;
@@ -53,7 +61,7 @@ export class PdfService implements OnModuleDestroy {
         .launch({
           executablePath: rutaChromium(),
           headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
+          args: argumentosChromium(),
         })
         .then((navegador) => {
           navegador.on('disconnected', () => {
