@@ -63,7 +63,6 @@ const TABLA_DER = 792.05; // hasta aquí llega el 100 % de una tabla
 const RESUMEN_DER = 791.6; // y hasta aquí la línea "Fecha de entrega"
 const CUERPO_BASE = 7.7;
 const RELLENO = 2; // cellpadding
-const COLUMNAS_MAX = 12;
 const RAYA_CORRIDA = 361.56; // la raya de un título centrado empieza a media hoja
 const GRIS_TH = '#d2d3d5';
 
@@ -309,7 +308,7 @@ class Maqueta {
 
   private encabezado(n: Nodo, ctx: Contexto): void {
     const alto = interlinea(12);
-    this.exige(alto);
+    if (!this.trasEspacio) this.exige(alto);
     this.separa(interlinea(ctx.cuerpo), alto * 0.6);
     this.pendiente = alto;
     const alineacion = n.attrs.align === 'center' ? 'C' : 'L';
@@ -442,6 +441,7 @@ class Maqueta {
       // El </span> de más: el folio baja otro renglón, a 8 pt, y las tablas pasan a 7.7.
       this.trasIngresos = true;
       this.restoDeLista = true;
+      this.exige(interlinea(this.cuerpoLista));
       this.y += interlinea(this.cuerpoLista);
       this.folio(folio, this.cuerpoLista);
       this.y += bajaNegrita(this.cuerpoLista);
@@ -499,22 +499,19 @@ class Maqueta {
       tr.hijos.filter((h) => h.tag === 'td' || h.tag === 'th');
     const span = (c: Nodo) =>
       Math.max(parseInt(c.attrs.colspan ?? '1', 10) || 1, 1);
-    // Un colspan que no cabe en la tabla (hay uno de 32 en la plantilla) llega hasta su orilla.
+    // Las columnas son las de la primera fila; un colspan que se pasa (hay uno de 32 en la
+    // plantilla) llega solo hasta la orilla.
     const columnas = Math.max(
       1,
-      ...trs
-        .map((tr) => deFila(tr).reduce((s, c) => s + span(c), 0))
-        .filter((s) => s <= COLUMNAS_MAX),
+      trs.length ? deFila(trs[0]).reduce((s, c) => s + span(c), 0) : 1,
     );
     // Cada celda con ancho propio deja ese ancho a su columna para las filas que siguen.
-    const anchos = new Array<number>(columnas).fill(
-      columnas === 1 ? completo : (completo * 0.99) / columnas,
-    );
+    const anchos = new Array<number>(columnas).fill(completo / columnas);
     return trs.map((tr) => {
       let col = 0;
       let x = izquierda;
       return deFila(tr).map((c) => {
-        const cols = Math.max(1, Math.min(span(c), columnas - col));
+        const cols = span(c);
         const pct = /^([\d.]+)%$/.exec(c.attrs.width ?? '');
         if (pct) {
           const w = (completo * parseFloat(pct[1])) / 100 / cols;

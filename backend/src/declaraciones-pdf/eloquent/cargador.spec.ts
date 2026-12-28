@@ -36,9 +36,10 @@ describe('CargadorEloquent', () => {
   };
 
   it('carga belongsTo, hasMany y morphOne con sus llaves y el borrado lógico', async () => {
-    const { cargador, d, p } = crear(
-      { tipo_movimientos_mcg: [{ id: 3, valor: 'MODIFICACION' }] },
+    const { cargador, d } = crear(
+      {},
       {
+        tipo_movimientos_mcg: [{ id: 3, valor: 'MODIFICACIÓN' }],
         declaraciones: [
           {
             id: 5,
@@ -65,7 +66,7 @@ describe('CargadorEloquent', () => {
     expect(declaracion?.atributos['fecha_declaracion']).toBe('2024-03-09');
     expect(declaracion?.atributos['created_at']).toBe('2024-03-09 10:05:07');
     const tipo = declaracion?.leer('tipo_movimiento') as Modelo;
-    expect(tipo.atributos['valor']).toBe('MODIFICACION');
+    expect(tipo.atributos['valor']).toBe('MODIFICACIÓN');
     const hijos = declaracion?.leer('datos_curriculares');
     expect(hijos).toBeInstanceOf(Coleccion);
     expect((hijos as Modelo[]).map((h) => h.atributos['carrera_area'])).toEqual(
@@ -85,7 +86,7 @@ describe('CargadorEloquent', () => {
     const morph = d.llamadas.find((l) => l.sql.includes('`domicilios`'));
     expect(morph?.replacements['tipoValor']).toBe('App\\Declaracion');
     expect(morph?.replacements['valores']).toEqual([5]);
-    expect(p.llamadas.map((l) => l.sql).join()).toContain(
+    expect(sql).toContain(
       'FROM `tipo_movimientos_mcg` WHERE `id` IN (:valores) AND `deleted_at` IS NULL',
     );
   });
@@ -151,7 +152,6 @@ describe('CargadorEloquent', () => {
       'Folio',
       'ServidorPublico',
       'TipoCorreo',
-      'TipoMovimientoMCG',
       'tipoDepartamento',
       'tipoDependencia',
       'tipoDireccion',
@@ -159,6 +159,8 @@ describe('CargadorEloquent', () => {
     expect(CATALOGO['Declaracion'].conexion).toBe('declaranet');
     // Corregida a mano: el viejo lee «Sí»/«No» de declaranet-v2, no «Si» de cddiputados.
     expect(CATALOGO['Respuesta'].conexion).toBe('declaranet');
+    // Igual aquí: «CONCLUSIÓN» con acento sale de declaranet.
+    expect(CATALOGO['TipoMovimientoMCG'].conexion).toBe('declaranet');
 
     const { cargador, p, d } = crear(
       {
@@ -177,11 +179,11 @@ describe('CargadorEloquent', () => {
       { tipo_movimiento: {} },
     );
     const tipo = declaracion?.leer('tipo_movimiento') as Modelo;
-    expect(tipo.atributos['valor']).toBe('CONCLUSION');
-    expect(p.llamadas.map((l) => l.sql).join()).toContain(
+    expect(tipo.atributos['valor']).toBe('CONCLUSIÓN');
+    expect(d.llamadas.map((l) => l.sql).join()).toContain(
       'tipo_movimientos_mcg',
     );
-    expect(d.llamadas.map((l) => l.sql).join()).not.toContain(
+    expect(p.llamadas.map((l) => l.sql).join()).not.toContain(
       'tipo_movimientos_mcg',
     );
   });

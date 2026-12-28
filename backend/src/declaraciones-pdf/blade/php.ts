@@ -531,6 +531,8 @@ function llamar(e: Extract<Expr, { k: 'llamada' }>, ctx: Contexto): unknown {
         args[2] as string | undefined,
         args[3] as number | undefined,
       );
+    case 'str_replace':
+      return textoPhp(args[2]).replaceAll(textoPhp(args[0]), textoPhp(args[1]));
     case 'number_format':
       return numberFormat(
         args[0],

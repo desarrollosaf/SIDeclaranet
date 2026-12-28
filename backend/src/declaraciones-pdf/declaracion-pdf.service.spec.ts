@@ -349,4 +349,16 @@ describe('DeclaracionPdfService', () => {
     expect(arbol.bienes_inmuebles).toBeDefined();
     expect(arbol.viajes.aclaracionesdecl).toEqual({});
   });
+
+  it('siempre carga el estatus: sin él, la reducida saldría como pendiente de entregar', async () => {
+    for (const nivel of ['32-1', '10-1']) {
+      cargador.buscar.mockClear();
+      prepararDeclaracion(1, nivel);
+      const { vista } = await servicio.generarHtml(1, 21);
+      expect(vista).toBe(nivel === '32-1' ? 'index' : 'indexc');
+      expect(cargador.buscar.mock.calls[0][2]).toHaveProperty(
+        'estatus_declaracion',
+      );
+    }
+  });
 });

@@ -208,7 +208,9 @@ function render(
     compiladas.set(vista, nodos);
   }
   const aclaraciones = opciones.aclaraciones ?? {};
-  for (const s of SECCIONES_ACLARACION) aclaraciones[s.clave] ??= null;
+  for (const s of SECCIONES_ACLARACION) {
+    if (!s.soloSiExiste) aclaraciones[s.clave] ??= null;
+  }
   return renderizarNodos(nodos, {
     vars: {
       declaracion: decl,
@@ -522,11 +524,11 @@ describe('armarAclaraciones', () => {
       rels,
     );
 
-  it('arranca con las 27 claves vacías en el orden del sistema anterior', () => {
+  it('arranca con las 26 claves vacías en el orden del sistema anterior', () => {
     const a = armarAclaraciones(base({}), sinRespaldo);
-    expect(Object.keys(a)).toHaveLength(27);
+    expect(Object.keys(a)).toHaveLength(26);
     expect(Object.keys(a)[0]).toBe('DATOS GENERALES');
-    expect(Object.keys(a)[26]).toBe('VIAJES');
+    expect(Object.keys(a)[25]).toBe('VIAJES');
     expect(Object.values(a).every((v) => v === null)).toBe(true);
   });
 
@@ -586,24 +588,29 @@ describe('armarAclaraciones', () => {
     }
   });
 
-  it('el servidor público anterior no aplica en modificaciones (tipo 3)', () => {
+  it('el servidor público anterior solo aparece si tiene aclaración, después de las patrimoniales', () => {
+    const clave = 'TE DESEMPENASTE COMO SERVIDOR PUBLICO';
+    expect(armarAclaraciones(base({}), sinRespaldo)).not.toHaveProperty(clave);
+
     const fue = modelo(
       'FueServidorPublico',
       {},
       { aclaracionesDecl: acl('FUE') },
     );
+    for (const tipo of [1, 3, 4]) {
+      const a = armarAclaraciones(
+        base({ fueServidorPublico: fue }, { tipo_movimiento_id: tipo }),
+        sinRespaldo,
+      );
+      expect(a[clave]).toBe('FUE');
+      expect(Object.keys(a).at(-1)).toBe(clave);
+    }
     expect(
       armarAclaraciones(
-        base({ fueServidorPublico: fue }, { tipo_movimiento_id: 3 }),
-        sinRespaldo,
-      )['TE DESEMPENASTE COMO SERVIDOR PUBLICO'],
-    ).toBeNull();
-    expect(
-      armarAclaraciones(
-        base({ fueServidorPublico: fue }, { tipo_movimiento_id: 4 }),
-        sinRespaldo,
-      )['TE DESEMPENASTE COMO SERVIDOR PUBLICO'],
-    ).toBe('FUE');
+        base({}),
+        new Map([['App\\FueServidorPublico', 'DE LA DECLARACION']]),
+      )[clave],
+    ).toBe('DE LA DECLARACION');
   });
 
   it('declaración fiscal con observación vacía lleva el texto fijo', () => {
@@ -721,30 +728,25 @@ describe('correcciones de errores del sistema anterior', () => {
     expect(a['VEHICULOS']).toBe('DEL SEGUNDO');
   });
 
-  it('3. el servidor público anterior imprime su aclaración (no en modificación ni en intereses)', () => {
-    const fila = () => ({
-      'TE DESEMPENASTE COMO SERVIDOR PUBLICO': 'ACL SERVIDOR ANTERIOR',
-    });
+  it('3. el servidor público anterior imprime su aclaración solo si la hay (y no en intereses)', () => {
+    const titulo =
+      '¿TE DESEMPEÑASTE COMO SERVIDOR PÚBLICO EN EL AÑO INMEDIATO ANTERIOR? Folio: 0000000123 - Aclaración entregada.';
+    const fila = { 'TE DESEMPENASTE COMO SERVIDOR PUBLICO': 'ACL ANTERIOR' };
     const conAcl = (tipo: number) =>
       declaracion(tipo, {}, { fecha_envio_aclaracion: '2024-04-01' });
-    const t4 = texto(render('index', conAcl(4), { aclaraciones: fila() }));
-    expect(t4).toContain('ACL SERVIDOR ANTERIOR');
-    expect(t4).toContain(
-      '¿TE DESEMPEÑASTE COMO SERVIDOR PÚBLICO EN EL AÑO INMEDIATO ANTERIOR? Folio: 0000000123 - Aclaración entregada.',
-    );
     for (const vista of ['index', 'indexc'] as const) {
+      const con = texto(render(vista, conAcl(3), { aclaraciones: fila }));
+      expect(con).toContain(titulo);
+      expect(con).toContain('ACL ANTERIOR');
       expect(
-        texto(render(vista, conAcl(1), { aclaraciones: fila() })),
-      ).toContain('ACL SERVIDOR ANTERIOR');
+        texto(render(vista, conAcl(1), { aclaraciones: {} })),
+      ).not.toContain(titulo);
     }
     expect(
-      texto(render('index', conAcl(3), { aclaraciones: fila() })),
-    ).not.toContain('ACL SERVIDOR ANTERIOR');
-    expect(
       texto(
-        render('index', conAcl(5), { aclaraciones: fila(), intereses: true }),
+        render('index', conAcl(5), { aclaraciones: fila, intereses: true }),
       ),
-    ).not.toContain('ACL SERVIDOR ANTERIOR');
+    ).not.toContain('ACL ANTERIOR');
   });
 
   const otroEmpleo = () =>
@@ -822,6 +824,12 @@ describe('correcciones de errores del sistema anterior', () => {
     });
   });
 
+  it('4. la persona física o moral del beneficio privado sale del otorgante', () => {
+    expect(
+      CATALOGO['BeneficioPrivado'].relaciones['regimenfiscal'].claveLocal,
+    ).toBe('otorgante_id');
+  });
+
   it('5. el recuadro «Cadena Original» sale en la completa enviada y nunca en la reducida', () => {
     expect(texto(render('index', declaracion(1)))).toContain(
       'Cadena Original: UG9yIGVsIHByZXNlbnRlIHNlIGhhY2UgY29uc3Rhci',
@@ -853,7 +861,7 @@ describe('correcciones de errores del sistema anterior', () => {
       claveLocal: 'regimen_fiscal_id',
     });
     expect(rel('Representacion', 'titular')).toMatchObject({
-      destino: 'titularBien',
+      destino: 'tipoRelacion',
       claveLocal: 'titular_id',
     });
 
@@ -873,6 +881,11 @@ describe('correcciones de errores del sistema anterior', () => {
               'DependienteEconomico',
               { nombre: 'HIJO', respuesta_id: 1 },
               { relacionDeclarante: cat('HIJO(A)') },
+            ),
+            modelo(
+              'DependienteEconomico',
+              { nombre: 'PAREJA', respuesta_id: 1 },
+              { relacionDeclarante: cat('CÓNYUGUE') },
             ),
           ),
           experiencias_laborales: lista(
@@ -894,6 +907,9 @@ describe('correcciones de errores del sistema anterior', () => {
     );
     expect(t).toContain('EXTRANJERO');
     expect(t).toContain('HIJO(A)');
+    // El catálogo trae «CÓNYUGUE»; el PDF lo imprime bien escrito.
+    expect(t).toContain('CÓNYUGE');
+    expect(t).not.toContain('CÓNYUGUE');
     expect(t).toContain('PERSONA MORAL');
     expect(t).toContain('DECLARANTE REP');
   });

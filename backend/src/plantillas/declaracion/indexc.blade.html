@@ -2445,7 +2445,7 @@
                 </table>
             @endif
     
-            @if($key == "TE DESEMPENASTE COMO SERVIDOR PUBLICO" && $declaracion->tipo_movimiento_id != 3 && !session('intereses'))
+            @if($key == "TE DESEMPENASTE COMO SERVIDOR PUBLICO")
                 <li><span>
                     ¿TE DESEMPEÑASTE COMO SERVIDOR PÚBLICO EN EL AÑO INMEDIATO ANTERIOR?</span><br>
                 <strong>Folio: {{str_pad($declaracion->id, 10, "0", STR_PAD_LEFT)}} {!! $estatusAclaracion !!}</strong>

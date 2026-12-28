@@ -32,7 +32,7 @@ const FUENTE = "helvetica, Arial, 'Liberation Sans', sans-serif";
 // los manejadores, el catálogo eloquent o conservarSangrias. Los cambios de plantilla/
 // estilos SÍ entran solos (el sello incluye el hash de index/indexc.blade.html), y la
 // aclaración, el motor y el año también. Al subirla se invalidan los PDF ya guardados.
-const VERSION_VISTA = '2';
+const VERSION_VISTA = '3';
 
 /** Vista del PDF según la versión de la declaración (única regla: versionDeclaracion). */
 export function elegirVista(
@@ -231,6 +231,9 @@ export class DeclaracionPdfService {
       structuredClone(arboles['declaracion']),
       arbolAclaraciones(),
     );
+    // El estatus se lee aquí (textoEstatus) y la plantilla reducida no lo menciona: sin esto no se
+    // cargaría y toda reducida saldría como «pendiente de entregar».
+    arbolDeclaracion['estatus_declaracion'] ??= {};
     const declaracion = await this.cargador.buscar(
       'Declaracion',
       { id: declaracionId, servidor_publico_id: servidorId },

@@ -14,7 +14,7 @@ const SIDECAR = 'vigente.json';
 // Súbela cuando cambie el motor de PDF (pdf.service / Chromium) de forma que afecte el
 // resultado pero NO al HTML ni a las opciones; así se invalidan los PDF ya guardados. Los
 // cambios de plantilla o estilos ya viajan dentro del HTML, así que se invalidan solos.
-const VERSION_MOTOR = '2';
+const VERSION_MOTOR = '3';
 
 /**
  * Caché en disco del PDF de la declaración. La clave es el hash del HTML y las opciones

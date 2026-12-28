@@ -24,8 +24,8 @@ export interface SeccionAclaracion {
   respaldo?: string;
   /** Solo cuando la situación personal es 2, 5 o 6 (con pareja). */
   soloConPareja?: boolean;
-  /** Solo cuando el tipo de movimiento no es 3 (modificación). */
-  noModificacion?: boolean;
+  /** El apartado no se imprime si no hay aclaración (los demás dicen «No se registró»). */
+  soloSiExiste?: boolean;
   /** La declaración fiscal tiene un texto fijo cuando la observación viene vacía. */
   declaracionFiscal?: boolean;
 }
@@ -55,11 +55,6 @@ export const SECCIONES_ACLARACION: SeccionAclaracion[] = [
     respaldo: 'App\\DependienteEconomico',
   },
   { clave: 'INGRESOS NETOS', relacion: 'ingresos' },
-  {
-    clave: 'TE DESEMPENASTE COMO SERVIDOR PUBLICO',
-    relacion: 'fueservidorpublico',
-    noModificacion: true,
-  },
   {
     clave: 'DECLARACION FISCAL',
     relacion: 'documentosat',
@@ -91,6 +86,13 @@ export const SECCIONES_ACLARACION: SeccionAclaracion[] = [
     clave: 'PRESTAMO O COMODATOS A TERCEROS',
     relacion: 'prestamoscomodato',
     respaldo: 'App\\PrestamoComodato',
+  },
+  // El viejo la agrega al final de las patrimoniales y solo cuando existe.
+  {
+    clave: 'TE DESEMPENASTE COMO SERVIDOR PUBLICO',
+    relacion: 'fueservidorpublico',
+    respaldo: 'App\\FueServidorPublico',
+    soloSiExiste: true,
   },
   {
     clave: 'PARTICIPACION ECONOMICA O FINANCIERA EN EMPRESAS',
@@ -195,16 +197,16 @@ export function armarAclaraciones(
   respaldo: Map<string, string | null>,
 ): Record<string, string | null> {
   const aclaraciones: Record<string, string | null> = {};
-  for (const s of SECCIONES_ACLARACION) aclaraciones[s.clave] = null;
+  for (const s of SECCIONES_ACLARACION) {
+    if (!s.soloSiExiste) aclaraciones[s.clave] = null;
+  }
 
-  const tipoMovimiento = Number(declaracion.atributos['tipo_movimiento_id']);
   const situacion = Number(declaracion.atributos['situacion_personal_id']);
 
   for (const s of SECCIONES_ACLARACION) {
     if (!s.relacion && !s.directa) continue;
     if (s.soloConPareja && !SITUACIONES_CON_PAREJA.includes(situacion))
       continue;
-    if (s.noModificacion && tipoMovimiento === 3) continue;
 
     const aclaracion = s.relacion
       ? deRelacion(declaracion, s.relacion)

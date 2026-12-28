@@ -92,6 +92,17 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       tipoValor: 'App\\ExperienciaLaboral',
     },
   ],
+  // Persona física o moral del otorgante (BeneficioPrivado::RegimenFiscal del viejo): el generador
+  // la buscaba con el tipo de beneficio y salía otra.
+  BeneficioPrivado: [
+    {
+      nombre: 'RegimenFiscal',
+      tipo: 'belongsTo',
+      destino: 'regimenFiscal',
+      claveLocal: 'otorgante_id',
+      claveDestino: 'id',
+    },
+  ],
   // Motivo de la baja de un vehículo (Vehiculo::tipoBaja del Declaranet, fila "Estado: Baja").
   Vehiculo: [
     {
@@ -112,12 +123,22 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       claveLocal: 'institucion_participacion_id',
       claveDestino: 'id',
     },
+    {
+      nombre: 'aclaracionesDecl',
+      tipo: 'morphOne',
+      destino: 'Aclaraciones',
+      claveLocal: 'id',
+      claveDestino: 'aclaracionable_id',
+      tipoColumna: 'aclaracionable_type',
+      tipoValor: 'App\\ParticipacionDeclaracion',
+    },
   ],
+  // El formulario ofrece tipo_relaciones, el mismo catálogo que leía el PDF viejo.
   Representacion: [
     {
       nombre: 'titular',
       tipo: 'belongsTo',
-      destino: 'titularBien',
+      destino: 'tipoRelacion',
       claveLocal: 'titular_id',
       claveDestino: 'id',
     },
@@ -129,6 +150,8 @@ function aplicar(): Record<string, ModeloMeta> {
   // App\Respuesta no declara conexión: en el viejo lee la base por defecto (declaranet-v2,
   // «Sí»/«No»), no cddiputados (que tiene «Si» sin acento).
   catalogo.Respuesta.conexion = 'declaranet';
+  // El viejo imprime «MODIFICACIÓN» y «CONCLUSIÓN», con acento, como están en declaranet.
+  catalogo.TipoMovimientoMCG.conexion = 'declaranet';
   for (const [clase, relaciones] of Object.entries(CORRECCIONES)) {
     for (const rel of relaciones) {
       catalogo[clase].relaciones[rel.nombre.toLowerCase()] = rel;
