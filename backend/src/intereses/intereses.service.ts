@@ -122,14 +122,7 @@ export class InteresesService {
    */
   async iniciar(userId: number): Promise<{ id: number; folio: number }> {
     const servidorId = await this.acceso.servidorDeUsuario(userId);
-    const pendiente = await this.declaracionModel.findOne({
-      where: {
-        servidorPublicoId: servidorId,
-        tipoMovimientoId: TIPO_MOVIMIENTO.INTERESES,
-        fechaEnvio: null,
-      },
-    });
-    if (pendiente) throw new ConflictException(MENSAJE_INTERESES_PENDIENTE);
+    await this.exigirSinPendiente(servidorId);
 
     const ultima = await this.declaracionModel.findOne({
       where: { servidorPublicoId: servidorId },
@@ -141,6 +134,8 @@ export class InteresesService {
     return this.declaranet.transaction(async (transaction) => {
       await this.tomarCandado(transaction);
       try {
+        // Otra solicitud pudo crearla mientras se esperaba el candado.
+        await this.exigirSinPendiente(servidorId, transaction);
         const id = await this.copiar(ultima.id, columnas, transaction);
         const [fila] = await this.declaranet.query<{ maximo: number | null }>(
           'SELECT MAX(folio) AS maximo FROM folios_intereses',
@@ -160,6 +155,21 @@ export class InteresesService {
         });
       }
     });
+  }
+
+  private async exigirSinPendiente(
+    servidorId: number,
+    transaction?: Transaction,
+  ): Promise<void> {
+    const pendiente = await this.declaracionModel.findOne({
+      where: {
+        servidorPublicoId: servidorId,
+        tipoMovimientoId: TIPO_MOVIMIENTO.INTERESES,
+        fechaEnvio: null,
+      },
+      transaction,
+    });
+    if (pendiente) throw new ConflictException(MENSAJE_INTERESES_PENDIENTE);
   }
 
   private async tomarCandado(transaction: Transaction): Promise<void> {

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { TIPO_MOVIMIENTO } from '../declaracion/constantes';
 import { SECCIONES } from '../declaracion/secciones.catalogo';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import { esVisible, SeccionesService } from './secciones.service';
 
 const seccion = (clave: string) => SECCIONES.find((s) => s.clave === clave)!;
@@ -93,6 +94,7 @@ describe('SeccionesService', () => {
       servidorModel as never,
       datosModel as never,
       ningunoModel as never,
+      new TurnosDeclaracionService(),
     );
     acceso.obtenerPropia.mockResolvedValue(declaracion);
     acceso.obtenerEditable.mockResolvedValue(declaracion);
@@ -249,6 +251,7 @@ describe('SeccionesService', () => {
         servidorModel as never,
         datosModel as never,
         ningunoModel as never,
+        new TurnosDeclaracionService(),
         [],
         fiscal as never,
       );
@@ -277,6 +280,7 @@ describe('SeccionesService', () => {
         servidorModel as never,
         datosModel as never,
         ningunoModel as never,
+        new TurnosDeclaracionService(),
         [empleos] as never,
       );
       estudios.existeRegistro.mockResolvedValue(true);
@@ -350,6 +354,7 @@ describe('SeccionesService', () => {
         servidorModel as never,
         datosModel as never,
         ningunoModel as never,
+        new TurnosDeclaracionService(),
         [empleos] as never,
       );
       // Casado: la sección de la pareja es visible.
@@ -423,6 +428,75 @@ describe('SeccionesService', () => {
       await expect(
         service.quitarNinguno(9, 1, 'datos-generales'),
       ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe('guardados simultáneos', () => {
+    // Guarda como los manejadores reales: consulta y después crea o actualiza.
+    const conEspera = () => new Promise((r) => setImmediate(r));
+    let filas: unknown[];
+    let creadas: number;
+    let actualizadas: number;
+
+    beforeEach(() => {
+      filas = [];
+      creadas = 0;
+      actualizadas = 0;
+      datosGenerales.guardar.mockImplementation(async (_d, body) => {
+        const habia = filas.length > 0;
+        await conEspera();
+        if (habia) actualizadas++;
+        else {
+          creadas++;
+          filas.push(body);
+        }
+      });
+      estudios.crear.mockImplementation(async (_d, body) => {
+        await conEspera();
+        filas.push(body);
+      });
+    });
+
+    it('sección única vacía: una alta y una actualización', async () => {
+      await Promise.all([
+        service.guardar(9, 1, 'datos-generales', { a: 1 }),
+        service.guardar(9, 1, 'datos-generales', { a: 1 }),
+      ]);
+      expect([creadas, actualizadas]).toEqual([1, 1]);
+    });
+
+    it('dos altas idénticas crean un registro y responden lo mismo', async () => {
+      const [a, b] = await Promise.all([
+        service.crear(9, 1, 'datos-curriculares', { a: 1 }),
+        service.crear(9, 1, 'datos-curriculares', { a: 1 }),
+      ]);
+      expect(filas).toHaveLength(1);
+      expect(b).toBe(a);
+      // Ya terminada la primera, otra igual sí se crea.
+      await service.crear(9, 1, 'datos-curriculares', { a: 1 });
+      expect(filas).toHaveLength(2);
+    });
+
+    it('con distinto contenido o usuario se crean las dos', async () => {
+      await Promise.all([
+        service.crear(9, 1, 'datos-curriculares', { a: 1 }),
+        service.crear(9, 1, 'datos-curriculares', { a: 2 }),
+        service.crear(9, 2, 'datos-curriculares', { a: 1 }),
+      ]);
+      expect(filas).toHaveLength(3);
+    });
+
+    it('otra declaración no espera', async () => {
+      acceso.obtenerEditable.mockImplementation((id: number) =>
+        Promise.resolve({ ...declaracion, id }),
+      );
+      datosGenerales.guardar.mockImplementation((d: { id: number }) =>
+        d.id === 9 ? new Promise(() => undefined) : Promise.resolve(),
+      );
+      void service.guardar(9, 1, 'datos-generales', {});
+      await expect(
+        service.guardar(10, 1, 'datos-generales', {}),
+      ).resolves.toMatchObject({ clave: 'datos-generales' });
     });
   });
 });

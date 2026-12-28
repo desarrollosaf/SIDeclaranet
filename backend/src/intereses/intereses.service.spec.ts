@@ -97,6 +97,19 @@ describe('InteresesService', () => {
     expect(declaranet.transaction).not.toHaveBeenCalled();
   });
 
+  it('si aparece una pendiente mientras espera el candado: 409 sin insertar', async () => {
+    declaracionModel.findOne
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 40 })
+      .mockResolvedValueOnce({ id: 41 });
+    await expect(servicio.iniciar(1)).rejects.toThrow(
+      MENSAJE_INTERESES_PENDIENTE,
+    );
+    expect(consultas.some((c) => c.startsWith('INSERT'))).toBe(false);
+    expect(folioModel.create).not.toHaveBeenCalled();
+    expect(consultas[consultas.length - 1]).toContain('RELEASE_LOCK');
+  });
+
   it('sin declaración previa: 400', async () => {
     declaracionModel.findOne.mockResolvedValue(null);
     await expect(servicio.iniciar(1)).rejects.toBeInstanceOf(

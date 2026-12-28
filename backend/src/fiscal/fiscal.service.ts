@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { randomUUID } from 'crypto';
 import type { ArchivoSubido } from '../common/archivo-subido';
 import { DocumentoSat } from '../database/models/documento-sat.model';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import { ArchivosService } from '../documentos/archivos.service';
 import { contentTypeDe } from '../documentos/respuestas';
 import { validarPdf } from '../documentos/validar-pdf';
@@ -40,6 +41,7 @@ export class FiscalService {
     private readonly documentoModel: typeof DocumentoSat,
     private readonly archivos: ArchivosService,
     private readonly config: ConfigService,
+    private readonly turnos: TurnosDeclaracionService,
   ) {}
 
   private buscar(declaracionId: number) {
@@ -72,7 +74,17 @@ export class FiscalService {
     return this.archivos.existe(documento.ruta);
   }
 
-  async guardar(
+  guardar(
+    declaracionId: number,
+    requiereCargarEvidencia: boolean,
+    archivo: ArchivoSubido | undefined,
+  ): Promise<DeclaracionFiscal> {
+    return this.turnos.enTurno(declaracionId, () =>
+      this.guardarEnTurno(declaracionId, requiereCargarEvidencia, archivo),
+    );
+  }
+
+  private async guardarEnTurno(
     declaracionId: number,
     requiereCargarEvidencia: boolean,
     archivo: ArchivoSubido | undefined,

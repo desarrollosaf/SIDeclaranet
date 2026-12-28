@@ -7,6 +7,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { createHash } from 'node:crypto';
 import { Declaracion } from '../database/models/declaracion.model';
 import { FiscalService } from '../fiscal/fiscal.service';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -20,6 +21,7 @@ import {
   Seccion,
   SECCIONES,
 } from '../declaracion/secciones.catalogo';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import {
   VersionDeclaracion,
   versionDeclaracion,
@@ -105,12 +107,31 @@ export class SeccionesService {
     private readonly datosModel: typeof DatosGeneralesDeclaracion,
     @InjectModel(SeccionNinguno, 'declaranet')
     private readonly ningunoModel: typeof SeccionNinguno,
+    private readonly turnos: TurnosDeclaracionService,
     @Optional()
     @Inject(MANEJADORES_SUBLISTAS)
     private readonly sublistas: ManejadorSubLista[] = [],
     // La declaración fiscal tiene su propio módulo (fase 5): aporta el estado y la disponibilidad.
     @Optional() private readonly fiscal?: FiscalService,
   ) {}
+
+  // Un alta repetida mientras la primera sigue en curso (doble clic) crea un solo registro.
+  private altaUnica<T>(
+    declaracionId: number,
+    userId: number,
+    destino: string,
+    body: unknown,
+    tarea: () => Promise<T>,
+  ): Promise<T> {
+    const huella = createHash('sha256')
+      .update(JSON.stringify(body) ?? '')
+      .digest('hex');
+    // Con el usuario en la clave nadie recibe la respuesta de otro.
+    return this.turnos.unaVez(
+      `${declaracionId}:${userId}:${destino}:${huella}`,
+      () => this.turnos.enTurno(declaracionId, tarea),
+    );
+  }
 
   private manejador(clave: string): ManejadorSeccion | undefined {
     return this.manejadores.find((m) => m.clave === clave);
@@ -229,131 +250,143 @@ export class SeccionesService {
   }
 
   /** Sección única: guarda (crea o actualiza). */
-  async guardar(
+  guardar(
     declaracionId: number,
     userId: number,
     clave: string,
     body: unknown,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion, manejador } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'unico' || !manejador.guardar) {
-      throw new BadRequestException('La sección admite varios registros');
-    }
-    await manejador.guardar(declaracion, body);
-    return this.armarDetalle(declaracion, clave);
+    return this.turnos.enTurno(declaracionId, async () => {
+      const { declaracion, seccion, manejador } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
+      );
+      if (seccion.cardinalidad !== 'unico' || !manejador.guardar) {
+        throw new BadRequestException('La sección admite varios registros');
+      }
+      await manejador.guardar(declaracion, body);
+      return this.armarDetalle(declaracion, clave);
+    });
   }
 
   /** Sección múltiple: alta de un registro (quita la marca "ninguno"). */
-  async crear(
+  crear(
     declaracionId: number,
     userId: number,
     clave: string,
     body: unknown,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion, manejador } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'multiple' || !manejador.crear) {
-      throw new BadRequestException('La sección solo admite un registro');
-    }
-    await manejador.crear(declaracion, body);
-    await this.ningunoModel.destroy({
-      where: { declaracionId: declaracion.id, seccion: clave },
+    return this.altaUnica(declaracionId, userId, clave, body, async () => {
+      const { declaracion, seccion, manejador } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
+      );
+      if (seccion.cardinalidad !== 'multiple' || !manejador.crear) {
+        throw new BadRequestException('La sección solo admite un registro');
+      }
+      await manejador.crear(declaracion, body);
+      await this.ningunoModel.destroy({
+        where: { declaracionId: declaracion.id, seccion: clave },
+      });
+      return this.armarDetalle(declaracion, clave);
     });
-    return this.armarDetalle(declaracion, clave);
   }
 
-  async actualizar(
+  actualizar(
     declaracionId: number,
     userId: number,
     clave: string,
     registroId: number,
     body: unknown,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion, manejador } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'multiple' || !manejador.actualizar) {
-      throw new BadRequestException('La sección solo admite un registro');
-    }
-    await manejador.actualizar(declaracion, registroId, body);
-    return this.armarDetalle(declaracion, clave);
+    return this.turnos.enTurno(declaracionId, async () => {
+      const { declaracion, seccion, manejador } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
+      );
+      if (seccion.cardinalidad !== 'multiple' || !manejador.actualizar) {
+        throw new BadRequestException('La sección solo admite un registro');
+      }
+      await manejador.actualizar(declaracion, registroId, body);
+      return this.armarDetalle(declaracion, clave);
+    });
   }
 
-  async baja(
+  baja(
     declaracionId: number,
     userId: number,
     clave: string,
     registroId: number,
     body?: unknown,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion, manejador } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'multiple' || !manejador.baja) {
-      throw new BadRequestException('La sección solo admite un registro');
-    }
-    await manejador.baja(declaracion, registroId, body);
-    return this.armarDetalle(declaracion, clave);
+    return this.turnos.enTurno(declaracionId, async () => {
+      const { declaracion, seccion, manejador } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
+      );
+      if (seccion.cardinalidad !== 'multiple' || !manejador.baja) {
+        throw new BadRequestException('La sección solo admite un registro');
+      }
+      await manejador.baja(declaracion, registroId, body);
+      return this.armarDetalle(declaracion, clave);
+    });
   }
 
   /** Marca "Ninguno" (se guarda): solo secciones múltiples y sin registros vigentes. */
-  async marcarNinguno(
+  marcarNinguno(
     declaracionId: number,
     userId: number,
     clave: string,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion, manejador } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'multiple') {
-      throw new BadRequestException(
-        'Solo las secciones múltiples admiten "ninguno"',
+    return this.turnos.enTurno(declaracionId, async () => {
+      const { declaracion, seccion, manejador } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
       );
-    }
-    if (await manejador.tieneDatos(declaracion)) {
-      throw new UnprocessableEntityException(
-        'La sección ya tiene registros: no puede marcarse como "ninguno"',
-      );
-    }
-    await this.ningunoModel.findOrCreate({
-      where: { declaracionId: declaracion.id, seccion: clave },
+      if (seccion.cardinalidad !== 'multiple') {
+        throw new BadRequestException(
+          'Solo las secciones múltiples admiten "ninguno"',
+        );
+      }
+      if (await manejador.tieneDatos(declaracion)) {
+        throw new UnprocessableEntityException(
+          'La sección ya tiene registros: no puede marcarse como "ninguno"',
+        );
+      }
+      await this.ningunoModel.findOrCreate({
+        where: { declaracionId: declaracion.id, seccion: clave },
+      });
+      return this.armarDetalle(declaracion, clave);
     });
-    return this.armarDetalle(declaracion, clave);
   }
 
   /** Quita la marca "Ninguno" de una sección múltiple (si no la tenía, no pasa nada). */
-  async quitarNinguno(
+  quitarNinguno(
     declaracionId: number,
     userId: number,
     clave: string,
   ): Promise<DetalleSeccion> {
-    const { declaracion, seccion } = await this.editable(
-      declaracionId,
-      userId,
-      clave,
-    );
-    if (seccion.cardinalidad !== 'multiple') {
-      throw new BadRequestException(
-        'Solo las secciones múltiples admiten "ninguno"',
+    return this.turnos.enTurno(declaracionId, async () => {
+      const { declaracion, seccion } = await this.editable(
+        declaracionId,
+        userId,
+        clave,
       );
-    }
-    await this.ningunoModel.destroy({
-      where: { declaracionId: declaracion.id, seccion: clave },
+      if (seccion.cardinalidad !== 'multiple') {
+        throw new BadRequestException(
+          'Solo las secciones múltiples admiten "ninguno"',
+        );
+      }
+      await this.ningunoModel.destroy({
+        where: { declaracionId: declaracion.id, seccion: clave },
+      });
+      return this.armarDetalle(declaracion, clave);
     });
-    return this.armarDetalle(declaracion, clave);
   }
 
   // ----- Listas anidadas (.../:clave/:registroId/:sub) ------------------------------
@@ -408,7 +441,7 @@ export class SeccionesService {
     return { clave, sub, editable: !estaEnviada(declaracion), ...datos };
   }
 
-  async crearSub(
+  crearSub(
     declaracionId: number,
     userId: number,
     clave: string,
@@ -416,21 +449,29 @@ export class SeccionesService {
     sub: string,
     body: unknown,
   ): Promise<DetalleSubLista> {
-    const declaracion = await this.acceso.obtenerEditable(
+    return this.altaUnica(
       declaracionId,
       userId,
+      `${clave}/${registroId}/${sub}`,
+      body,
+      async () => {
+        const declaracion = await this.acceso.obtenerEditable(
+          declaracionId,
+          userId,
+        );
+        const manejador = await this.resolverSub(
+          declaracion,
+          clave,
+          registroId,
+          sub,
+        );
+        await manejador.crearSub(declaracion, registroId, body);
+        return this.armarSub(declaracion, clave, registroId, sub);
+      },
     );
-    const manejador = await this.resolverSub(
-      declaracion,
-      clave,
-      registroId,
-      sub,
-    );
-    await manejador.crearSub(declaracion, registroId, body);
-    return this.armarSub(declaracion, clave, registroId, sub);
   }
 
-  async actualizarSub(
+  actualizarSub(
     declaracionId: number,
     userId: number,
     clave: string,
@@ -439,21 +480,23 @@ export class SeccionesService {
     subId: number,
     body: unknown,
   ): Promise<DetalleSubLista> {
-    const declaracion = await this.acceso.obtenerEditable(
-      declaracionId,
-      userId,
-    );
-    const manejador = await this.resolverSub(
-      declaracion,
-      clave,
-      registroId,
-      sub,
-    );
-    await manejador.actualizarSub(declaracion, registroId, subId, body);
-    return this.armarSub(declaracion, clave, registroId, sub);
+    return this.turnos.enTurno(declaracionId, async () => {
+      const declaracion = await this.acceso.obtenerEditable(
+        declaracionId,
+        userId,
+      );
+      const manejador = await this.resolverSub(
+        declaracion,
+        clave,
+        registroId,
+        sub,
+      );
+      await manejador.actualizarSub(declaracion, registroId, subId, body);
+      return this.armarSub(declaracion, clave, registroId, sub);
+    });
   }
 
-  async bajaSub(
+  bajaSub(
     declaracionId: number,
     userId: number,
     clave: string,
@@ -462,17 +505,19 @@ export class SeccionesService {
     subId: number,
     body?: unknown,
   ): Promise<DetalleSubLista> {
-    const declaracion = await this.acceso.obtenerEditable(
-      declaracionId,
-      userId,
-    );
-    const manejador = await this.resolverSub(
-      declaracion,
-      clave,
-      registroId,
-      sub,
-    );
-    await manejador.bajaSub(declaracion, registroId, subId, body);
-    return this.armarSub(declaracion, clave, registroId, sub);
+    return this.turnos.enTurno(declaracionId, async () => {
+      const declaracion = await this.acceso.obtenerEditable(
+        declaracionId,
+        userId,
+      );
+      const manejador = await this.resolverSub(
+        declaracion,
+        clave,
+        registroId,
+        sub,
+      );
+      await manejador.bajaSub(declaracion, registroId, subId, body);
+      return this.armarSub(declaracion, clave, registroId, sub);
+    });
   }
 }

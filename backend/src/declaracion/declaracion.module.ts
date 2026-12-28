@@ -6,6 +6,7 @@ import { MODELOS_ACCESO, MODELOS_DECLARANET } from '../database/models';
 import { DeclaracionAccesoService } from './declaracion-acceso.service';
 import { DeclaracionesController } from './declaraciones.controller';
 import { DeclaracionesService } from './declaraciones.service';
+import { TurnosDeclaracionService } from './turnos-declaracion.service';
 
 @Module({
   imports: [
@@ -16,7 +17,15 @@ import { DeclaracionesService } from './declaraciones.service';
     SequelizeModule.forFeature(MODELOS_DECLARANET, 'declaranet'),
   ],
   controllers: [DeclaracionesController],
-  providers: [DeclaracionAccesoService, DeclaracionesService],
-  exports: [DeclaracionAccesoService, SequelizeModule],
+  providers: [
+    DeclaracionAccesoService,
+    DeclaracionesService,
+    TurnosDeclaracionService,
+  ],
+  exports: [
+    DeclaracionAccesoService,
+    TurnosDeclaracionService,
+    SequelizeModule,
+  ],
 })
 export class DeclaracionModule {}

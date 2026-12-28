@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { ArchivoSubido } from '../common/archivo-subido';
 import type { DocumentoSat } from '../database/models/documento-sat.model';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import type { ArchivosService } from '../documentos/archivos.service';
 import { FiscalService, MENSAJE_FALTA_ACUSE } from './fiscal.service';
 
@@ -34,6 +35,7 @@ describe('FiscalService', () => {
       documentoModel as unknown as typeof DocumentoSat,
       archivos as unknown as ArchivosService,
       config as unknown as ConfigService,
+      new TurnosDeclaracionService(),
     );
     archivos.guardar.mockResolvedValue('documentosat/nuevo.pdf');
   });
