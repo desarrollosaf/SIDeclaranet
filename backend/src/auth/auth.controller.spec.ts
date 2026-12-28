@@ -4,9 +4,11 @@ import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { LimiteIntentosService } from './limite-intentos.service';
+import { SesionesCerradasService } from './sesiones-cerradas.service';
 
 describe('AuthController: límite de intentos', () => {
   const servicio = { login: jest.fn() };
+  const cerradas = { cerrar: jest.fn() };
   const dto = { email: 'ana@correo.com', password: 'x' };
   const req = { ip: '10.0.0.1' } as Request;
   let limite: LimiteIntentosService;
@@ -20,6 +22,7 @@ describe('AuthController: límite de intentos', () => {
     controlador = new AuthController(
       servicio as unknown as AuthService,
       limite,
+      cerradas as unknown as SesionesCerradasService,
     );
   });
 
@@ -45,6 +48,13 @@ describe('AuthController: límite de intentos', () => {
     servicio.login.mockResolvedValue({ token: 't' });
     await expect(controlador.login(dto, req)).resolves.toEqual({ token: 't' });
     expect(limite.tamano).toBe(0);
+  });
+
+  it('cerrar-sesion cierra el sid de la sesión', () => {
+    controlador.cerrarSesion({
+      user: { sub: 7, sid: 'sid-1' },
+    } as unknown as Request);
+    expect(cerradas.cerrar).toHaveBeenCalledWith('sid-1');
   });
 
   it('un error que no es de credenciales no cuenta', async () => {

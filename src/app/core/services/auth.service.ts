@@ -42,6 +42,21 @@ export class AuthService {
     this.currentUser.set(null);
   }
 
+  /** «Cerrar sesión»: anula el token en el API y sale sin esperar la respuesta. */
+  cerrarSesion(): void {
+    const token = this.token;
+    if (token) {
+      this.http
+        .post<void>(
+          `${environment.apiUrl}/auth/cerrar-sesion`,
+          {},
+          { headers: { Authorization: `Bearer ${token}` } },
+        )
+        .subscribe({ error: () => undefined });
+    }
+    this.logout();
+  }
+
   get token(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }

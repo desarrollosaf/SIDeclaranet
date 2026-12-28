@@ -229,7 +229,7 @@ export class Shell {
   }
 
   logout(): void {
-    this.authService.logout();
+    this.authService.cerrarSesion();
     void this.router.navigateByUrl('/login');
   }
 }

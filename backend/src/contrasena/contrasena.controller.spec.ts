@@ -1,5 +1,6 @@
 import { BadRequestException, HttpException } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
+import { AuthService } from '../auth/auth.service';
 import { ContrasenaController } from './contrasena.controller';
 import { ContrasenaService } from './contrasena.service';
 
@@ -13,6 +14,9 @@ describe('ContrasenaController', () => {
   const liberar = jest.fn();
   const limiteOlvide = { reservar: jest.fn() };
   const limiteCambio = { reservar: jest.fn(), reiniciar: jest.fn() };
+  const auth = { tokenTrasCambioDeContrasena: jest.fn() };
+  const setHeader = jest.fn();
+  const res = { setHeader } as unknown as Response;
   const req = { ip: '10.0.0.1', user: { sub: 9 } } as unknown as Request;
   let controlador: ContrasenaController;
 
@@ -24,6 +28,7 @@ describe('ContrasenaController', () => {
       servicio as unknown as ContrasenaService,
       limiteOlvide as never,
       limiteCambio as never,
+      auth as unknown as AuthService,
     );
   });
 
@@ -59,10 +64,25 @@ describe('ContrasenaController', () => {
     await controlador.cambiar(
       { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
       req,
+      res,
     );
     expect(servicio.cambiar).toHaveBeenCalledWith(9, 'a', 'nueva1234');
     expect(liberar).toHaveBeenCalled();
     expect(limiteCambio.reiniciar).toHaveBeenCalledWith('9');
+  });
+
+  it('cambiar manda un token nuevo para que esta sesión siga abierta', async () => {
+    servicio.cambiar.mockResolvedValue({ mensaje: 'ok' });
+    auth.tokenTrasCambioDeContrasena.mockResolvedValue('token-nuevo');
+    await expect(
+      controlador.cambiar(
+        { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
+        req,
+        res,
+      ),
+    ).resolves.toEqual({ mensaje: 'ok' });
+    expect(auth.tokenTrasCambioDeContrasena).toHaveBeenCalledWith({ sub: 9 });
+    expect(setHeader).toHaveBeenCalledWith('X-Token-Renovado', 'token-nuevo');
   });
 
   it('cambiar cuenta como fallo una contraseña actual incorrecta', async () => {
@@ -71,8 +91,10 @@ describe('ContrasenaController', () => {
       controlador.cambiar(
         { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
         req,
+        res,
       ),
     ).rejects.toThrow();
+    expect(auth.tokenTrasCambioDeContrasena).not.toHaveBeenCalled();
     expect(limiteCambio.reservar).toHaveBeenCalledWith('10.0.0.1', '9');
     expect(liberar).not.toHaveBeenCalled();
   });
@@ -83,6 +105,7 @@ describe('ContrasenaController', () => {
       controlador.cambiar(
         { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
         req,
+        res,
       ),
     ).rejects.toThrow();
     expect(liberar).toHaveBeenCalled();

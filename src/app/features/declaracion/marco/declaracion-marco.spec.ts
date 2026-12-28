@@ -118,13 +118,22 @@ describe('DeclaracionMarco', () => {
   it('Ver declaración en captura abre la página web en otra pestaña, sin pedir el PDF', () => {
     const html = '<html><body>datos</body></html>';
     vista.mockReturnValue(of(html));
-    const document = { open: vi.fn(), write: vi.fn(), close: vi.fn() };
-    const abrir = vi.spyOn(window, 'open').mockReturnValue({ document } as unknown as Window);
+    // Documento vacío: el paginador no encuentra la hoja y no cambia nada.
+    const doc = window.document.implementation.createHTMLDocument('');
+    const abrirDoc = vi.spyOn(doc, 'open').mockImplementation(() => doc as never);
+    const escribir = vi.spyOn(doc, 'write').mockImplementation(() => undefined);
+    const cerrar = vi.spyOn(doc, 'close').mockImplementation(() => undefined);
+    const paginar = vi.spyOn(doc, 'querySelector');
+    const abrir = vi.spyOn(window, 'open').mockReturnValue({ document: doc } as unknown as Window);
     const el = crear({ editable: true, aclaracion: 'no-disponible', tipoMovimiento: 'Inicial' });
     el.querySelector<HTMLButtonElement>('button.menu__accion')!.click();
     expect(abrir).toHaveBeenCalledWith('', '_blank');
     expect(vista).toHaveBeenCalledWith(5);
-    expect(document.write).toHaveBeenCalledWith(html);
+    expect(abrirDoc).toHaveBeenCalled();
+    expect(escribir).toHaveBeenCalledWith(html);
+    // Se pagina después de cerrar el documento.
+    expect(paginar).toHaveBeenCalledWith('.hoja');
+    expect(paginar.mock.invocationCallOrder[0]).toBeGreaterThan(cerrar.mock.invocationCallOrder[0]);
     expect(pdf).not.toHaveBeenCalled();
   });
 

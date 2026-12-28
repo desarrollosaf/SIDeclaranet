@@ -8,7 +8,7 @@ describe('JwtAuthGuard', () => {
   const jwtService = { verifyAsync: jest.fn() };
   const config = { get: jest.fn().mockReturnValue('secreto') };
   const authService = {
-    sesionVigente: jest.fn(),
+    validarSesion: jest.fn(),
     firmarToken: jest.fn().mockResolvedValue('token-nuevo'),
   };
   const response = { setHeader: jest.fn() };
@@ -36,25 +36,31 @@ describe('JwtAuthGuard', () => {
       sub: 7,
       email: 'a@b.com',
       roles: ['Administrador'],
+      sid: 'sid-1',
+      huella: 'h',
     });
-    authService.sesionVigente.mockResolvedValue(['Consulta']);
+    authService.validarSesion.mockResolvedValue(['Consulta']);
     const request: Record<string, unknown> = {
       headers: { authorization: 'Bearer abc' },
     };
 
     await expect(guard.canActivate(contexto(request))).resolves.toBe(true);
 
-    expect(authService.sesionVigente).toHaveBeenCalledWith(7);
+    expect(authService.validarSesion).toHaveBeenCalledWith(
+      expect.objectContaining({ sub: 7, sid: 'sid-1', huella: 'h' }),
+    );
     expect(request['user']).toEqual({
       sub: 7,
       email: 'a@b.com',
       roles: ['Consulta'],
+      sid: 'sid-1',
+      huella: 'h',
     });
   });
 
   it('rechaza al usuario que ya no existe (401)', async () => {
     jwtService.verifyAsync.mockResolvedValue({ sub: 7, roles: ['Consulta'] });
-    authService.sesionVigente.mockRejectedValue(
+    authService.validarSesion.mockRejectedValue(
       new UnauthorizedException('Sesión no válida'),
     );
 
@@ -69,7 +75,7 @@ describe('JwtAuthGuard', () => {
     await expect(
       guard.canActivate(contexto({ headers: { authorization: 'Bearer abc' } })),
     ).rejects.toThrow(new UnauthorizedException('Token inválido o expirado'));
-    expect(authService.sesionVigente).not.toHaveBeenCalled();
+    expect(authService.validarSesion).not.toHaveBeenCalled();
   });
 
   it('renueva el token (sesión por inactividad) si ya pasó más de un minuto', async () => {
@@ -77,16 +83,23 @@ describe('JwtAuthGuard', () => {
       sub: 7,
       email: 'a@b.com',
       roles: [],
+      sid: 'sid-1',
+      huella: 'h',
       iat: Math.floor(Date.now() / 1000) - 120,
     });
-    authService.sesionVigente.mockResolvedValue(['Consulta']);
+    authService.validarSesion.mockResolvedValue(['Consulta']);
 
     await guard.canActivate(
       contexto({ headers: { authorization: 'Bearer abc' } }),
     );
 
     expect(authService.firmarToken).toHaveBeenCalledWith(
-      expect.objectContaining({ sub: 7, roles: ['Consulta'] }),
+      expect.objectContaining({
+        sub: 7,
+        roles: ['Consulta'],
+        sid: 'sid-1',
+        huella: 'h',
+      }),
     );
     expect(response.setHeader).toHaveBeenCalledWith(
       CABECERA_TOKEN_RENOVADO,
@@ -101,7 +114,7 @@ describe('JwtAuthGuard', () => {
       roles: [],
       iat: Math.floor(Date.now() / 1000) - 10,
     });
-    authService.sesionVigente.mockResolvedValue([]);
+    authService.validarSesion.mockResolvedValue([]);
 
     await guard.canActivate(
       contexto({ headers: { authorization: 'Bearer abc' } }),

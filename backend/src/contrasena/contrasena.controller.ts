@@ -10,9 +10,14 @@ import {
   Post,
   Put,
   Req,
+  Res,
 } from '@nestjs/common';
-import type { Request } from 'express';
-import type { JwtPayload } from '../auth/guards/jwt-auth.guard';
+import type { Request, Response } from 'express';
+import { AuthService } from '../auth/auth.service';
+import {
+  CABECERA_TOKEN_RENOVADO,
+  type JwtPayload,
+} from '../auth/guards/jwt-auth.guard';
 import { LimiteIntentosService } from '../auth/limite-intentos.service';
 import { Autenticado } from '../common/autenticado';
 import { ContrasenaService } from './contrasena.service';
@@ -27,6 +32,7 @@ export class ContrasenaController {
     private readonly servicio: ContrasenaService,
     @Inject(LIMITE_OLVIDE) private readonly limiteOlvide: LimiteIntentosService,
     @Inject(LIMITE_CAMBIO) private readonly limiteCambio: LimiteIntentosService,
+    private readonly auth: AuthService,
   ) {}
 
   /** Público. Cada solicitud cuenta para el límite (evita inundar un buzón). */
@@ -53,22 +59,33 @@ export class ContrasenaController {
   /** Con sesión: cambia la contraseña sabiendo la actual. */
   @Put()
   @Autenticado()
-  async cambiar(@Body() dto: CambiarDto, @Req() req: Request) {
+  async cambiar(
+    @Body() dto: CambiarDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const usuario = req['user'] as JwtPayload;
     const clave = String(usuario.sub);
     const liberar = this.limiteCambio.reservar(req.ip, clave);
+    let respuesta: { mensaje: string };
     try {
-      const respuesta = await this.servicio.cambiar(
+      respuesta = await this.servicio.cambiar(
         usuario.sub,
         dto.actual,
         dto.password,
       );
       liberar();
       this.limiteCambio.reiniciar(clave);
-      return respuesta;
     } catch (error) {
       if (!(error instanceof BadRequestException)) liberar();
       throw error;
     }
+    // Las demás sesiones se cierran solas (huella vieja); esta sigue abierta. Reemplaza
+    // el token que el guard haya renovado con la huella anterior.
+    res.setHeader(
+      CABECERA_TOKEN_RENOVADO,
+      await this.auth.tokenTrasCambioDeContrasena(usuario),
+    );
+    return respuesta;
   }
 }

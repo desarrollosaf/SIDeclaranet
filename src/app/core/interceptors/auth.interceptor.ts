@@ -23,11 +23,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const toastService = inject(ToastService);
   const token = authService.token;
 
+  const esCierre = req.url === `${environment.apiUrl}/auth/cerrar-sesion`;
   const solicitud = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
   return next(solicitud).pipe(
     tap((evento) => {
-      if (!(evento instanceof HttpResponse)) return;
+      // El token que traiga el cierre no debe revivir la sesión ni pisar la de otra cuenta.
+      if (!(evento instanceof HttpResponse) || esCierre) return;
       const renovado = evento.headers.get(CABECERA_TOKEN_RENOVADO);
       // Solo si la sesión sigue abierta (no revivir una sesión cerrada mientras viajaba).
       if (renovado && authService.token) authService.guardarToken(renovado);
@@ -35,7 +37,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       const esLogin = req.url === `${environment.apiUrl}/auth/login`;
 
-      if (error instanceof HttpErrorResponse && error.status === 401 && !esLogin) {
+      if (error instanceof HttpErrorResponse && error.status === 401 && !esLogin && !esCierre) {
         const motivo = authService.expirado ? 'inactividad' : 'sesion';
         authService.logout();
         void router.navigate(['/login'], { queryParams: { motivo } });

@@ -30,6 +30,7 @@ import {
 import { Icono } from '../../../shared/icono/icono';
 import { abrirPdf } from '../../../shared/utils/descarga';
 import { DeclaracionEstado } from '../declaracion-estado';
+import { paginarVista } from './paginar-vista';
 
 const GRUPOS = [
   { clave: 'patrimonial', titulo: 'Declaración de situación patrimonial' },
@@ -185,6 +186,7 @@ export class DeclaracionMarco {
           ventana.document.open();
           ventana.document.write(html);
           ventana.document.close();
+          paginarVista(ventana.document);
         }
       },
       error: (err) => {

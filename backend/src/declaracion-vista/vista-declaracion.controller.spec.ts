@@ -1,4 +1,3 @@
-import { Script } from 'node:vm';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Request } from 'express';
 import type { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
@@ -36,19 +35,14 @@ describe('VistaDeclaracionController', () => {
     expect(html).toContain('<body><div class="hoja">');
     expect(html).toContain('<div class="hoja-enc"><img src="data:img"');
     expect(html).toContain('.hoja{');
-    // El contenido queda visible en la hoja continua; el paginador la sustituye si puede correr.
+    // El contenido queda visible en la hoja continua; la pagina el front (la CSP bloquea
+    // los scripts en línea).
     expect(html).toContain(
-      '<div class="contenido"><p>datos</p></div></div><script>',
+      '<div class="contenido"><p>datos</p></div></div></body>',
     );
+    expect(html).not.toContain('<script');
     expect(html).not.toContain('display:none');
     expect(html).toContain('.pagina{');
-    expect(html).toContain("'Página '+(n+1)+'/'+total");
-  });
-
-  it('el paginador es JavaScript válido', async () => {
-    const html = await controlador.vista(5, req);
-    const codigo = html.split('<script>')[1].split('</script>')[0];
-    expect(() => new Script(codigo)).not.toThrow();
   });
 
   it.each([new NotFoundException(), new ConflictException()])(

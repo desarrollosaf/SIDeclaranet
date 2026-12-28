@@ -12,6 +12,7 @@ import { AuthService } from '../src/auth/auth.service';
 import { JwtAuthGuard } from '../src/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../src/auth/guards/roles.guard';
 import { LimiteIntentosService } from '../src/auth/limite-intentos.service';
+import { SesionesCerradasService } from '../src/auth/sesiones-cerradas.service';
 
 describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
@@ -24,6 +25,7 @@ describe('Auth (e2e)', () => {
       providers: [
         { provide: AuthService, useValue: auth },
         LimiteIntentosService,
+        SesionesCerradasService,
         { provide: ConfigService, useValue: { get: jest.fn() } },
       ],
     })

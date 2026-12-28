@@ -6,6 +6,7 @@ import { MODELOS_ACCESO } from '../database/models';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { SesionesCerradasService } from './sesiones-cerradas.service';
 
 @Module({
   imports: [
@@ -17,7 +18,13 @@ import { RolesGuard } from './guards/roles.guard';
       }),
     }),
   ],
-  providers: [AuthService, JwtAuthGuard, RolesGuard],
-  exports: [JwtModule, AuthService, JwtAuthGuard, RolesGuard],
+  providers: [AuthService, SesionesCerradasService, JwtAuthGuard, RolesGuard],
+  exports: [
+    JwtModule,
+    AuthService,
+    SesionesCerradasService,
+    JwtAuthGuard,
+    RolesGuard,
+  ],
 })
 export class JwtAuthModule {}

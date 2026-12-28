@@ -68,4 +68,25 @@ describe('authInterceptor', () => {
     controlador.expectOne(url).flush({}, { headers: { [CABECERA_TOKEN_RENOVADO]: 'nuevo' } });
     expect(auth.guardarToken).toHaveBeenCalledWith('nuevo');
   });
+
+  it('en la respuesta de cerrar-sesion ignora el token renovado', () => {
+    const cierre = `${environment.apiUrl}/auth/cerrar-sesion`;
+    const controlador = TestBed.inject(HttpTestingController);
+    TestBed.inject(HttpClient).post(cierre, {}).subscribe();
+    // auth.token sigue puesto: como si ya hubiera entrado otra cuenta.
+    controlador.expectOne(cierre).flush(null, { headers: { [CABECERA_TOKEN_RENOVADO]: 'viejo' } });
+    expect(auth.guardarToken).not.toHaveBeenCalled();
+  });
+
+  it('un 401 de cerrar-sesion no redirige ni cierra la sesión actual', () => {
+    const cierre = `${environment.apiUrl}/auth/cerrar-sesion`;
+    const controlador = TestBed.inject(HttpTestingController);
+    TestBed.inject(HttpClient)
+      .post(cierre, {})
+      .subscribe({ error: () => undefined });
+    controlador.expectOne(cierre).flush(null, { status: 401, statusText: 'x' });
+    expect(auth.logout).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(TestBed.inject(ToastService).toasts().length).toBe(0);
+  });
 });

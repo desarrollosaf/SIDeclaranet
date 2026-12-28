@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -8,12 +9,14 @@ import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { ModelHasRole } from '../database/models/model-has-role.model';
 import { User } from '../database/models/user.model';
 import { AuthService } from './auth.service';
+import { SesionesCerradasService } from './sesiones-cerradas.service';
 
 describe('AuthService', () => {
   let service: AuthService;
   let hashLaravel: string;
 
-  const userModel = { findOne: jest.fn() };
+  const userModel = { findOne: jest.fn(), findByPk: jest.fn() };
+  const cerradas = { estaCerrada: jest.fn() };
   const sequelize = { query: jest.fn() };
   const modelHasRoleModel = { findAll: jest.fn() };
   const jwtService = {
@@ -40,6 +43,21 @@ describe('AuthService', () => {
     },
   });
 
+  const huellaDe = (hash: string) =>
+    createHmac('sha256', 'secreto')
+      .update(hash)
+      .digest('base64url')
+      .slice(0, 22);
+
+  const sesion = (extra: object = {}) => ({
+    sub: 7,
+    email: 'ana@correo.com',
+    roles: ['Administrador'],
+    sid: 'sid-1',
+    huella: huellaDe(hashLaravel),
+    ...extra,
+  });
+
   beforeAll(async () => {
     // Laravel guarda los hashes con prefijo $2y$.
     const hash = await bcrypt.hash('secreto123', 4);
@@ -56,6 +74,7 @@ describe('AuthService', () => {
         { provide: getModelToken(ModelHasRole), useValue: modelHasRoleModel },
         { provide: JwtService, useValue: jwtService },
         { provide: ConfigService, useValue: config },
+        { provide: SesionesCerradasService, useValue: cerradas },
         {
           provide: BcryptService,
           useValue: {
@@ -85,22 +104,44 @@ describe('AuthService', () => {
     });
     expect(JSON.stringify(res)).not.toContain(hashLaravel);
     expect(jwtService.signAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ sub: 7 }),
+      expect.objectContaining({
+        sub: 7,
+        sid: expect.stringMatching(/^[0-9a-f-]{36}$/) as string,
+        huella: huellaDe(hashLaravel),
+      }),
       expect.objectContaining({ expiresIn: 3600 }),
     );
   });
 
-  it('firmarToken da el plazo completo y solo guarda sub, email y roles', async () => {
+  it('cada inicio de sesión tiene su propio sid', async () => {
+    userModel.findOne.mockResolvedValue(usuarioBase());
+    modelHasRoleModel.findAll.mockResolvedValue([]);
+    await service.login('ana@correo.com', 'secreto123');
+    await service.login('ana@correo.com', 'secreto123');
+    const firmados = jwtService.signAsync.mock.calls as [{ sid: string }][];
+    const [a, b] = firmados.map(([payload]) => payload.sid);
+    expect(a).not.toBe(b);
+  });
+
+  it('firmarToken da el plazo completo y conserva sid y huella', async () => {
     await service.firmarToken({
       sub: 7,
       email: 'ana@correo.com',
       roles: ['Consulta'],
+      sid: 'sid-1',
+      huella: 'h',
       iat: 1,
       exp: 2,
     } as never);
 
     expect(jwtService.signAsync).toHaveBeenCalledWith(
-      { sub: 7, email: 'ana@correo.com', roles: ['Consulta'] },
+      {
+        sub: 7,
+        email: 'ana@correo.com',
+        roles: ['Consulta'],
+        sid: 'sid-1',
+        huella: 'h',
+      },
       { secret: 'secreto', expiresIn: 3600 },
     );
   });
@@ -130,19 +171,81 @@ describe('AuthService', () => {
     expect(r.usuario).not.toHaveProperty('password');
   });
 
-  it('sesionVigente falla sin filas y devuelve los roles si existen', async () => {
-    sequelize.query.mockResolvedValueOnce([]);
-    await expect(service.sesionVigente(7)).rejects.toBeInstanceOf(
-      UnauthorizedException,
+  const fila = (nombre: string | null) => ({ nombre, password: hashLaravel });
+
+  it('validarSesion usa los roles de la BD, no los del token', async () => {
+    sequelize.query.mockResolvedValueOnce([fila('Consulta')]);
+    await expect(service.validarSesion(sesion())).resolves.toEqual([
+      'Consulta',
+    ]);
+    sequelize.query.mockResolvedValueOnce([fila(null)]);
+    await expect(service.validarSesion(sesion())).resolves.toEqual([]);
+    expect(sequelize.query).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{ sid: undefined }, { huella: undefined }])(
+    'validarSesion rechaza un token sin %o',
+    async (falta) => {
+      sequelize.query.mockResolvedValue([fila('Consulta')]);
+      await expect(service.validarSesion(sesion(falta))).rejects.toThrow(
+        'Sesión no válida',
+      );
+    },
+  );
+
+  it('validarSesion rechaza una sesión cerrada', async () => {
+    sequelize.query.mockResolvedValueOnce([fila('Consulta')]);
+    cerradas.estaCerrada.mockReturnValueOnce(true);
+    await expect(service.validarSesion(sesion())).rejects.toThrow(
+      'Sesión no válida',
     );
-    sequelize.query.mockResolvedValueOnce([{ nombre: 'Consulta' }]);
-    await expect(service.sesionVigente(7)).resolves.toEqual(['Consulta']);
-    sequelize.query.mockResolvedValueOnce([{ nombre: null }]);
-    await expect(service.sesionVigente(7)).resolves.toEqual([]);
+    expect(cerradas.estaCerrada).toHaveBeenCalledWith('sid-1');
+  });
+
+  it('validarSesion rechaza al usuario que ya no existe', async () => {
+    sequelize.query.mockResolvedValueOnce([]);
+    await expect(service.validarSesion(sesion())).rejects.toThrow(
+      'Sesión no válida',
+    );
+  });
+
+  it.each(['A'.repeat(22), 'corta'])(
+    'validarSesion rechaza la huella distinta %s',
+    async (huella) => {
+      sequelize.query.mockResolvedValueOnce([fila('Consulta')]);
+      await expect(service.validarSesion(sesion({ huella }))).rejects.toThrow(
+        'Sesión no válida',
+      );
+    },
+  );
+
+  it('validarSesion rechaza la sesión si cambió la contraseña', async () => {
+    sequelize.query.mockResolvedValueOnce([
+      { nombre: null, password: '$2y$10$otrohash' },
+    ]);
+    await expect(service.validarSesion(sesion())).rejects.toThrow(
+      'Sesión no válida',
+    );
+  });
+
+  it('tras cambiar la contraseña firma el mismo sid con la huella actual', async () => {
+    userModel.findByPk.mockResolvedValue({ password: '$2b$10$nuevohash' });
+    await expect(service.tokenTrasCambioDeContrasena(sesion())).resolves.toBe(
+      'token-firmado',
+    );
+    expect(jwtService.signAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sid: 'sid-1',
+        huella: huellaDe('$2b$10$nuevohash'),
+      }),
+      expect.anything(),
+    );
   });
 
   it('perfil devuelve el usuario sin contraseña', async () => {
-    sequelize.query.mockResolvedValueOnce([{ nombre: 'Consulta' }]);
+    modelHasRoleModel.findAll.mockResolvedValue([
+      { rol: { name: 'Consulta' } },
+    ]);
     userModel.findOne.mockResolvedValue(usuarioBase());
     const perfil = await service.perfil(7);
     expect(perfil).toEqual({

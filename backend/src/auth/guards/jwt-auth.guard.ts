@@ -13,6 +13,10 @@ export interface JwtPayload {
   sub: number;
   email: string;
   roles: string[];
+  // Identifica el inicio de sesión; se conserva al renovar.
+  sid: string;
+  // Huella de la contraseña con la que se emitió.
+  huella: string;
   iat?: number;
 }
 
@@ -50,7 +54,7 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     // Corte inmediato: se revalida en BD y se usan los roles actuales, no los del token.
-    const roles = await this.authService.sesionVigente(payload.sub);
+    const roles = await this.authService.validarSesion(payload);
     request['user'] = { ...payload, roles };
 
     // Sesión por inactividad: cada petición vuelve a contar el plazo completo.

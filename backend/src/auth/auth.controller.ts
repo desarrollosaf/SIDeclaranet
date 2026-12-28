@@ -14,12 +14,14 @@ import { LoginDto } from './dto/login.dto';
 import { Autenticado } from '../common/autenticado';
 import type { JwtPayload } from './guards/jwt-auth.guard';
 import { LimiteIntentosService } from './limite-intentos.service';
+import { SesionesCerradasService } from './sesiones-cerradas.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly limite: LimiteIntentosService,
+    private readonly cerradas: SesionesCerradasService,
   ) {}
 
   @Post('login')
@@ -49,6 +51,14 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Autenticado()
   renovar(): void {}
+
+  // Anula el token de esta sesión (y sus renovaciones) aunque alguien lo haya copiado.
+  @Post('cerrar-sesion')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Autenticado()
+  cerrarSesion(@Req() req: Request): void {
+    this.cerradas.cerrar((req['user'] as JwtPayload).sid);
+  }
 
   @Get('me')
   @Autenticado()

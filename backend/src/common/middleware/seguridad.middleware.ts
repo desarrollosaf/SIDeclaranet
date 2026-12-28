@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 
 /**
- * Cabeceras de seguridad para las respuestas del API. Cache-Control: no-store se pone
- * solo a respuestas JSON que no hayan fijado su propio Cache-Control (las descargas
- * conservan el suyo).
+ * Cabeceras de seguridad para las respuestas del API. Todas salen con
+ * Cache-Control: no-store (nada queda en el disco del navegador); un controlador que
+ * fije el suyo después lo sobrescribe.
  */
 export function seguridadMiddleware(
   _req: Request,
@@ -14,16 +14,6 @@ export function seguridadMiddleware(
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-
-  const writeHead = res.writeHead.bind(res) as (...args: unknown[]) => Response;
-  res.writeHead = ((...args: unknown[]) => {
-    if (!res.getHeader('Cache-Control')) {
-      const tipo = String(res.getHeader('Content-Type') ?? '');
-      if (tipo.includes('application/json')) {
-        res.setHeader('Cache-Control', 'no-store');
-      }
-    }
-    return writeHead(...args);
-  }) as Response['writeHead'];
+  res.setHeader('Cache-Control', 'no-store');
   next();
 }
