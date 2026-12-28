@@ -80,6 +80,17 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       claveLocal: 'regimen_fiscal_id',
       claveDestino: 'id',
     },
+    // Domicilio del «otro empleo, cargo o comisión» (ExperienciaLaboral::domicilio del viejo): el
+    // generador no lo incluyó y la calle, la colonia y el municipio salían vacíos.
+    {
+      nombre: 'domicilio',
+      tipo: 'morphOne',
+      destino: 'Domicilio',
+      claveLocal: 'id',
+      claveDestino: 'domiciliable_id',
+      tipoColumna: 'domiciliable_type',
+      tipoValor: 'App\\ExperienciaLaboral',
+    },
   ],
   // Motivo de la baja de un vehículo (Vehiculo::tipoBaja del Declaranet, fila "Estado: Baja").
   Vehiculo: [

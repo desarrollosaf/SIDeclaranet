@@ -32,7 +32,7 @@ const FUENTE = "helvetica, Arial, 'Liberation Sans', sans-serif";
 // los manejadores, el catálogo eloquent o conservarSangrias. Los cambios de plantilla/
 // estilos SÍ entran solos (el sello incluye el hash de index/indexc.blade.html), y la
 // aclaración, el motor y el año también. Al subirla se invalidan los PDF ya guardados.
-const VERSION_VISTA = '1';
+const VERSION_VISTA = '2';
 
 /** Vista del PDF según la versión de la declaración (única regla: versionDeclaracion). */
 export function elegirVista(
@@ -125,6 +125,7 @@ export class DeclaracionPdfService {
         left: '8mm',
       },
       encabezadoHtml: encabezadoHtml(imagen),
+      imagenEncabezado: imagen,
       pieHtml: pieHtml(),
     };
     return this.cache.generar(declaracionId, html, opciones, cachear, sello);

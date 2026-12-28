@@ -228,10 +228,15 @@ describe('DeclaracionPdfService', () => {
     const imagen = (nombre: string) =>
       plantillas.imagenBase64(nombre).slice(0, 4000);
     expect(opciones.encabezadoHtml).toContain(imagen('encabezado.jpg'));
+    expect(opciones.imagenEncabezado).toContain(imagen('encabezado.jpg'));
 
     prepararDeclaracion(5, '32-1');
     await servicio.generar(1, 21);
-    expect(cache.generar.mock.calls[1][2].encabezadoHtml).toContain(
+    const deIntereses = cache.generar.mock.calls[1][2];
+    expect(deIntereses.encabezadoHtml).toContain(
+      imagen('encabezadoInteresesD.jpg'),
+    );
+    expect(deIntereses.imagenEncabezado).toContain(
       imagen('encabezadoInteresesD.jpg'),
     );
   });

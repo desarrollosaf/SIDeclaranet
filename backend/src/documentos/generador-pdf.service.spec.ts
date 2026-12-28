@@ -64,6 +64,23 @@ describe('GeneradorPdfService', () => {
     expect(gen.enEsperaPdfkit()).toBe(0);
   });
 
+  it('pasa a pdfkit la imagen del encabezado que toca a la declaración', async () => {
+    process.env.PDF_MOTOR = 'pdfkit';
+    const motor = { generar: jest.fn().mockResolvedValue(Buffer.from('ok')) };
+    const gen = new GeneradorPdfService(
+      { generar: jest.fn() } as unknown as PdfService,
+      motor as unknown as MotorPdfService,
+    );
+    await gen.generar('<html></html>', {
+      formato: 'A4',
+      imagenEncabezado: 'data:intereses',
+    });
+    expect(motor.generar).toHaveBeenCalledWith(
+      '<html></html>',
+      'data:intereses',
+    );
+  });
+
   it('si pdfkit falla, recae en Chromium', async () => {
     process.env.PDF_MOTOR = 'pdfkit';
     const motor = {

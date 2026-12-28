@@ -74,7 +74,7 @@ export class GeneradorPdfService {
     if (this.motorActivo() === 'pdfkit') {
       await this.semaforoPdfkit.adquirir();
       try {
-        return await this.motor.generar(html);
+        return await this.motor.generar(html, opciones.imagenEncabezado);
       } catch (error) {
         this.logger.warn(
           `El motor pdfkit falló, se usa Chromium de respaldo: ${String(error)}`,

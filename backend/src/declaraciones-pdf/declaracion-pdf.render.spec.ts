@@ -408,7 +408,7 @@ describe('variantes por tipo de movimiento', () => {
     expect(t).not.toContain('BIENES INMUEBLES');
     expect(t).toContain('DECLARACIÓN DE INTERESES');
     expect(t).toContain(
-      'su Declaración de Situación Patrimonial y de Intereses por INTERESES.',
+      'presentó su Declaración por INTERESES, ante la Contraloría del Poder Legislativo del Estado de México, utilizando el Decl@ra Legis NET, de conformidad con los artículo 3,',
     );
     expect(t).toContain('|| INTERESES: 77-D.INT. | FOLIO: 0000000077-D.INT.');
   });
@@ -481,6 +481,22 @@ describe('aclaraciones', () => {
     expect(parte).toContain('No se registró información en este apartado');
     expect(parte).toContain('DATOS GENERALES DEL DECLARANTE');
     expect(parte).toContain('DECLARACIÓN DE INTERESES');
+  });
+
+  it('en una de intereses solo salen las aclaraciones de intereses, como en el sistema anterior', () => {
+    const decl = declaracion(
+      5,
+      { folioIntereses: modelo('FoliosIntereses', { folio: 77 }) },
+      { fecha_envio_aclaracion: '2024-04-01' },
+    );
+    for (const vista of ['index', 'indexc'] as const) {
+      const t = texto(render(vista, decl, { intereses: true }));
+      expect(t).toContain('ACLARACIONES');
+      expect(t).toContain('DECLARACIÓN DE INTERESES');
+      expect(t).not.toContain('DECLARACIÓN DE SITUACIÓN PATRIMONIAL');
+      expect(t).not.toContain('DATOS GENERALES DEL DECLARANTE');
+      expect(t).not.toContain('PRESENTA DECLARACIÓN FISCAL');
+    }
   });
 
   it('la reducida no tiene bloques de aclaración de bienes, vehículos ni pasivos', () => {
@@ -795,6 +811,17 @@ describe('correcciones de errores del sistema anterior', () => {
     });
   });
 
+  it('4. el catálogo cuelga el domicilio del otro empleo por su tipo', () => {
+    expect(
+      CATALOGO['ExperienciaLaboral'].relaciones['domicilio'],
+    ).toMatchObject({
+      tipo: 'morphOne',
+      destino: 'Domicilio',
+      claveDestino: 'domiciliable_id',
+      tipoValor: 'App\\ExperienciaLaboral',
+    });
+  });
+
   it('5. la cadena original en base64 sale cuando la declaración está Enviada', () => {
     expect(texto(render('index', declaracion(1)))).toContain(
       'Cadena Original: fHwgSU5JQ0lBTDoxMjM',
@@ -962,9 +989,9 @@ describe('correcciones de errores del sistema anterior', () => {
         ),
       );
       expect(t).toContain(
-        'utilizando el Decl@ra Legis NET, de acuerdo a los artículo 3, fracciones V y VIII; 7 fracciones II y IX; 9 fracción IX; 29, 32, 40, 44, 45 y 46, tercer párrafo',
+        'utilizando el Decl@ra Legis NET, de conformidad con los artículo 3, fracciones V y VIII; 7 fracciones II y IX; 9 fracción IX; 29, 32, 40, 44, 45 y 46, tercer párrafo',
       );
-      expect(t.match(/presentó ante la Contraloría/g)).toHaveLength(1);
+      expect(t.match(/presentó su Declaración por INTERESES/g)).toHaveLength(1);
     }
   });
 });

@@ -31,6 +31,8 @@ export interface OpcionesPdf {
   margenes?: { top: string; right: string; bottom: string; left: string };
   encabezadoHtml?: string;
   pieHtml?: string;
+  /** Imagen del encabezado (data URI); la usa el motor sin navegador. */
+  imagenEncabezado?: string;
 }
 
 @Injectable()

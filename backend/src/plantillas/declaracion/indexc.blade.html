@@ -19,7 +19,7 @@
     h5 { font-size: 11pt; font-weight: bold; text-align: justify; }
     .texta { font-weight: bold; text-align: justify; color: #960048; font-size: 8pt; }
     span { font-size: 10pt; font-weight: bold; text-align: justify; line-height: 12.5pt; }
-    ol { text-align: justify; font-size: 8pt; line-height: 10pt; word-spacing: -0.09pt; margin: 0; padding: 0 6.3pt 0 41pt; }
+    ol { text-align: justify; font-size: 7.7pt; line-height: 9.625pt; word-spacing: -0.09pt; margin: 0; padding: 0 6.3pt 0 41pt; }
     ol:first-of-type { margin-top: 19.5pt; }
     li { orphans: 1; widows: 1; font-size: 10pt; font-weight: bold; line-height: 12.5pt; text-indent: 5.56pt; margin-bottom: 7.2pt; }
     li.s0 { text-indent: 0; }
@@ -2226,21 +2226,19 @@
     @if($declaracion->fecha_envio_aclaracion)
     <ol>
         <h1 align="center">ACLARACIONES</h1><br>
-        
-        
-    </ol>
-   
-    <ol>
-       
-        <ol>
-            <h1 align="center">DECLARACIÓN DE SITUACIÓN PATRIMONIAL</h1><br>
-        </ol>
         <div align="justify">Con fundamento en el artículo 27 de los Lineamientos de funcionamiento del Sistema Declaralegisnet para la presentación 
             de las Declaraciones de Situación Patrimonial y de Intereses de los Servidores Públicos del Poder Legislativo del Estado de México, 
             publicado en la Gaceta del Gobierno del Estado de México, el doce de mayo del año dos mil veintiuno, hago uso de mi derecho a solicitar la 
             rectificación u omisión de los datos declarados en mi Declaración de Situación Patrimonial y de Interés, por única vez, y BAJO PROTESTA DE DECIR VERDAD, 
             lo realizo en el siguiente tenor.
         </div>
+    </ol>
+    @if(!session('intereses'))
+    <ol>
+       
+        <ol>
+            <h1 align="center">DECLARACIÓN DE SITUACIÓN PATRIMONIAL</h1><br>
+        </ol>
         @foreach ($aclaraciones as $key => $data)
             <!--    1    -->
             @if($key == "DATOS GENERALES")
@@ -2614,6 +2612,7 @@
             </div>
 
         </ol>
+    @endif
         
             <br>
             <ol>
@@ -2907,8 +2906,9 @@
                 | PERSONA QUE CAUSA CONFLICTO DE INTERES: {{$item->nombre}} {{$item->primer_apellido}} {{$item->segundo_apellido}}
             @endforeach
         @endif
-        | PRESENTA DECLARACIÓN FISCAL: {{$declaracion->DocumentoSat && $declaracion->DocumentoSat->requiere_cargar_evidencia ? "SI" : "NO"}} |
-        ACLARACIÓNES: {{$declaracion->fecha_envio_aclaracion  ? "SI || FECHA ENVIO ACLARACIÓN: ".$declaracion->fecha_envio_aclaracion : "NO"}}||
+        @if(!session('intereses'))| PRESENTA DECLARACIÓN FISCAL: {{$declaracion->DocumentoSat && $declaracion->DocumentoSat->requiere_cargar_evidencia ? "SI" : "NO"}}@endif
+
+        | ACLARACIÓNES: {{$declaracion->fecha_envio_aclaracion  ? "SI || FECHA ENVIO ACLARACIÓN: ".$declaracion->fecha_envio_aclaracion : "NO"}} ||
         </strong>
     @endcapture
 
@@ -2950,10 +2950,9 @@
         @else   
             Por el presente se hace constar que
             <b> {{mb_strtoupper($declaracion->servidor_publico->nombre)}} {{mb_strtoupper($declaracion->servidor_publico->primer_apellido)}} {{mb_strtoupper($declaracion->servidor_publico->segundo_apellido)}}</b>,
-            presentó ante la Contraloría del Poder Legislativo del Estado de México utilizando el Decl@ra Legis
-            NET, de acuerdo a los artículo 3, fracciones V y VIII; 
-            7 fracciones II y IX; 9 fracción IX; 29, 32, 40, 44, 45 y 46, tercer párrafo de la Ley de Responsabilidades Administrativas del 
-            Estado de México y Municipios; su Declaración de Situación Patrimonial y de Intereses por INTERESES.
+            presentó su Declaración por INTERESES, ante la Contraloría del Poder Legislativo del Estado de México,
+            utilizando el Decl@ra Legis NET, de conformidad con los artículo 3, fracciones V y VIII; 7 fracciones II y IX;
+            9 fracción IX; 29, 32, 40, 44, 45 y 46, tercer párrafo de la Ley de Responsabilidades Administrativas del Estado de México y Municipios.
         @endif 
 
     </div>
