@@ -212,29 +212,42 @@ export class OauthService {
     };
   }
 
-  /** Guard auth:api de Passport: firma, vigencia, no revocado, usuario y cliente vivos. */
+  /**
+   * Guard auth:api de Passport: firma, vigencia, no revocado, usuario y cliente vivos.
+   * Devuelve null si el token no vale; si falla la base, lanza el error (no es culpa del token).
+   */
   async validar(autorizacion: string | undefined): Promise<TokenValido | null> {
     const m = /^Bearer\s+(.+)$/i.exec(autorizacion ?? '');
     const publica = this.llave('publica');
     if (!m || !publica) return null;
     const partes = m[1].trim().split('.');
     if (partes.length !== 3) return null;
+    let datos: {
+      jti: string;
+      exp: number;
+      nbf: number;
+      sub: string;
+      scopes: string[];
+    };
     try {
       const ok = createVerify('RSA-SHA256')
         .update(`${partes[0]}.${partes[1]}`)
         .verify(publica, Buffer.from(partes[2], 'base64url'));
       if (!ok) return null;
-      const datos = JSON.parse(
+      datos = JSON.parse(
         Buffer.from(partes[1], 'base64url').toString('utf8'),
-      ) as {
-        jti: string;
-        exp: number;
-        nbf: number;
-        sub: string;
-        scopes: string[];
-      };
+      ) as typeof datos;
       const ahora = Math.floor(Date.now() / 1000);
       if (datos.exp < ahora || datos.nbf > ahora) return null;
+      // Sin jti o sub no se consulta: llegarían a la base como undefined.
+      if (
+        ![datos.jti, datos.sub].every((x) => /^(string|number)$/.test(typeof x))
+      )
+        return null;
+    } catch {
+      return null;
+    }
+    try {
       const [fila] = await this.bd.consulta(
         'mysql',
         'select t.`revoked`, c.`revoked` as cliente_revocado from `oauth_access_tokens` t join `oauth_clients` c on c.`id` = t.`client_id` where t.`id` = ? limit 1',
@@ -253,8 +266,13 @@ export class OauthService {
       );
       if (!usuario) return null;
       return { usuarioId: datos.sub, scopes: datos.scopes ?? [] };
-    } catch {
-      return null;
+    } catch (e) {
+      // Solo el código: el mensaje podría llevar datos o el token.
+      const { code, name } = (e ?? {}) as { code?: string; name?: string };
+      this.logger.error(
+        `OAuth: error al consultar la base: ${code ?? name ?? 'desconocido'}`,
+      );
+      throw e;
     }
   }
 }

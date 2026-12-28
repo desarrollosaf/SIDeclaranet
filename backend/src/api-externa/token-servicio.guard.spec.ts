@@ -57,12 +57,37 @@ describe('TokenServicioGuard', () => {
     ).rejects.toThrow(UnauthorizedException);
   });
 
-  it('sin token de servicio configurado (o muy corto) esa vía está apagada, nunca abierta', async () => {
-    await expect(guard('').canActivate(contexto('Bearer '))).rejects.toThrow(
-      ServiceUnavailableException,
+  it('sin token fijo (o muy corto) esa vía está apagada, pero OAuth sigue', async () => {
+    for (const fijo of ['', 'corto']) {
+      await expect(
+        guard(fijo, { usuarioId: '1', scopes: ['read'] }).canActivate(
+          contexto('Bearer jwt.valido'),
+        ),
+      ).resolves.toBe(true);
+      for (const cabecera of [
+        undefined,
+        '',
+        'Bearer ',
+        'Bearer undefined',
+        'Bearer corto',
+        'Bearer jwt.invalido',
+      ]) {
+        await expect(
+          guard(fijo).canActivate(contexto(cabecera)),
+        ).rejects.toThrow(UnauthorizedException);
+      }
+    }
+  });
+
+  it('503 si no se puede validar el token OAuth por una falla de la base', async () => {
+    const caido = new TokenServicioGuard(
+      { get: jest.fn().mockReturnValue('') } as unknown as ConfigService,
+      {
+        validar: jest.fn().mockRejectedValue(new Error('base caída')),
+      } as unknown as OauthService,
     );
     await expect(
-      guard('corto').canActivate(contexto('Bearer corto')),
+      caido.canActivate(contexto('Bearer jwt.valido')),
     ).rejects.toThrow(ServiceUnavailableException);
   });
 });

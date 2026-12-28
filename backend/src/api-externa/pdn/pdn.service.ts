@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ocultarCorreos } from '../../common/correos';
 import { armarResultados } from './declaraciones-pdn.generado';
 import { BdPdnService } from './bd-pdn.service';
-import { Contexto, Fila } from './modelo';
+import { Contexto, Fila, Modelo } from './modelo';
 import { MODELOS } from './modelos.generado';
 import { paginaError } from './pagina-error';
 import {
@@ -18,6 +19,10 @@ import {
   intval,
   jsonPhp,
 } from './php';
+import { Turnos } from './turnos';
+
+/** Máximo de `limite_registros` si PDN_LIMITE_MAXIMO no está configurado. */
+const LIMITE_MAXIMO_POR_OMISION = 500;
 
 /** Respuesta HTTP tal cual la daba Laravel. */
 export interface RespuestaPdn {
@@ -97,8 +102,21 @@ function hoyMexico(ahora: Date): string {
 @Injectable()
 export class PdnService {
   private readonly logger = new Logger(PdnService.name);
+  private readonly turnos = new Turnos(2);
 
-  constructor(private readonly bd: BdPdnService) {}
+  constructor(
+    private readonly bd: BdPdnService,
+    private readonly config: ConfigService,
+  ) {}
+
+  /** PDN_LIMITE_MAXIMO: entero de 1 en adelante; vacío o inválido = 500. */
+  private limiteMaximo(): number {
+    const texto = this.config.get<string>('PDN_LIMITE_MAXIMO') ?? '';
+    const n = Number(texto);
+    return /^\d+$/.test(texto) && Number.isSafeInteger(n) && n >= 1
+      ? n
+      : LIMITE_MAXIMO_POR_OMISION;
+  }
 
   /**
    * Respuesta completa como la daba Laravel con el Handler del sistema anterior: avisos de PHP
@@ -132,6 +150,16 @@ export class PdnService {
     }
   }
 
+  /** Deja en el registro solo el id de la declaración que no se pudo armar. */
+  private registrarDeclaracion(v: Variables): void {
+    const title = v.silencioso('title');
+    if (title instanceof Modelo) {
+      this.logger.warn(
+        `PDN: no se pudo armar la declaración ${cadena(title.attrs.id)}`,
+      );
+    }
+  }
+
   /** entrada(nombre) = $request->input(nombre). Errores de PHP → ErrorPhp (500 de Laravel). */
   async declaraciones(
     entrada: (nombre: string) => Valor,
@@ -139,8 +167,19 @@ export class PdnService {
   ): Promise<RespuestaPdn> {
     let limitereg = entrada('limite_registros');
     if (!soloDigitos(limitereg)) return ERROR_INESPERADO;
+    const tope = this.limiteMaximo();
     limitereg =
-      igual(limitereg, null) || igual(limitereg, 0) ? 10 : intval(limitereg);
+      igual(limitereg, null) || igual(limitereg, 0)
+        ? Math.min(10, tope)
+        : intval(limitereg);
+    // Se rechaza (no se recorta en silencio) antes de consultar la base.
+    if (limitereg > tope) {
+      this.logger.warn('PDN: limite_registros mayor al permitido');
+      return {
+        estado: 400,
+        cuerpo: `{"code":"400","message":"limite_registros no puede ser mayor a ${tope}"}`,
+      };
+    }
 
     const datereg = entrada('fechaCaptura');
     const valores = explode('-', datereg instanceof PhpArray ? '' : datereg);
@@ -160,6 +199,20 @@ export class PdnService {
     if (!soloDigitos(page)) return ERROR_INESPERADO;
     page = igual(page, null) || igual(page, 0) ? 1 : intval(page);
 
+    const limite = limitereg;
+    const pagina = page;
+    return this.turnos.ejecutar(() =>
+      this.generar(datereg, limite, pagina, ahora),
+    );
+  }
+
+  /** Consultas, armado y JSON de una página ya validada (corre dentro de un turno). */
+  private async generar(
+    datereg: Valor,
+    limitereg: number,
+    page: number,
+    ahora: Date,
+  ): Promise<RespuestaPdn> {
     const now = hoyMexico(ahora);
 
     const asesores = await this.bd.consulta(
@@ -226,7 +279,12 @@ export class PdnService {
       const v = new Variables();
       v.escribir('titles', titles);
       v.escribir('temparray', new PhpArray());
-      armarResultados(v);
+      try {
+        armarResultados(v);
+      } catch (e) {
+        if (e instanceof ErrorPhp) this.registrarDeclaracion(v);
+        throw e;
+      }
       // array_merge($temparray, $temparrayMod): renumera las llaves.
       const merge = new PhpArray();
       for (const nombre of ['temparray', 'temparrayMod']) {

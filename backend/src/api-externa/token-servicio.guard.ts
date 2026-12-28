@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHash, timingSafeEqual } from 'crypto';
 import type { Request } from 'express';
-import { OauthService } from './pdn/oauth.service';
+import { OauthService, TokenValido } from './pdn/oauth.service';
 
 /** Largo mínimo del token para que la API se active (evita tokens triviales). */
 export const LARGO_MINIMO_TOKEN = 32;
@@ -19,7 +19,8 @@ const resumen = (texto: string) => createHash('sha256').update(texto).digest();
  * API para otros sistemas (servidores-publicos, SIMCG). Acepta dos formas de autenticación,
  * las dos como en el Declaranet anterior:
  *  - `Authorization: Bearer <API_SERVICIO_TOKEN>`: token de servicio fijo. Sin él configurado
- *    esta vía queda apagada (nunca abierta). La comparación es en tiempo constante.
+ *    (o si es muy corto) solo esta vía queda apagada (nunca abierta); la de OAuth sigue.
+ *    La comparación es en tiempo constante.
  *  - `Authorization: Bearer <token OAuth con scope read>`: el que ya usan SIMCG y
  *    servidores-publicos (grant password en /oauth/token). El viejo protegía get_file con
  *    `auth:api` + `scope:read`, así que esto conserva su comportamiento sin tocar esos sistemas.
@@ -33,15 +34,13 @@ export class TokenServicioGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const esperado = this.config.get<string>('apiServicio.token') ?? '';
-    if (esperado.length < LARGO_MINIMO_TOKEN) {
-      throw new ServiceUnavailableException('API no disponible');
-    }
     const req = context.switchToHttp().getRequest<Request>();
     const autorizacion = req.headers.authorization ?? '';
     const [esquema, recibido] = autorizacion.split(' ');
 
     // 1) Token de servicio fijo.
     if (
+      esperado.length >= LARGO_MINIMO_TOKEN &&
       esquema === 'Bearer' &&
       recibido &&
       timingSafeEqual(resumen(recibido), resumen(esperado))
@@ -50,7 +49,15 @@ export class TokenServicioGuard implements CanActivate {
     }
 
     // 2) Token OAuth con scope read (SIMCG, servidores-publicos).
-    const token = await this.oauth.validar(autorizacion);
+    let token: TokenValido | null;
+    try {
+      token = await this.oauth.validar(autorizacion);
+    } catch {
+      // La base no respondió (ya quedó registrado en OauthService).
+      throw new ServiceUnavailableException(
+        'Servicio no disponible por el momento',
+      );
+    }
     if (
       token &&
       (token.scopes.includes('read') || token.scopes.includes('*'))

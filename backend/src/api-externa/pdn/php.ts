@@ -149,6 +149,13 @@ export class Variables {
     return this.m.get(nombre) as Valor;
   }
 
+  /** Borra todas las variables menos las indicadas (ver armarResultados). */
+  conservarSolo(nombres: readonly string[]): void {
+    for (const nombre of this.m.keys()) {
+      if (!nombres.includes(nombre)) this.m.delete(nombre);
+    }
+  }
+
   /** isset($x) */
   existe(nombre: string): boolean {
     return this.m.has(nombre) && this.m.get(nombre) !== null;

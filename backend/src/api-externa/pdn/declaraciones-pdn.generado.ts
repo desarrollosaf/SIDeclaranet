@@ -1,9 +1,11 @@
 /* eslint-disable */
 // Traducción automática y literal del foreach de declaracionesController@index del
 // Declaranet anterior (API PDN/SESNA, ruta POST api/declaraciones). Se tradujo sentencia por
-// sentencia para que la salida sea idéntica, incluidas sus rarezas (variables que pasan de
-// una declaración a la siguiente, casos que sobrescriben arreglos, etc.). No "corregir" nada
-// aquí sin acordarlo: la SESNA espera exactamente lo mismo que entregaba el sistema anterior.
+// sentencia para que la salida sea idéntica, incluidas sus rarezas (casos que sobrescriben
+// arreglos, etc.). No "corregir" nada aquí sin acordarlo: la SESNA espera lo mismo que
+// entregaba el sistema anterior.
+// Diferencia deliberada con el sistema anterior: las variables ya NO pasan de una declaración a
+// la siguiente (ver conservarSolo), porque así se mezclaban datos de personas distintas.
 import {
   PhpArray,
   Variables,
@@ -30,6 +32,7 @@ import {
 
 export function armarResultados(v: Variables): void {
   for (const [k1, x1] of recorrer(v.leer('titles'))) {
+    v.conservarSolo(['titles', 'temparray', 'temparrayMod']);
     v.escribir('key', k1);
     v.escribir('title', x1);
     if (igual(count(prop(v.leer('title'), 'datos_curriculares')), 0)) {

@@ -1,6 +1,6 @@
 import { Controller, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { OauthService } from './oauth.service';
+import { OauthService, TokenValido } from './oauth.service';
 import { paginaError } from './pagina-error';
 import { PdnService } from './pdn.service';
 import { PhpArray, Valor } from './php';
@@ -124,7 +124,15 @@ export class PdnController {
       );
     }
 
-    const token = await this.oauth.validar(req.get('Authorization'));
+    let token: TokenValido | null;
+    try {
+      token = await this.oauth.validar(req.get('Authorization'));
+    } catch {
+      return void enviarJson(
+        500,
+        '{"code":"500","message":"Error inesperado 1"}',
+      );
+    }
     if (!token) {
       if (json)
         return void enviarJson(
