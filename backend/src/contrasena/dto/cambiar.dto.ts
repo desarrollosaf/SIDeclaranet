@@ -2,6 +2,9 @@ import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 import { CoincideCon } from '../../common/validators/coincide-con';
 
 export class CambiarDto {
+  // La contraseña actual puede llevar cualquier carácter (lo lee RechazarHtmlPipe).
+  static readonly camposSinRevisarHtml: readonly string[] = ['actual'];
+
   @IsString()
   @IsNotEmpty({ message: 'La contraseña actual es obligatoria' })
   @MaxLength(128)

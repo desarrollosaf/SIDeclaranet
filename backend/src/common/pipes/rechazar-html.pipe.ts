@@ -51,6 +51,18 @@ function contienePeligro(valor: unknown, profundidad = 0): boolean {
   return false;
 }
 
+// Un DTO puede eximir campos propios de primer nivel sin eximir ese nombre en los demás.
+type ConCamposExentos = { camposSinRevisarHtml?: readonly string[] };
+
+const sinExentos = (valor: unknown, metadata: ArgumentMetadata): unknown => {
+  const exentos = (metadata.metatype as ConCamposExentos | undefined)
+    ?.camposSinRevisarHtml;
+  if (!exentos || !esObjetoPlano(valor)) return valor;
+  return Object.fromEntries(
+    Object.entries(valor).filter(([clave]) => !exentos.includes(clave)),
+  );
+};
+
 /**
  * Pipe global: rechaza con 400 cualquier body o query que traiga etiquetas HTML,
  * scripts o caracteres de control. Solo revisa body y query (no archivos subidos).
@@ -59,7 +71,9 @@ function contienePeligro(valor: unknown, profundidad = 0): boolean {
 export class RechazarHtmlPipe implements PipeTransform {
   transform(value: unknown, metadata: ArgumentMetadata): unknown {
     if (metadata.type !== 'body' && metadata.type !== 'query') return value;
-    if (contienePeligro(value)) throw new BadRequestException(MENSAJE_HTML);
+    if (contienePeligro(sinExentos(value, metadata))) {
+      throw new BadRequestException(MENSAJE_HTML);
+    }
     return value;
   }
 }

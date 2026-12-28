@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { CambiarDto } from '../../contrasena/dto/cambiar.dto';
 import { RechazarHtmlPipe } from './rechazar-html.pipe';
 
 describe('RechazarHtmlPipe', () => {
@@ -50,6 +51,30 @@ describe('RechazarHtmlPipe', () => {
     expect(() =>
       pipe.transform({ password: '<script>\u0001', contrasena: '<a' }, body),
     ).not.toThrow();
+  });
+
+  it('en CambiarDto acepta cualquier contraseña actual', () => {
+    const cambiar = { type: 'body', metatype: CambiarDto } as const;
+    const valor = { actual: '<a\u0001', password: '<b' };
+    expect(pipe.transform(valor, cambiar)).toBe(valor);
+    expect(() => pipe.transform({ otro: '<a' }, cambiar)).toThrow(
+      BadRequestException,
+    );
+    expect(() => pipe.transform({ x: { actual: '<a' } }, cambiar)).toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('el nombre «actual» se sigue revisando en otros cuerpos', () => {
+    class OtroDto {}
+    for (const metadata of [
+      body,
+      { type: 'body', metatype: OtroDto } as const,
+    ]) {
+      expect(() => pipe.transform({ actual: '<a' }, metadata)).toThrow(
+        BadRequestException,
+      );
+    }
   });
 
   it('no revisa parámetros de ruta, archivos ni buffers', () => {
