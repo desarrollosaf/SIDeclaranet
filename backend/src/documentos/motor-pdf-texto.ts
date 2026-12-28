@@ -222,7 +222,7 @@ export function parteRenglones(
   const cierra = (sigue: boolean) => {
     // El espacio con el que termina el renglón no cuenta.
     const ultimo = actual.tramos[actual.tramos.length - 1];
-    if (sigue && ultimo?.t.endsWith(' ')) {
+    if (sigue && ultimo && /[ \u00A0]$/.test(ultimo.t)) {
       ultimo.t = ultimo.t.slice(0, -1);
       actual.ancho -= medir(' ', ultimo.negrita, cuerpo);
     }
@@ -240,9 +240,10 @@ export function parteRenglones(
 
   tramos.forEach(({ t, negrita }, i) => {
     if (t === '\n') return cierra(false);
-    let resto = t;
+    // Un trozo de puros espacios vale uno solo, salvo que empiece con espacio duro.
+    let resto = /^ [ \u00A0]*$/.test(t) ? ' ' : t;
     while (resto) {
-      if (alInicio) resto = resto.replace(/^ +/, '');
+      if (alInicio) resto = resto.replace(/^ [ \u00A0]*/, '');
       if (!resto) break;
       const libre = ancho - actual.ancho;
       const total = medir(resto, negrita, cuerpo);

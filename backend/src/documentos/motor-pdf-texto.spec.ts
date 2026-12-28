@@ -67,6 +67,23 @@ describe('espacios y renglones', () => {
     expect(renglones('12-3456', 5)).toEqual(['12-34', '56']);
   });
 
+  it('el espacio suelto con el que termina el párrafo cuenta como uno solo', () => {
+    const parte = (ancho: number) =>
+      parteRenglones(
+        [
+          { t: 'UNO DOS', negrita: true },
+          { t: ' \u00A0', negrita: false },
+        ],
+        1,
+        ancho,
+        ancho,
+        (t) => t.length,
+      );
+    expect(parte(8)).toHaveLength(1);
+    // Si ni uno cabe, queda un renglón vacío, como en el PDF anterior.
+    expect(parte(7).map((r) => r.ancho)).toEqual([7, 0]);
+  });
+
   it('una palabra más larga que el renglón se parte por letras, sin perder ninguna', () => {
     const larga = 'X'.repeat(23);
     const partes = renglones(larga, 10);
