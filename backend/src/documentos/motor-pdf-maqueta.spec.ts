@@ -45,6 +45,30 @@ describe('maquetar', () => {
     expect(centrada.lineas[0].x1).toBeCloseTo(424.27);
   });
 
+  it('si tras la raya no cabe un renglón, la raya no se corre y el texto baja en la otra hoja', () => {
+    const casos = Array.from({ length: 30 }, (_, i) =>
+      armar(
+        `<p>${'<br>'.repeat(25 + i)}</p><ol><h1 align="center"><hr></h1><div>FIN</div></ol>`,
+      ),
+    );
+    const alPie = casos.filter((hojas) => hojas[0].lineas[0]?.y > ABAJO - 15.5);
+    expect(alPie.length).toBeGreaterThan(0);
+    for (const hojas of alPie) {
+      expect(hojas[0].lineas[0].x1).toBeCloseTo(62.71);
+      expect(textos(hojas)[1]).toBe('FIN');
+      expect(hojas[1].textos[0].y).toBeGreaterThan(130);
+    }
+  });
+
+  it('los espacios del final no abren una hoja en blanco', () => {
+    for (let i = 25; i < 60; i++) {
+      const hojas = armar(
+        `<p>${'<br>'.repeat(i)}</p><table border="0"><tr><td>FIN</td></tr></table>\n \n`,
+      );
+      expect(hojas.at(-1)?.textos).toHaveLength(1);
+    }
+  });
+
   it('una celda más larga que la hoja continúa en la siguiente, sin perder texto ni salirse', () => {
     const palabras = Array.from({ length: 4000 }, (_, i) => `p${i}`);
     const hojas = armar(

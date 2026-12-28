@@ -142,6 +142,16 @@ class Maqueta {
       alineacion: 'L',
       x: TEXTO_X,
     });
+    // Los espacios del final de la plantilla no abren una hoja en blanco.
+    const { textos, cajas, lineas } = this.hoja;
+    if (
+      this.cuerpoLista === CUERPO_BASE &&
+      this.hojas.length > 1 &&
+      !textos.length &&
+      !cajas.length &&
+      !lineas.length
+    )
+      this.hojas.pop();
     return this.hojas;
   }
 
@@ -177,7 +187,7 @@ class Maqueta {
       if (!tramos.length) return;
       if (tramos.some((r) => r.t.replace(/[ \u00A0]/g, '') !== ''))
         this.parrafo(tramos, ctx);
-      else this.espacioSuelto(ctx.cuerpo);
+      else this.espacioSuelto(this.cuerpoActual(ctx));
     };
     nodos.forEach((n, i) => {
       const esEnLinea = ['#text', 'b', 'strong'].includes(n.tag);
@@ -208,9 +218,15 @@ class Maqueta {
       case 'hr':
         this.exige(this.pendiente);
         this.y += interlinea(12) + 0.5;
-        this.raya(ctx.alineacion === 'C' && !this.trasEspacio);
+        // Tras la raya va un renglón vacío: si no cabe pasa a la otra hoja y la raya no se corre.
+        this.raya(
+          ctx.alineacion === 'C' &&
+            !this.trasEspacio &&
+            this.cabe(0.5 + interlinea(ctx.cuerpo)),
+        );
         this.y += 0.5;
         this.separacion = 0.5;
+        this.exige(interlinea(ctx.cuerpo));
         return;
       case 'div':
         return this.division(n, ctx);
