@@ -79,6 +79,8 @@ export class FormularioDinamico {
 
   private rellenando = false;
   private suscripciones: Subscription[] = [];
+  /** Petición de opciones en curso de cada campo hijo. */
+  private readonly pidiendo = new Map<string, Subscription>();
 
   constructor(
     private readonly ctx: ContextoFormulario,
@@ -90,6 +92,15 @@ export class FormularioDinamico {
   private cancelar(): void {
     this.suscripciones.forEach((s) => s.unsubscribe());
     this.suscripciones = [];
+    this.cancelarOpciones();
+  }
+
+  /** Una respuesta atrasada no debe pisar las opciones del padre actual. */
+  private cancelarOpciones(campo?: string): void {
+    for (const nombre of campo === undefined ? [...this.pidiendo.keys()] : [campo]) {
+      this.pidiendo.get(nombre)?.unsubscribe();
+      this.pidiendo.delete(nombre);
+    }
   }
 
   /** Construye el formulario de la config actual (opcionalmente relleno con un registro). */
@@ -149,6 +160,7 @@ export class FormularioDinamico {
       if (control) control.setValue(formato(control.value) || null, { emitEvent: false });
     }
     this.rellenando = false;
+    this.cancelarOpciones();
     for (const campo of this.campos().filter((c) => c.dependiente)) {
       const padre = grupo.controls[campo.dependiente!.campo]?.value;
       if (padre) this.cargarOpciones(campo, Number(padre));
@@ -170,6 +182,7 @@ export class FormularioDinamico {
   /** Deja el formulario vacío; en una alta (`alta`) pone los `valorInicial` de los campos. */
   vaciar(alta = false): void {
     const grupo = this.form();
+    this.cancelarOpciones();
     grupo.reset();
     this.conPendientes.set(false);
     if (alta) this.ponerIniciales(grupo, this.campos());
@@ -200,6 +213,7 @@ export class FormularioDinamico {
       this.suscripciones.push(
         padre.valueChanges.pipe(distinctUntilChanged()).subscribe((valor) => {
           if (this.rellenando) return;
+          this.cancelarOpciones(campo.nombre);
           hijo.setValue(null);
           this.dependientes.update((o) => ({ ...o, [campo.nombre]: [] }));
           if (valor) this.cargarOpciones(campo, Number(valor));
@@ -209,9 +223,11 @@ export class FormularioDinamico {
   }
 
   private cargarOpciones(campo: CampoSeccion, padreId: number): void {
-    this.ctx.opcionesDe(campo.dependiente!.catalogo, padreId).subscribe({
+    this.cancelarOpciones(campo.nombre);
+    const peticion = this.ctx.opcionesDe(campo.dependiente!.catalogo, padreId).subscribe({
       next: (opciones) => this.dependientes.update((o) => ({ ...o, [campo.nombre]: opciones })),
       error: () => this.ctx.alFallarOpciones(),
     });
+    this.pidiendo.set(campo.nombre, peticion);
   }
 }

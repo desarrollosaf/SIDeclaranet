@@ -1,5 +1,5 @@
 import { DestroyRef, signal } from '@angular/core';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { ConfigSeccion } from '../secciones';
 import { FormularioDinamico } from './formulario-dinamico';
 
@@ -104,5 +104,83 @@ describe('FormularioDinamico', () => {
     form.form().patchValue({ saldo: '', titularId: 3 });
     expect(campo(form, 'nota').privado).toBeFalsy();
     expect(campo(form, 'saldo').privado).toBe(true);
+  });
+
+  describe('selects dependientes', () => {
+    const preparar = () => {
+      const peticiones: Subject<{ id: number; nombre: string }[]>[] = [];
+      let fallos = 0;
+      let alDestruir = () => undefined as void;
+      const form = new FormularioDinamico(
+        {
+          config: () => ({
+            clave: 'x',
+            titulo: 'X',
+            ayuda: [],
+            campos: [
+              { nombre: 'entidadId', etiqueta: 'Entidad', tipo: 'select' },
+              {
+                nombre: 'municipioId',
+                etiqueta: 'Municipio',
+                tipo: 'select',
+                dependiente: { campo: 'entidadId', catalogo: 'municipios' },
+              },
+            ],
+          }),
+          tipoMovimientoId: () => 1,
+          soloLectura: () => false,
+          opcionesDe: () => {
+            const peticion = new Subject<{ id: number; nombre: string }[]>();
+            peticiones.push(peticion);
+            return peticion;
+          },
+          alFallarOpciones: () => fallos++,
+        },
+        {
+          onDestroy: (fn: () => void) => {
+            alDestruir = fn;
+            return () => undefined;
+          },
+        } as unknown as DestroyRef,
+      );
+      form.preparar();
+      const entidad = (id: number | null) => form.form().controls['entidadId'].setValue(id);
+      const opciones = () => form.dependientes()['municipioId'] ?? [];
+      return {
+        form,
+        peticiones,
+        entidad,
+        opciones,
+        destruir: () => alDestruir(),
+        fallos: () => fallos,
+      };
+    };
+    const una = (id: number) => [{ id, nombre: `m${id}` }];
+
+    it('una respuesta atrasada no pisa las opciones del padre actual', () => {
+      const t = preparar();
+      t.entidad(1);
+      t.entidad(2);
+      t.peticiones[1].next(una(20));
+      t.peticiones[0].next(una(10));
+      t.peticiones[0].error(new Error('tarde'));
+      expect(t.opciones()).toEqual(una(20));
+      expect(t.fallos()).toBe(0);
+    });
+
+    it('al vaciar el padre, vaciar, preparar o destruir se cancela lo pendiente', () => {
+      for (const cortar of ['padre', 'vaciar', 'preparar', 'destruir', 'rellenar'] as const) {
+        const t = preparar();
+        t.entidad(1);
+        if (cortar === 'padre') t.entidad(null);
+        else if (cortar === 'rellenar') t.form.rellenar({ entidadId: null } as never);
+        if (cortar === 'vaciar') t.form.vaciar();
+        if (cortar === 'preparar') t.form.preparar();
+        if (cortar === 'destruir') t.destruir();
+        expect(t.peticiones[0].observed, cortar).toBe(false);
+        t.peticiones[0].next(una(10));
+        expect(t.opciones(), cortar).toEqual([]);
+      }
+    });
   });
 });
