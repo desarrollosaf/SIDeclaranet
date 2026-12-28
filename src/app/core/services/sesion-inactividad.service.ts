@@ -10,7 +10,7 @@ export const RENOVAR_CADA_MS = 5 * 60_000;
 const EVENTOS_ACTIVIDAD = ['click', 'keydown'] as const;
 
 /**
- * Sesión por inactividad, como el sistema anterior: el token dura 2 horas (configurable
+ * Sesión por inactividad, como el sistema anterior: la sesión dura 2 horas (configurable
  * en el API) y cada petición o actividad del usuario vuelve a contar el plazo. Si vence,
  * se cierra la sesión y se manda al login con el aviso de inactividad.
  */
@@ -53,7 +53,7 @@ export class SesionInactividadService {
 
   /** Cierra la sesión si el token ya venció; devuelve true si la cerró. */
   private readonly revisar = (): boolean => {
-    if (!this.auth.token || !this.auth.expirado) return false;
+    if (!this.auth.haySesion || !this.auth.expirado) return false;
     this.detener();
     this.auth.logout();
     void this.router.navigate(['/login'], { queryParams: { motivo: 'inactividad' } });

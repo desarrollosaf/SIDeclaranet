@@ -1,14 +1,17 @@
 import { HttpException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { LimiteIntentosService } from './limite-intentos.service';
-import { SesionesCerradasService } from './sesiones-cerradas.service';
 
 describe('AuthController: límite de intentos', () => {
-  const servicio = { login: jest.fn() };
-  const cerradas = { cerrar: jest.fn() };
+  const servicio = {
+    login: jest.fn(),
+    ponerSesion: jest.fn(),
+    cerrarSesion: jest.fn(),
+  };
+  const res = {} as Response;
   const dto = { email: 'ana@correo.com', password: 'x' };
   const req = { ip: '10.0.0.1' } as Request;
   let limite: LimiteIntentosService;
@@ -22,7 +25,6 @@ describe('AuthController: límite de intentos', () => {
     controlador = new AuthController(
       servicio as unknown as AuthService,
       limite,
-      cerradas as unknown as SesionesCerradasService,
     );
   });
 
@@ -34,7 +36,7 @@ describe('AuthController: límite de intentos', () => {
         ),
     );
     const resultados = await Promise.allSettled(
-      Array.from({ length: 50 }, () => controlador.login(dto, req)),
+      Array.from({ length: 50 }, () => controlador.login(dto, req, res)),
     );
     expect(servicio.login).toHaveBeenCalledTimes(5);
     const estados = resultados.map((r) =>
@@ -45,21 +47,28 @@ describe('AuthController: límite de intentos', () => {
   });
 
   it('un login correcto no deja intentos contados', async () => {
-    servicio.login.mockResolvedValue({ token: 't' });
-    await expect(controlador.login(dto, req)).resolves.toEqual({ token: 't' });
+    const usuario = { id: 7 };
+    servicio.login.mockResolvedValue({ usuario, sesion: { sub: 7 } });
+    servicio.ponerSesion.mockResolvedValue(123);
+    await expect(controlador.login(dto, req, res)).resolves.toEqual({
+      usuario,
+      vence: 123,
+    });
+    expect(servicio.ponerSesion).toHaveBeenCalledWith(res, { sub: 7 });
     expect(limite.tamano).toBe(0);
   });
 
-  it('cerrar-sesion cierra el sid de la sesión', () => {
-    controlador.cerrarSesion({
-      user: { sub: 7, sid: 'sid-1' },
-    } as unknown as Request);
-    expect(cerradas.cerrar).toHaveBeenCalledWith('sid-1');
+  it('cerrar-sesion entrega al servicio el token de la cookie', async () => {
+    await controlador.cerrarSesion(
+      { headers: { cookie: 'declaranet_sesion=abc' } } as Request,
+      res,
+    );
+    expect(servicio.cerrarSesion).toHaveBeenCalledWith('abc', res);
   });
 
   it('un error que no es de credenciales no cuenta', async () => {
     servicio.login.mockRejectedValue(new HttpException('x', 500));
-    await expect(controlador.login(dto, req)).rejects.toThrow('x');
+    await expect(controlador.login(dto, req, res)).rejects.toThrow('x');
     expect(limite.tamano).toBe(0);
   });
 });

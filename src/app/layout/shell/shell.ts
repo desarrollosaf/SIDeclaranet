@@ -26,6 +26,8 @@ import {
 import { AuthService } from '../../core/services/auth.service';
 import { SesionInactividadService } from '../../core/services/sesion-inactividad.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { ToastService } from '../../core/services/toast.service';
+import { esErrorDeRed } from '../../shared/utils/descarga';
 import { Icono, NombreIcono } from '../../shared/icono/icono';
 
 const CLAVE_COLAPSADO = 'declaranet.menu.colapsado';
@@ -73,6 +75,8 @@ export function debeIrArriba(desde: string, hacia: string): boolean {
 export class Shell {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private cerrandoSesion = false;
   private readonly contenedor = viewChild<ElementRef<HTMLElement>>('contenedor');
   private urlAnterior = this.router.url;
   protected readonly temaService = inject(ThemeService);
@@ -229,7 +233,18 @@ export class Shell {
   }
 
   logout(): void {
-    this.authService.cerrarSesion();
-    void this.router.navigateByUrl('/login');
+    if (this.cerrandoSesion) return;
+    this.cerrandoSesion = true;
+    this.authService.cerrarSesion().subscribe({
+      next: () => {
+        this.cerrandoSesion = false;
+        void this.router.navigateByUrl('/login');
+      },
+      error: (err) => {
+        this.cerrandoSesion = false;
+        // Sin red ya avisa el interceptor.
+        if (!esErrorDeRed(err)) this.toast.error('No se pudo cerrar la sesión. Intenta de nuevo.');
+      },
+    });
   }
 }

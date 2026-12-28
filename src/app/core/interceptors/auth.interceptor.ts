@@ -1,4 +1,9 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpHeaders,
+  HttpInterceptorFn,
+  HttpResponse,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, tap, throwError } from 'rxjs';
@@ -10,8 +15,10 @@ import { environment } from '../../../environments/environment';
 export const MENSAJE_SIN_CONEXION =
   'Sin conexión con el servidor. Revisa tu red e intenta de nuevo.';
 
-// Cabecera con la que el API devuelve el token renovado (sesión por inactividad).
-export const CABECERA_TOKEN_RENOVADO = 'X-Token-Renovado';
+// Cabecera propia que el API exige (CSRF): otro sitio no puede mandarla junto con la cookie.
+export const CABECERA_PROPIA = 'X-Declaranet';
+// Cabecera con el nuevo vencimiento de la sesión (sesión por inactividad).
+export const CABECERA_SESION_VENCE = 'X-Sesion-Vence';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiUrl)) {
@@ -21,21 +28,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const toastService = inject(ToastService);
-  const token = authService.token;
-
   const esCierre = req.url === `${environment.apiUrl}/auth/cerrar-sesion`;
-  const solicitud = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  const solicitud = req.clone({ setHeaders: { [CABECERA_PROPIA]: '1' } });
+  // Solo si la sesión sigue abierta (no revivir una sesión cerrada mientras viajaba).
+  const anotarVence = (headers: HttpHeaders): void => {
+    const vence = Number(headers.get(CABECERA_SESION_VENCE));
+    if (vence > 0 && !esCierre && authService.haySesion) authService.guardarVence(vence);
+  };
 
   return next(solicitud).pipe(
     tap((evento) => {
-      // El token que traiga el cierre no debe revivir la sesión ni pisar la de otra cuenta.
-      if (!(evento instanceof HttpResponse) || esCierre) return;
-      const renovado = evento.headers.get(CABECERA_TOKEN_RENOVADO);
-      // Solo si la sesión sigue abierta (no revivir una sesión cerrada mientras viajaba).
-      if (renovado && authService.token) authService.guardarToken(renovado);
+      if (evento instanceof HttpResponse) anotarVence(evento.headers);
     }),
     catchError((error: unknown) => {
       const esLogin = req.url === `${environment.apiUrl}/auth/login`;
+
+      // Un 400 o 404 también puede traer la cookie ya renovada.
+      if (error instanceof HttpErrorResponse && error.status !== 401) anotarVence(error.headers);
 
       if (error instanceof HttpErrorResponse && error.status === 401 && !esLogin && !esCierre) {
         const motivo = authService.expirado ? 'inactividad' : 'sesion';

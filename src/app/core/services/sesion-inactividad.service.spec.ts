@@ -10,7 +10,7 @@ import {
 
 describe('SesionInactividadService', () => {
   const auth = {
-    token: 'abc' as string | null,
+    haySesion: true,
     expirado: false,
     logout: vi.fn(),
     renovar: vi.fn(() => of(undefined)),
@@ -21,7 +21,7 @@ describe('SesionInactividadService', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
-    auth.token = 'abc';
+    auth.haySesion = true;
     auth.expirado = false;
     TestBed.configureTestingModule({
       providers: [
@@ -38,7 +38,7 @@ describe('SesionInactividadService', () => {
     vi.useRealTimers();
   });
 
-  it('al vencer el token cierra sesión y manda al login por inactividad', () => {
+  it('al vencer la sesión cierra sesión y manda al login por inactividad', () => {
     auth.expirado = true;
     vi.advanceTimersByTime(REVISAR_CADA_MS);
     expect(auth.logout).toHaveBeenCalled();

@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import { AuthService } from '../auth.service';
+import { leerCookieSesion } from '../cookie-sesion';
 
 export interface JwtPayload {
   sub: number;
@@ -20,8 +21,6 @@ export interface JwtPayload {
   iat?: number;
 }
 
-// Cabecera con el token renovado; el front la toma y reemplaza el suyo.
-export const CABECERA_TOKEN_RENOVADO = 'X-Token-Renovado';
 // Se renueva como máximo una vez por minuto para no firmar en cada petición.
 const RENOVAR_TRAS_SEGUNDOS = 60;
 
@@ -35,10 +34,8 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    const authHeader = request.headers.authorization;
-    const token = authHeader?.startsWith('Bearer ')
-      ? authHeader.slice(7)
-      : null;
+    // Solo la cookie: Authorization: Bearer ya no abre sesión.
+    const token = leerCookieSesion(request);
 
     if (!token) {
       throw new UnauthorizedException('Token no proporcionado');
@@ -60,11 +57,10 @@ export class JwtAuthGuard implements CanActivate {
     // Sesión por inactividad: cada petición vuelve a contar el plazo completo.
     const ahora = Math.floor(Date.now() / 1000);
     if (!payload.iat || ahora - payload.iat >= RENOVAR_TRAS_SEGUNDOS) {
-      const nuevo = await this.authService.firmarToken({ ...payload, roles });
-      context
-        .switchToHttp()
-        .getResponse<Response>()
-        .setHeader(CABECERA_TOKEN_RENOVADO, nuevo);
+      await this.authService.ponerSesion(
+        context.switchToHttp().getResponse<Response>(),
+        { ...payload, roles },
+      );
     }
     return true;
   }

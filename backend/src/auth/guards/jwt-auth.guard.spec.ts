@@ -2,16 +2,16 @@ import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../auth.service';
-import { CABECERA_TOKEN_RENOVADO, JwtAuthGuard } from './jwt-auth.guard';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 describe('JwtAuthGuard', () => {
   const jwtService = { verifyAsync: jest.fn() };
   const config = { get: jest.fn().mockReturnValue('secreto') };
   const authService = {
     validarSesion: jest.fn(),
-    firmarToken: jest.fn().mockResolvedValue('token-nuevo'),
+    ponerSesion: jest.fn(),
   };
-  const response = { setHeader: jest.fn() };
+  const response = {};
   let guard: JwtAuthGuard;
 
   const contexto = (request: Record<string, unknown>) =>
@@ -41,7 +41,7 @@ describe('JwtAuthGuard', () => {
     });
     authService.validarSesion.mockResolvedValue(['Consulta']);
     const request: Record<string, unknown> = {
-      headers: { authorization: 'Bearer abc' },
+      headers: { cookie: 'declaranet_sesion=abc' },
     };
 
     await expect(guard.canActivate(contexto(request))).resolves.toBe(true);
@@ -65,7 +65,9 @@ describe('JwtAuthGuard', () => {
     );
 
     await expect(
-      guard.canActivate(contexto({ headers: { authorization: 'Bearer abc' } })),
+      guard.canActivate(
+        contexto({ headers: { cookie: 'declaranet_sesion=abc' } }),
+      ),
     ).rejects.toThrow(new UnauthorizedException('Sesión no válida'));
   });
 
@@ -73,9 +75,18 @@ describe('JwtAuthGuard', () => {
     jwtService.verifyAsync.mockRejectedValue(new Error('jwt malformed'));
 
     await expect(
-      guard.canActivate(contexto({ headers: { authorization: 'Bearer abc' } })),
+      guard.canActivate(
+        contexto({ headers: { cookie: 'declaranet_sesion=abc' } }),
+      ),
     ).rejects.toThrow(new UnauthorizedException('Token inválido o expirado'));
     expect(authService.validarSesion).not.toHaveBeenCalled();
+  });
+
+  it('Authorization: Bearer ya no sirve', async () => {
+    await expect(
+      guard.canActivate(contexto({ headers: { authorization: 'Bearer abc' } })),
+    ).rejects.toThrow(new UnauthorizedException('Token no proporcionado'));
+    expect(jwtService.verifyAsync).not.toHaveBeenCalled();
   });
 
   it('renueva el token (sesión por inactividad) si ya pasó más de un minuto', async () => {
@@ -90,20 +101,17 @@ describe('JwtAuthGuard', () => {
     authService.validarSesion.mockResolvedValue(['Consulta']);
 
     await guard.canActivate(
-      contexto({ headers: { authorization: 'Bearer abc' } }),
+      contexto({ headers: { cookie: 'declaranet_sesion=abc' } }),
     );
 
-    expect(authService.firmarToken).toHaveBeenCalledWith(
+    expect(authService.ponerSesion).toHaveBeenCalledWith(
+      response,
       expect.objectContaining({
         sub: 7,
         roles: ['Consulta'],
         sid: 'sid-1',
         huella: 'h',
       }),
-    );
-    expect(response.setHeader).toHaveBeenCalledWith(
-      CABECERA_TOKEN_RENOVADO,
-      'token-nuevo',
     );
   });
 
@@ -117,10 +125,9 @@ describe('JwtAuthGuard', () => {
     authService.validarSesion.mockResolvedValue([]);
 
     await guard.canActivate(
-      contexto({ headers: { authorization: 'Bearer abc' } }),
+      contexto({ headers: { cookie: 'declaranet_sesion=abc' } }),
     );
 
-    expect(authService.firmarToken).not.toHaveBeenCalled();
-    expect(response.setHeader).not.toHaveBeenCalled();
+    expect(authService.ponerSesion).not.toHaveBeenCalled();
   });
 });

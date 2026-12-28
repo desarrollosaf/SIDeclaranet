@@ -14,10 +14,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from '../auth/auth.service';
-import {
-  CABECERA_TOKEN_RENOVADO,
-  type JwtPayload,
-} from '../auth/guards/jwt-auth.guard';
+import type { JwtPayload } from '../auth/guards/jwt-auth.guard';
 import { LimiteIntentosService } from '../auth/limite-intentos.service';
 import { Autenticado } from '../common/autenticado';
 import { ContrasenaService } from './contrasena.service';
@@ -80,12 +77,9 @@ export class ContrasenaController {
       if (!(error instanceof BadRequestException)) liberar();
       throw error;
     }
-    // Las demás sesiones se cierran solas (huella vieja); esta sigue abierta. Reemplaza
-    // el token que el guard haya renovado con la huella anterior.
-    res.setHeader(
-      CABECERA_TOKEN_RENOVADO,
-      await this.auth.tokenTrasCambioDeContrasena(usuario),
-    );
+    // Las demás sesiones se cierran solas (huella vieja); esta sigue abierta. La cookie
+    // nueva va después de la que el guard haya renovado con la huella anterior, y gana.
+    await this.auth.sesionTrasCambioDeContrasena(res, usuario);
     return respuesta;
   }
 }

@@ -5,16 +5,17 @@ import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
-import { CABECERA_TOKEN_RENOVADO, MENSAJE_SIN_CONEXION, authInterceptor } from './auth.interceptor';
+import { CABECERA_SESION_VENCE, MENSAJE_SIN_CONEXION, authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
-  const auth = { token: 'abc', expirado: false, logout: vi.fn(), guardarToken: vi.fn() };
+  const auth = { haySesion: true, expirado: false, logout: vi.fn(), guardarVence: vi.fn() };
   const router = { navigate: vi.fn() };
   const url = `${environment.apiUrl}/ejemplo`;
 
   beforeEach(() => {
     vi.clearAllMocks();
     auth.expirado = false;
+    auth.haySesion = true;
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
@@ -61,21 +62,36 @@ describe('authInterceptor', () => {
     });
   });
 
-  it('guarda el token renovado que manda el API', () => {
-    const http = TestBed.inject(HttpClient);
+  const responder = (ruta: string, opciones: { status?: number; statusText?: string } = {}) => {
     const controlador = TestBed.inject(HttpTestingController);
-    http.get(url).subscribe();
-    controlador.expectOne(url).flush({}, { headers: { [CABECERA_TOKEN_RENOVADO]: 'nuevo' } });
-    expect(auth.guardarToken).toHaveBeenCalledWith('nuevo');
+    TestBed.inject(HttpClient)
+      .post(ruta, {})
+      .subscribe({ error: () => undefined });
+    const peticion = controlador.expectOne(ruta);
+    peticion.flush({}, { headers: { [CABECERA_SESION_VENCE]: '123' }, ...opciones });
+    return peticion.request;
+  };
+
+  it('manda X-Declaranet y ya no Authorization', () => {
+    const enviada = responder(url);
+    expect(enviada.headers.get('X-Declaranet')).toBe('1');
+    expect(enviada.headers.has('Authorization')).toBe(false);
   });
 
-  it('en la respuesta de cerrar-sesion ignora el token renovado', () => {
-    const cierre = `${environment.apiUrl}/auth/cerrar-sesion`;
-    const controlador = TestBed.inject(HttpTestingController);
-    TestBed.inject(HttpClient).post(cierre, {}).subscribe();
-    // auth.token sigue puesto: como si ya hubiera entrado otra cuenta.
-    controlador.expectOne(cierre).flush(null, { headers: { [CABECERA_TOKEN_RENOVADO]: 'viejo' } });
-    expect(auth.guardarToken).not.toHaveBeenCalled();
+  it.each([200, 400])('anota el vencimiento que manda el API (%i)', (status) => {
+    responder(url, { status, statusText: 'x' });
+    expect(auth.guardarVence).toHaveBeenCalledWith(123);
+  });
+
+  it('sin sesión abierta no anota el vencimiento', () => {
+    auth.haySesion = false;
+    responder(url);
+    expect(auth.guardarVence).not.toHaveBeenCalled();
+  });
+
+  it('en la respuesta de cerrar-sesion ignora el vencimiento', () => {
+    responder(`${environment.apiUrl}/auth/cerrar-sesion`);
+    expect(auth.guardarVence).not.toHaveBeenCalled();
   });
 
   it('un 401 de cerrar-sesion no redirige ni cierra la sesión actual', () => {

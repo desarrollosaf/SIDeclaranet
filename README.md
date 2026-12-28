@@ -25,6 +25,7 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `DB_DECLARANET_HOST`, `DB_DECLARANET_PORT`, `DB_DECLARANET_USERNAME`, `DB_DECLARANET_PASSWORD`, `DB_DECLARANET_DATABASE` | Base propia `declaranet-v2` |
 | `JWT_SECRET` | Secreto de firma del token |
 | `JWT_EXPIRES_IN_SECONDS` | Segundos sin actividad para cerrar la sesión (7200 = 2 h) |
+| `COOKIE_SEGURA` | Vacía: la cookie de sesión exige HTTPS en producción. `false` solo si se entra por http |
 | `TRUST_PROXY_SALTOS`, `CORS_ORIGENES` | Proxy confiable y CORS |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_MINUTOS` | Límite de intentos de login |
 | `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Solo desarrollo local (`true` si MySQL lo exige sin TLS) |

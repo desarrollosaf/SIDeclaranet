@@ -14,9 +14,8 @@ describe('ContrasenaController', () => {
   const liberar = jest.fn();
   const limiteOlvide = { reservar: jest.fn() };
   const limiteCambio = { reservar: jest.fn(), reiniciar: jest.fn() };
-  const auth = { tokenTrasCambioDeContrasena: jest.fn() };
-  const setHeader = jest.fn();
-  const res = { setHeader } as unknown as Response;
+  const auth = { sesionTrasCambioDeContrasena: jest.fn() };
+  const res = {} as Response;
   const req = { ip: '10.0.0.1', user: { sub: 9 } } as unknown as Request;
   let controlador: ContrasenaController;
 
@@ -71,9 +70,8 @@ describe('ContrasenaController', () => {
     expect(limiteCambio.reiniciar).toHaveBeenCalledWith('9');
   });
 
-  it('cambiar manda un token nuevo para que esta sesión siga abierta', async () => {
+  it('cambiar renueva la cookie para que esta sesión siga abierta', async () => {
     servicio.cambiar.mockResolvedValue({ mensaje: 'ok' });
-    auth.tokenTrasCambioDeContrasena.mockResolvedValue('token-nuevo');
     await expect(
       controlador.cambiar(
         { actual: 'a', password: 'nueva1234', confirmarPassword: 'nueva1234' },
@@ -81,8 +79,9 @@ describe('ContrasenaController', () => {
         res,
       ),
     ).resolves.toEqual({ mensaje: 'ok' });
-    expect(auth.tokenTrasCambioDeContrasena).toHaveBeenCalledWith({ sub: 9 });
-    expect(setHeader).toHaveBeenCalledWith('X-Token-Renovado', 'token-nuevo');
+    expect(auth.sesionTrasCambioDeContrasena).toHaveBeenCalledWith(res, {
+      sub: 9,
+    });
   });
 
   it('cambiar cuenta como fallo una contraseña actual incorrecta', async () => {
@@ -94,7 +93,7 @@ describe('ContrasenaController', () => {
         res,
       ),
     ).rejects.toThrow();
-    expect(auth.tokenTrasCambioDeContrasena).not.toHaveBeenCalled();
+    expect(auth.sesionTrasCambioDeContrasena).not.toHaveBeenCalled();
     expect(limiteCambio.reservar).toHaveBeenCalledWith('10.0.0.1', '9');
     expect(liberar).not.toHaveBeenCalled();
   });

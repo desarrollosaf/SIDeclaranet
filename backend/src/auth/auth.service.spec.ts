@@ -16,11 +16,17 @@ describe('AuthService', () => {
   let hashLaravel: string;
 
   const userModel = { findOne: jest.fn(), findByPk: jest.fn() };
-  const cerradas = { estaCerrada: jest.fn() };
+  const cerradas = { estaCerrada: jest.fn(), cerrar: jest.fn() };
+  const res = {
+    cookie: jest.fn(),
+    clearCookie: jest.fn(),
+    setHeader: jest.fn(),
+  };
   const sequelize = { query: jest.fn() };
   const modelHasRoleModel = { findAll: jest.fn() };
   const jwtService = {
     signAsync: jest.fn().mockResolvedValue('token-firmado'),
+    verifyAsync: jest.fn(),
   };
   const config = {
     get: jest.fn((clave: string) => {
@@ -93,34 +99,31 @@ describe('AuthService', () => {
       { rol: { name: 'Administrador' } },
     ]);
 
-    const res = await service.login('ana@correo.com', 'secreto123');
+    const r = await service.login('ana@correo.com', 'secreto123');
 
-    expect(res.token).toBe('token-firmado');
-    expect(res.usuario).toEqual({
+    expect(r).not.toHaveProperty('token');
+    expect(r.usuario).toEqual({
       id: 7,
       nombre: 'ANA LOPEZ RUIZ',
       email: 'ana@correo.com',
       roles: ['Administrador'],
     });
-    expect(JSON.stringify(res)).not.toContain(hashLaravel);
-    expect(jwtService.signAsync).toHaveBeenCalledWith(
+    expect(JSON.stringify(r)).not.toContain(hashLaravel);
+    expect(r.sesion).toEqual(
       expect.objectContaining({
         sub: 7,
         sid: expect.stringMatching(/^[0-9a-f-]{36}$/) as string,
         huella: huellaDe(hashLaravel),
       }),
-      expect.objectContaining({ expiresIn: 3600 }),
     );
   });
 
   it('cada inicio de sesión tiene su propio sid', async () => {
     userModel.findOne.mockResolvedValue(usuarioBase());
     modelHasRoleModel.findAll.mockResolvedValue([]);
-    await service.login('ana@correo.com', 'secreto123');
-    await service.login('ana@correo.com', 'secreto123');
-    const firmados = jwtService.signAsync.mock.calls as [{ sid: string }][];
-    const [a, b] = firmados.map(([payload]) => payload.sid);
-    expect(a).not.toBe(b);
+    const a = await service.login('ana@correo.com', 'secreto123');
+    const b = await service.login('ana@correo.com', 'secreto123');
+    expect(a.sesion.sid).not.toBe(b.sesion.sid);
   });
 
   it('firmarToken da el plazo completo y conserva sid y huella', async () => {
@@ -230,9 +233,7 @@ describe('AuthService', () => {
 
   it('tras cambiar la contraseña firma el mismo sid con la huella actual', async () => {
     userModel.findByPk.mockResolvedValue({ password: '$2b$10$nuevohash' });
-    await expect(service.tokenTrasCambioDeContrasena(sesion())).resolves.toBe(
-      'token-firmado',
-    );
+    await service.sesionTrasCambioDeContrasena(res as never, sesion());
     expect(jwtService.signAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         sid: 'sid-1',
@@ -240,7 +241,43 @@ describe('AuthService', () => {
       }),
       expect.anything(),
     );
+    expect(res.cookie).toHaveBeenCalled();
   });
+
+  it('ponerSesion pone la cookie y avisa el vencimiento, sin exponer el token', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    await expect(service.ponerSesion(res as never, sesion())).resolves.toBe(
+      4600,
+    );
+    expect(res.cookie).toHaveBeenCalledWith(
+      'declaranet_sesion',
+      'token-firmado',
+      expect.objectContaining({ httpOnly: true, maxAge: 3_600_000 }),
+    );
+    expect(res.setHeader.mock.calls).toEqual([['X-Sesion-Vence', '4600']]);
+    jest.restoreAllMocks();
+  });
+
+  it('cerrarSesion anula el sid aunque el token haya vencido', async () => {
+    jwtService.verifyAsync.mockResolvedValue({ sid: 'sid-1' });
+    await service.cerrarSesion('t', res as never);
+    expect(jwtService.verifyAsync).toHaveBeenCalledWith('t', {
+      secret: 'secreto',
+      ignoreExpiration: true,
+    });
+    expect(cerradas.cerrar).toHaveBeenCalledWith('sid-1');
+    expect(res.clearCookie).toHaveBeenCalled();
+  });
+
+  it.each([null, 'basura'])(
+    'cerrarSesion con token %s borra la cookie sin anular nada',
+    async (token) => {
+      jwtService.verifyAsync.mockRejectedValue(new Error('jwt malformed'));
+      await service.cerrarSesion(token, res as never);
+      expect(cerradas.cerrar).not.toHaveBeenCalled();
+      expect(res.clearCookie).toHaveBeenCalled();
+    },
+  );
 
   it('perfil devuelve el usuario sin contraseña', async () => {
     modelHasRoleModel.findAll.mockResolvedValue([

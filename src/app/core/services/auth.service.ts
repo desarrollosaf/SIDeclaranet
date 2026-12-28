@@ -11,91 +11,91 @@ export interface AuthUser {
 }
 
 interface LoginResponse {
-  token: string;
   usuario: AuthUser;
+  /** Vencimiento de la sesión (epoch en segundos). */
+  vence: number;
 }
 
-const TOKEN_KEY = 'declaranet_token';
+// El token va en una cookie HttpOnly que la página no puede leer: aquí solo lo que se muestra.
 const USER_KEY = 'declaranet_user';
+const VENCE_KEY = 'declaranet_vence';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
 
-  readonly currentUser = signal<AuthUser | null>(this.readStoredUser());
+  readonly currentUser = signal<AuthUser | null>(this.haySesion ? leerUsuario() : null);
+
+  constructor() {
+    // Token que dejaban las versiones anteriores.
+    localStorage.removeItem('declaranet_token');
+  }
 
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, password })
       .pipe(
-        tap(({ token, usuario }) => {
-          localStorage.setItem(TOKEN_KEY, token);
+        tap(({ usuario, vence }) => {
           localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+          this.guardarVence(vence);
           this.currentUser.set(usuario);
         }),
       );
   }
 
+  /** Limpia solo lo local (sesión vencida o rechazada por el API). */
   logout(): void {
-    localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(VENCE_KEY);
     this.currentUser.set(null);
   }
 
-  /** «Cerrar sesión»: anula el token en el API y sale sin esperar la respuesta. */
-  cerrarSesion(): void {
-    const token = this.token;
-    if (token) {
-      this.http
-        .post<void>(
-          `${environment.apiUrl}/auth/cerrar-sesion`,
-          {},
-          { headers: { Authorization: `Bearer ${token}` } },
-        )
-        .subscribe({ error: () => undefined });
-    }
-    this.logout();
+  /**
+   * «Cerrar sesión»: el API anula el token y borra la cookie. Lo local se limpia solo si
+   * responde bien; si falla, la cookie sigue viva y no se aparenta que se cerró.
+   */
+  cerrarSesion(): Observable<void> {
+    return this.http
+      .post<void>(`${environment.apiUrl}/auth/cerrar-sesion`, {})
+      .pipe(tap(() => this.logout()));
   }
 
-  get token(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+  get haySesion(): boolean {
+    return leerUsuario() !== null && leerVence() !== null;
   }
 
-  /** Reemplaza el token por el renovado que manda el API (sesión por inactividad). */
-  guardarToken(token: string): void {
-    localStorage.setItem(TOKEN_KEY, token);
+  /** Anota el vencimiento que manda el API (sesión por inactividad). */
+  guardarVence(vence: number): void {
+    localStorage.setItem(VENCE_KEY, String(vence));
   }
 
-  /** true si hay token y ya pasó su vencimiento (2 h sin actividad por defecto). */
+  /** true si ya pasó el vencimiento de la sesión (2 h sin actividad por defecto). */
   get expirado(): boolean {
-    const exp = leerExp(this.token);
-    return exp !== null && exp * 1000 <= Date.now();
+    const vence = leerVence();
+    return vence !== null && vence * 1000 <= Date.now();
   }
 
   get isAuthenticated(): boolean {
-    return !!this.token && !this.expirado;
+    return this.haySesion && !this.expirado;
   }
 
-  /** Pide un token nuevo; el interceptor lo toma de la cabecera X-Token-Renovado. */
+  /** Renueva el plazo; el interceptor toma el vencimiento de la cabecera X-Sesion-Vence. */
   renovar(): Observable<void> {
     return this.http.post<void>(`${environment.apiUrl}/auth/renovar`, {});
   }
-
-  private readStoredUser(): AuthUser | null {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
-  }
 }
 
-/** Lee el vencimiento (exp, en segundos) del token sin validarlo; null si no se puede. */
-function leerExp(token: string | null): number | null {
-  const parte = token?.split('.')[1];
-  if (!parte) return null;
+/** Usuario guardado; null si no hay o está dañado. */
+function leerUsuario(): AuthUser | null {
   try {
-    const json = atob(parte.replace(/-/g, '+').replace(/_/g, '/'));
-    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
-    return typeof exp === 'number' ? exp : null;
+    const usuario = JSON.parse(localStorage.getItem(USER_KEY) ?? 'null') as AuthUser | null;
+    return Array.isArray(usuario?.roles) ? usuario : null;
   } catch {
     return null;
   }
+}
+
+function leerVence(): number | null {
+  const vence = Number(localStorage.getItem(VENCE_KEY));
+  return Number.isFinite(vence) && vence > 0 ? vence : null;
 }

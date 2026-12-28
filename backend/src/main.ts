@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
-import { CABECERA_TOKEN_RENOVADO } from './auth/guards/jwt-auth.guard';
+import { CABECERA_SESION_VENCE } from './auth/cookie-sesion';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { seguridadMiddleware } from './common/middleware/seguridad.middleware';
 import { RechazarHtmlPipe } from './common/pipes/rechazar-html.pipe';
@@ -28,7 +28,7 @@ async function bootstrap() {
   if (origenes.length > 0) {
     app.enableCors({
       origin: origenes,
-      exposedHeaders: [CABECERA_TOKEN_RENOVADO],
+      exposedHeaders: [CABECERA_SESION_VENCE],
     });
   }
 
