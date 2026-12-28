@@ -286,6 +286,31 @@ export class DependientesManejador extends ManejadorConHijos<DependienteEconomic
     }
   }
 
+  /** Uno no enviado se borra con su domicilio y dato laboral; uno enviado pasa a BAJA con motivo. */
+  override async baja(
+    declaracion: Declaracion,
+    registroId: number,
+    body?: unknown,
+  ): Promise<void> {
+    const fila = await this.modelo.findOne({
+      where: { ...this.vigentes(declaracion), id: registroId } as WhereOptions,
+    });
+    await super.baja(declaracion, registroId, body);
+    if (!fila || fila.enviado) return;
+    await this.domicilioModel.destroy({
+      where: {
+        domiciliableType: TIPO_MORPH.DEPENDIENTE,
+        domiciliableId: fila.id,
+      } as WhereOptions,
+    });
+    await this.laboralModel.destroy({
+      where: {
+        experienciableType: TIPO_MORPH.DEPENDIENTE,
+        experienciableId: fila.id,
+      } as WhereOptions,
+    });
+  }
+
   protected async camposHijos(
     _declaracion: Declaracion,
     filas: DependienteEconomico[],

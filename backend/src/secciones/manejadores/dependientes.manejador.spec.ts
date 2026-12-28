@@ -20,6 +20,7 @@ const mock = () => ({
   findOne: jest.fn(),
   count: jest.fn(),
   create: jest.fn(),
+  destroy: jest.fn(),
 });
 
 describe('DependientesManejador', () => {
@@ -260,5 +261,36 @@ describe('DependientesManejador', () => {
     modelo.count.mockResolvedValue(1);
     expect(await manejador.tieneDatos(declaracion)).toBe(true);
     expect(argumentoLlamada(modelo.count, 0).where[Op.or]).toBeDefined();
+  });
+
+  it('baja no enviada: borra también su domicilio y su dato laboral', async () => {
+    const fila = { id: 3, enviado: 0, destroy: jest.fn(), update: jest.fn() };
+    modelo.findOne.mockResolvedValue(fila);
+    await manejador.baja(declaracion, 3);
+    expect(fila.destroy).toHaveBeenCalled();
+    expect(domicilioModel.destroy).toHaveBeenCalledWith({
+      where: {
+        domiciliableType: 'App\\DependienteEconomico',
+        domiciliableId: 3,
+      },
+    });
+    expect(laboralModel.destroy).toHaveBeenCalledWith({
+      where: {
+        experienciableType: 'App\\DependienteEconomico',
+        experienciableId: 3,
+      },
+    });
+  });
+
+  it('baja enviada: pasa a BAJA y conserva domicilio y dato laboral', async () => {
+    const fila = { id: 3, enviado: 1, destroy: jest.fn(), update: jest.fn() };
+    modelo.findOne.mockResolvedValue(fila);
+    await manejador.baja(declaracion, 3, { motivoBajaId: 2 });
+    expect(fila.update).toHaveBeenCalledWith(
+      expect.objectContaining({ tipoOperacionId: TIPO_OPERACION.BAJA }),
+    );
+    expect(fila.destroy).not.toHaveBeenCalled();
+    expect(domicilioModel.destroy).not.toHaveBeenCalled();
+    expect(laboralModel.destroy).not.toHaveBeenCalled();
   });
 });
