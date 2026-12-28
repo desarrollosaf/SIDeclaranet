@@ -125,7 +125,7 @@ describe('CorreoService', () => {
       expect(nodemailer.createTransport).not.toHaveBeenCalled();
       expect(sendMail).not.toHaveBeenCalled();
       const registro = String(aviso.mock.calls[0][0]);
-      expect(registro).toContain('a@b.mx, c@d.mx');
+      expect(registro).toContain('a***@b.mx, c***@d.mx');
       expect(registro).toContain('Asunto');
       expect(registro).toContain('i.png');
       aviso.mockRestore();
@@ -162,5 +162,26 @@ describe('CorreoService', () => {
         expect.objectContaining({ to: mensaje.para, subject: 'Asunto' }),
       );
     });
+  });
+
+  it('con envíos apagados no registra la dirección completa', async () => {
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const casos: Record<string, string>[] = [
+      {},
+      { CORREO_CAPTURA_HOST: 'mailpit:1025' },
+    ];
+    for (const extra of casos) {
+      await new CorreoService(configCon(extra)).enviar({
+        para: ['ana@correo.com', 'Luis <luis@correo.com>'],
+        asunto: 'x',
+        html: 'x',
+      });
+    }
+    const registrado = JSON.stringify(warn.mock.calls);
+    expect(registrado).toContain('a***@correo.com, Luis <l***@correo.com>');
+    expect(registrado).not.toMatch(/ana@|luis@/);
+    warn.mockRestore();
   });
 });

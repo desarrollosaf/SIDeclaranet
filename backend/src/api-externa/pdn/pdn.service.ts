@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ocultarCorreos } from '../../common/correos';
 import { armarResultados } from './declaraciones-pdn.generado';
 import { BdPdnService } from './bd-pdn.service';
 import { Contexto, Fila } from './modelo';
@@ -113,13 +114,15 @@ export class PdnService {
       return await this.declaraciones(entrada, ahora);
     } catch (e) {
       if (esErrorSql(e)) {
-        this.logger.error(`PDN: error de SQL: ${(e as Error).message}`);
+        this.logger.error(
+          `PDN: error de SQL: ${ocultarCorreos((e as Error).message)}`,
+        );
         return {
           estado: 500,
           cuerpo: '{"code":"500","message":"Error inesperado 2"}',
         };
       }
-      this.logger.warn(`PDN: ${(e as Error).message}`);
+      this.logger.warn(`PDN: ${ocultarCorreos((e as Error).message)}`);
       return quiereJson
         ? {
             estado: 500,

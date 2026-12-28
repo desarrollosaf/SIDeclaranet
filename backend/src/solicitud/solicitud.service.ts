@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
+import { ocultarCorreos } from '../common/correos';
 import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -74,7 +75,7 @@ export class SolicitudService {
       // El error del correo puede traer la dirección del destinatario.
       this.logger.error(
         'No se pudo generar el enlace de declaración',
-        detalle.split(email).join('<correo>'),
+        ocultarCorreos(detalle.split(email).join('<correo>')),
       );
       return null;
     });
@@ -146,7 +147,7 @@ export class SolicitudService {
         boton: { texto: 'Ver declaración', url: enlace },
       }),
     });
-    this.logger.log(`Enlace de declaración generado para ${email}`);
+    this.logger.log(`Enlace generado para la declaración ${declaracion.id}`);
     return enlace;
   }
 

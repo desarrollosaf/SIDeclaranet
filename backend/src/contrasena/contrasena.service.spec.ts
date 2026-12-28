@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   GoneException,
+  Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -9,7 +10,6 @@ import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import {
   ASUNTO_RESTABLECER,
   ContrasenaService,
-  enmascararCorreo,
   hashToken,
   MENSAJE_ACTUAL_INCORRECTA,
   MENSAJE_CAMBIADA,
@@ -47,6 +47,8 @@ describe('ContrasenaService', () => {
   const config = { get: (k: string) => valores[k] } as unknown as ConfigService;
   let servicio: ContrasenaService;
   const ahora = new Date('2026-12-05T10:00:00Z');
+  // Deja terminar el trabajo que `solicitar` lanza en segundo plano.
+  const segundoPlano = () => new Promise((listo) => setImmediate(listo));
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -77,6 +79,7 @@ describe('ContrasenaService', () => {
       await expect(servicio.solicitar('x@y.mx', ahora)).resolves.toEqual({
         mensaje: MENSAJE_OLVIDE,
       });
+      await segundoPlano();
       expect(restablecimientoModel.create).not.toHaveBeenCalled();
       expect(correo.enviar).not.toHaveBeenCalled();
     });
@@ -125,8 +128,47 @@ describe('ContrasenaService', () => {
       });
       const r = await servicio.solicitar('a@b.mx', ahora);
       expect(r).toEqual({ mensaje: MENSAJE_OLVIDE });
+      await segundoPlano();
       expect(correo.enviar).toHaveBeenCalled();
     });
+
+    it('responde sin esperar a que salga el correo', async () => {
+      userModel.findOne.mockResolvedValue({
+        id: 9,
+        email: 'a@b.mx',
+        name: 'a',
+      });
+      correo.enviar.mockReturnValue(new Promise(() => undefined));
+      await expect(servicio.solicitar('a@b.mx', ahora)).resolves.toEqual({
+        mensaje: MENSAJE_OLVIDE,
+      });
+      await segundoPlano();
+      expect(correo.enviar).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['', 'true'])(
+      'si falla el correo responde lo mismo y no registra la dirección (%j)',
+      async (enlaceEnRespuesta) => {
+        process.env.NODE_ENV = 'development';
+        process.env.ENLACE_EN_RESPUESTA = enlaceEnRespuesta;
+        const error = jest
+          .spyOn(Logger.prototype, 'error')
+          .mockImplementation(() => undefined);
+        userModel.findOne.mockResolvedValue({
+          id: 9,
+          email: 'a@b.mx',
+          name: 'a',
+        });
+        correo.enviar.mockRejectedValue(new Error('rechazado A@B.mx'));
+        await expect(servicio.solicitar('a@b.mx', ahora)).resolves.toEqual({
+          mensaje: MENSAJE_OLVIDE,
+        });
+        await segundoPlano();
+        expect(error).toHaveBeenCalledTimes(1);
+        expect(JSON.stringify(error.mock.calls)).not.toContain('A@B.mx');
+        error.mockRestore();
+      },
+    );
 
     it('respeta RESTABLECER_VIGENCIA_MINUTOS y no devuelve el enlace en producción', async () => {
       process.env.NODE_ENV = 'production';
@@ -139,6 +181,7 @@ describe('ContrasenaService', () => {
       });
       const r = await servicio.solicitar('a@b.mx', ahora);
       expect(r).toEqual({ mensaje: MENSAJE_OLVIDE });
+      await segundoPlano();
       expect(
         argumento<{ expiraEn: Date }>(restablecimientoModel.create).expiraEn,
       ).toEqual(new Date(ahora.getTime() + 15 * 60_000));
@@ -266,10 +309,5 @@ describe('ContrasenaService', () => {
       expect(valores.usadoEn).toBeInstanceOf(Date);
       expect(opciones).toEqual({ where: { userId: 9, usadoEn: null } });
     });
-  });
-
-  it('enmascara el correo', () => {
-    expect(enmascararCorreo('juan@x.mx')).toBe('j***@x.mx');
-    expect(enmascararCorreo('raro')).toBe('***');
   });
 });

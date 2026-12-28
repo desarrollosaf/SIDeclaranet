@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { QueryTypes, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { ocultarCorreos } from '../common/correos';
 import { hoyMexico } from '../common/fechas';
 import {
   ESTATUS,
@@ -187,7 +188,9 @@ export class EnvioService {
       if (!(error instanceof ConflictException)) {
         this.logger.error(
           `Falló el envío de la declaración ${declaracion.id}`,
-          error instanceof Error ? error.stack : undefined,
+          error instanceof Error
+            ? ocultarCorreos(error.stack ?? '')
+            : undefined,
         );
       }
       throw error;
@@ -330,7 +333,7 @@ export class EnvioService {
     } catch (error) {
       this.logger.error(
         `No se pudo revertir el envío fallido de la declaración ${declaracion.id}`,
-        error instanceof Error ? error.stack : undefined,
+        error instanceof Error ? ocultarCorreos(error.stack ?? '') : undefined,
       );
     }
   }

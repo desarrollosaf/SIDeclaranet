@@ -2,17 +2,18 @@ import {
   ArgumentsHost,
   BadRequestException,
   HttpException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 
-const ejecutar = (excepcion: unknown) => {
+const ejecutar = (excepcion: unknown, originalUrl = '/api/x') => {
   const json = jest.fn();
   const status = jest.fn().mockReturnValue({ json });
   const host = {
     switchToHttp: () => ({
       getResponse: () => ({ status }),
-      getRequest: () => ({ method: 'GET', originalUrl: '/api/x' }),
+      getRequest: () => ({ method: 'GET', originalUrl }),
     }),
   } as unknown as ArgumentsHost;
   new AllExceptionsFilter().catch(excepcion, host);
@@ -59,5 +60,22 @@ describe('AllExceptionsFilter', () => {
     expect(r.status).toBe(500);
     expect(JSON.stringify(r.cuerpo)).not.toContain('Sequelize');
     expect(r.cuerpo.codigo).toBeDefined();
+  });
+
+  it('no registra correos completos (URL, error ni texto lanzado)', () => {
+    const error = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    ejecutar(
+      new Error("Duplicate 'ana@correo.com'"),
+      '/api/x?e=ana%40correo.com',
+    );
+    ejecutar('falló ana@correo.com');
+    const registrado = JSON.stringify(error.mock.calls);
+    expect(registrado).toContain('a***%40correo.com');
+    expect(registrado).toContain("Duplicate 'a***@correo.com'");
+    expect(registrado).toContain('falló a***@correo.com');
+    expect(registrado).not.toMatch(/ana(@|%40)/);
+    error.mockRestore();
   });
 });

@@ -11,6 +11,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { createHash, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
 import { BcryptService } from '../common/bcrypt/bcrypt.service';
+import { enmascararCorreo, ocultarCorreos } from '../common/correos';
 import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
 import { RestablecimientoContrasena } from '../database/models/restablecimiento-contrasena.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -89,18 +90,45 @@ export class ContrasenaService {
   }
 
   /**
-   * "Olvidé mi contraseña": si la cuenta existe, invalida sus enlaces anteriores, crea uno
-   * nuevo y lo manda por correo. La respuesta es la misma exista o no (no revela cuentas).
+   * "Olvidé mi contraseña". La respuesta es la misma exista o no la cuenta, falle o no el
+   * correo. El enlace se genera en segundo plano para que el tiempo de respuesta tampoco
+   * delate la cuenta; solo en pruebas (enlaceEnRespuesta) se espera para devolverlo.
    */
   async solicitar(email: string, ahora = new Date()): Promise<RespuestaOlvide> {
+    const trabajo = this.generarEnlace(email, ahora).catch((error: unknown) => {
+      const detalle =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      // El error del correo o de la base puede traer la dirección.
+      this.logger.error(
+        'No se pudo generar el enlace para cambiar la contraseña',
+        ocultarCorreos(detalle.split(email).join('<correo>')),
+      );
+      return null;
+    });
+
     const respuesta: RespuestaOlvide = { mensaje: MENSAJE_OLVIDE };
+    if (enlaceEnRespuesta()) {
+      const enlace = await trabajo;
+      if (enlace) respuesta.enlaceDesarrollo = enlace;
+    }
+    return respuesta;
+  }
+
+  /**
+   * Si la cuenta existe, invalida sus enlaces anteriores, crea uno nuevo y lo manda por
+   * correo. Devuelve null si no hay cuenta.
+   */
+  private async generarEnlace(
+    email: string,
+    ahora: Date,
+  ): Promise<string | null> {
     const user = await this.userModel.findOne({
       where: { email },
       include: [{ model: ServidorPublico, paranoid: false }],
     });
     if (!user) {
-      this.logger.log(`Olvidé mi contraseña sin cuenta para ${email}`);
-      return respuesta;
+      this.logger.log('Olvidé mi contraseña sin cuenta');
+      return null;
     }
 
     await this.restablecimientoModel.update(
@@ -135,9 +163,7 @@ export class ContrasenaService {
         boton: { texto: 'Cambio de contraseña', url: enlace },
       }),
     });
-
-    if (enlaceEnRespuesta()) respuesta.enlaceDesarrollo = enlace;
-    return respuesta;
+    return enlace;
   }
 
   /** Enlace vigente y sin usar; 410 en otro caso. */
@@ -223,11 +249,4 @@ export class ContrasenaService {
     this.logger.log(`Contraseña cambiada por el usuario ${userId}`);
     return { mensaje: MENSAJE_CAMBIADA };
   }
-}
-
-/** a***@dominio.com: confirma la cuenta sin exponer el correo completo. */
-export function enmascararCorreo(email: string): string {
-  const [usuario, dominio] = email.split('@');
-  if (!dominio) return '***';
-  return `${usuario.slice(0, 1)}***@${dominio}`;
 }

@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { getConnectionToken } from '@nestjs/sequelize';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { ocultarCorreos } from '../common/correos';
 import { AppModule } from '../app.module';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import { PdfCacheService } from './pdf-cache.service';
@@ -73,7 +74,9 @@ export async function precargarPdfs(): Promise<void> {
         logger.log(`[${hechas}] PDF guardado: declaración ${fila.id}`);
       } catch (error) {
         fallidas++;
-        logger.warn(`Falló la declaración ${fila.id}: ${String(error)}`);
+        logger.warn(
+          `Falló la declaración ${fila.id}: ${ocultarCorreos(String(error))}`,
+        );
       }
       if (pausaMs > 0) {
         await new Promise((resolver) => setTimeout(resolver, pausaMs));
@@ -91,7 +94,9 @@ export async function precargarPdfs(): Promise<void> {
 // Solo corre si se invoca directamente (no al importarlo en una prueba).
 if (require.main === module) {
   precargarPdfs().catch((error) => {
-    console.error(error);
+    const detalle =
+      error instanceof Error ? (error.stack ?? error.message) : String(error);
+    console.error(ocultarCorreos(detalle));
     process.exitCode = 1;
   });
 }

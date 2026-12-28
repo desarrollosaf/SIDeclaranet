@@ -140,6 +140,22 @@ describe('SolicitudService', () => {
       error.mockRestore();
     });
 
+    it('no registra direcciones, ni la propia ni la de otro', async () => {
+      const log = jest.spyOn(Logger.prototype, 'log');
+      const error = jest.spyOn(Logger.prototype, 'error');
+      await service.solicitar('ana@correo.com');
+      await segundoPlano();
+      correo.enviar.mockRejectedValue(new Error('rebotó jefe@correo.com'));
+      await service.solicitar('ana@correo.com');
+      await segundoPlano();
+      const registrado = JSON.stringify([log.mock.calls, error.mock.calls]);
+      expect(registrado).toContain('declaración 77');
+      expect(registrado).not.toContain('ana@correo.com');
+      expect(registrado).not.toContain('jefe@correo.com');
+      log.mockRestore();
+      error.mockRestore();
+    });
+
     it('con ENLACE_EN_RESPUESTA, un fallo da el mensaje común', async () => {
       process.env.NODE_ENV = 'development';
       process.env.ENLACE_EN_RESPUESTA = 'true';

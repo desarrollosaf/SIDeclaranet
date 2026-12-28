@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import { ocultarCorreos } from '../common/correos';
 
 export interface AdjuntoCorreo {
   filename: string;
@@ -96,7 +97,10 @@ export class CorreoService {
 
   async enviar(mensaje: MensajeCorreo): Promise<ResultadoEnvio> {
     if (!enviosHabilitados(this.config)) {
-      const para = ([] as string[]).concat(mensaje.para).join(', ');
+      // Solo para el registro: la dirección va enmascarada.
+      const para = ocultarCorreos(
+        ([] as string[]).concat(mensaje.para).join(', '),
+      );
       const adjuntos = (mensaje.adjuntos ?? []).map((a) => a.filename);
       const captura = this.obtenerCaptura();
       if (captura) {

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { randomBytes } from 'crypto';
+import { ocultarCorreos } from '../correos';
 
 // Traduce las frases más comunes que arma class-validator, para no mostrarle al usuario
 // mensajes de error en inglés (ej. "diasHabilesPromesaPago must be an integer number").
@@ -127,9 +128,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
     // El código corto sale en ambos lados para poder ubicar en el log el error que vio el usuario.
     const codigo = randomBytes(3).toString('hex').toUpperCase();
     const request = host.switchToHttp().getRequest<Request>();
+    // La URL y el error pueden traer correos (p. ej. de la base): no van completos al log.
+    const detalle =
+      exception instanceof Error
+        ? (exception.stack ?? exception.message)
+        : exception;
     this.logger.error(
-      `Error no controlado [${codigo}] ${request?.method ?? ''} ${request?.originalUrl ?? ''}`,
-      exception instanceof Error ? exception.stack : exception,
+      `Error no controlado [${codigo}] ${request?.method ?? ''} ${ocultarCorreos(request?.originalUrl ?? '')}`,
+      typeof detalle === 'string' ? ocultarCorreos(detalle) : detalle,
     );
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,

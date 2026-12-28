@@ -3,6 +3,7 @@ import { InjectConnection } from '@nestjs/sequelize';
 import { createHash } from 'crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { ocultarCorreos } from '../common/correos';
 import { OpcionesPdf } from '../documentos/pdf.service';
 import { PdfCacheService } from '../documentos/pdf-cache.service';
 import { PlantillasService } from '../documentos/plantillas.service';
@@ -205,7 +206,7 @@ export class DeclaracionPdfService {
       );
     } catch (error) {
       this.logger.warn(
-        `No se pudo pre-generar el PDF de la declaración ${declaracionId}: ${String(error)}`,
+        `No se pudo pre-generar el PDF de la declaración ${declaracionId}: ${ocultarCorreos(String(error))}`,
       );
     }
   }
