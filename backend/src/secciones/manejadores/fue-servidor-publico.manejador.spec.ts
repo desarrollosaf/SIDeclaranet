@@ -1,7 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { TIPO_OPERACION } from '../../declaracion/constantes';
-import { FueServidorPublicoManejador } from './fue-servidor-publico.manejador';
+import {
+  FueServidorPublicoManejador,
+  MENSAJE_TOTAL_EXCEDIDO,
+} from './fue-servidor-publico.manejador';
 import { argumentoLlamada } from './prueba-utils';
 
 const declaracion = { id: 9 } as never;
@@ -67,6 +70,23 @@ describe('FueServidorPublicoManejador', () => {
     await expect(
       manejador.guardar(declaracion, { ...si, ingresoNeto: 1 }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rechaza montos y totales que no caben en la columna entera', async () => {
+    modelo.findOne.mockResolvedValue(null);
+    const maximo = 2_147_483_647;
+    await expect(
+      manejador.guardar(declaracion, { ...si, remuneracionNeta: maximo + 1 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      manejador.guardar(declaracion, { ...si, remuneracionNeta: maximo }),
+    ).rejects.toThrow(MENSAJE_TOTAL_EXCEDIDO);
+    expect(modelo.create).not.toHaveBeenCalled();
+    await manejador.guardar(declaracion, {
+      ...si,
+      remuneracionNeta: maximo - 1550,
+    });
+    expect(modelo.create).toHaveBeenCalledTimes(1);
   });
 
   it('Sí: un monto en 0 no pide ni guarda sus datos de apoyo', async () => {

@@ -147,6 +147,28 @@ describe('SoloNumeros', () => {
     }
   });
 
+  it('en pesos no deja escribir más de lo que cabe en la base', () => {
+    const { campo, control } = montar('c');
+    teclear(campo, '2147483647');
+    expect(control.value).toBe('2,147,483,647');
+    teclear(campo, '1');
+    expect(campo.value).toBe('2,147,483,647');
+    expect(control.value).toBe('2,147,483,647');
+    teclear(campo, '.50');
+    expect(campo.value).toBe('2,147,483,647.50');
+    expect(control.value).toBe('2,147,483,647');
+  });
+
+  it('en pesos, pegar una cantidad que no cabe no cambia el campo', () => {
+    for (const texto of ['3000000000', '$ 3,000,000,000.00', '3.000.000.000']) {
+      const { campo, control } = montar('c');
+      teclear(campo, '5');
+      pegar(campo, texto);
+      expect(campo.value).toBe('5');
+      expect(control.value).toBe('5');
+    }
+  });
+
   it('en entero no pone comas, quita las pegadas y descarta los decimales', () => {
     const { campo, control } = montar('d');
     pegar(campo, '25,000.00');

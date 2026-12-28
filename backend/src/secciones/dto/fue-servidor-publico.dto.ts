@@ -2,7 +2,7 @@ import { IsIn, IsString, MaxLength } from 'class-validator';
 import { INSTRUMENTO_OTRO } from '../constantes-patrimonial';
 import { TextoMayusculas } from './transformaciones';
 import { FechaHasta, UnoOCero, anioActual } from './validadores-patrimonial';
-import { IdCatalogo, Moneda, Opcional, RequeridoSi } from './validadores';
+import { IdCatalogo, MonedaEntera, Opcional, RequeridoSi } from './validadores';
 
 // Un monto vacío o en 0 cuenta como que no hubo ese ingreso.
 const hay = (v: unknown) => typeof v === 'number' && v > 0;
@@ -33,12 +33,12 @@ export class FueServidorPublicoDto {
 
   // I. Remuneración neta.
   @RequeridoSi(fue, 'La remuneración neta es obligatoria')
-  @Moneda('La remuneración neta no es válida')
+  @MonedaEntera('La remuneración neta no es válida')
   remuneracionNeta?: number | null;
 
   // II.1 Actividad industrial, comercial y/o empresarial.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoPorActividadIce?: number | null;
 
   @TextoMayusculas()
@@ -61,7 +61,7 @@ export class FueServidorPublicoDto {
 
   // II.2 Actividad financiera.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoPorActividadFinanciera?: number | null;
 
   @RequeridoSi(
@@ -84,7 +84,7 @@ export class FueServidorPublicoDto {
 
   // II.3 Servicios profesionales, consejos, consultorías y/o asesorías.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoPorServiciosProfesionales?: number | null;
 
   @TextoMayusculas()
@@ -98,7 +98,7 @@ export class FueServidorPublicoDto {
 
   // II.4 Enajenación de bienes.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoPorEnajenacionBienes?: number | null;
 
   @RequeridoSi(
@@ -110,7 +110,7 @@ export class FueServidorPublicoDto {
 
   // II.5 Otros ingresos.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoOtrosNoConsiderados?: number | null;
 
   @TextoMayusculas()
@@ -124,7 +124,7 @@ export class FueServidorPublicoDto {
 
   // B. Ingreso neto de la pareja y/o dependientes económicos.
   @Opcional()
-  @Moneda()
+  @MonedaEntera()
   ingresoNetoPareja?: number | null;
 
   @Opcional()

@@ -5,6 +5,7 @@ import { SeccionClave } from '../../declaracion/secciones.catalogo';
 import { Catalogos, listarCatalogo } from '../catalogos';
 import { INSTRUMENTO_OTRO } from '../constantes-patrimonial';
 import { FueServidorPublicoDto } from '../dto/fue-servidor-publico.dto';
+import { PESOS_MAXIMOS } from '../dto/validadores';
 import {
   TipoBienEnajenacion,
   TipoInstrumento,
@@ -12,6 +13,9 @@ import {
 import { FueServidorPublico } from '../modelos/fue-servidor-publico.model';
 import { aNumero, exigirCatalogo } from './ayudas-patrimonial';
 import { ManejadorTabla } from './manejador-tabla.base';
+
+export const MENSAJE_TOTAL_EXCEDIDO =
+  'La suma de los ingresos no puede pasar de 2,147,483,647';
 
 // Columnas que solo aplican cuando la respuesta es "Sí".
 const COLUMNAS_DETALLE = [
@@ -158,11 +162,16 @@ export class FueServidorPublicoManejador extends ManejadorTabla<FueServidorPubli
       n('ingresoPorEnajenacionBienes') +
       n('ingresoOtrosNoConsiderados');
     const neto = n('remuneracionNeta') + otros;
+    const total = neto + n('ingresoNetoPareja');
+    // El total también va en una columna entera; los demás son menores o iguales.
+    if (total > PESOS_MAXIMOS) {
+      throw new BadRequestException(MENSAJE_TOTAL_EXCEDIDO);
+    }
     return {
       ...v,
       otrosIngresosTotal: otros,
       ingresoNeto: neto,
-      totalIngresosDeclarantePareja: neto + n('ingresoNetoPareja'),
+      totalIngresosDeclarantePareja: total,
     };
   }
 

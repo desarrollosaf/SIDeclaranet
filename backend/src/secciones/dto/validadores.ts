@@ -62,7 +62,12 @@ export const Opcional = () =>
 
 /** Monto en pesos: número ≥ 0 con máximo 2 decimales (acepta "1,234.50" y lo pasa a número). */
 export const MONEDA_MAXIMA = 999_999_999_999.99;
-export const Moneda = (mensaje = 'El monto no es válido') =>
+/** Lo más que cabe en las columnas INTEGER donde se guardan los montos en pesos. */
+export const PESOS_MAXIMOS = 2_147_483_647;
+export const Moneda = (
+  mensaje = 'El monto no es válido',
+  maximo = MONEDA_MAXIMA,
+) =>
   applyDecorators(
     Transform(({ value }: { value: unknown }) => {
       if (vacio(value)) return null;
@@ -74,8 +79,12 @@ export const Moneda = (mensaje = 'El monto no es válido') =>
     }),
     IsNumber({ maxDecimalPlaces: 2, allowNaN: false }, { message: mensaje }),
     Min(0, { message: 'El monto no puede ser negativo' }),
-    Max(MONEDA_MAXIMA, { message: 'El monto es demasiado grande' }),
+    Max(maximo, { message: 'El monto es demasiado grande' }),
   );
+
+/** Monto que se guarda en una columna INTEGER. */
+export const MonedaEntera = (mensaje?: string) =>
+  Moneda(mensaje, PESOS_MAXIMOS);
 
 /** Id de catálogo: entero positivo. La existencia se comprueba en el manejador (exigirEnCatalogo). */
 export const IdCatalogo = (mensaje: string) =>

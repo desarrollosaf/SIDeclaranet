@@ -6,7 +6,11 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { formatearMonto, formatearPesos } from '../../../shared/solo-numeros/solo-numeros';
+import {
+  MAX_PESOS,
+  formatearMonto,
+  formatearPesos,
+} from '../../../shared/solo-numeros/solo-numeros';
 import { sinEtiquetas } from '../../../shared/utils/validadores';
 import { OpcionCatalogo, RegistroSeccion } from '../../../core/services/secciones.service';
 import { CampoSeccion, condiciones, cumpleCondicion } from '../secciones';
@@ -27,7 +31,11 @@ export const monedaValida: ValidatorFn = (c: AbstractControl): ValidationErrors 
 export const pesosValidos: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v = c.value;
   if (v === null || v === undefined || v === '') return null;
-  return /^\d+$/.test(String(v).trim().replace(/,/g, '')) ? null : { moneda: true };
+  const pesos = String(v).trim().replace(/,/g, '');
+  if (!/^\d+$/.test(pesos)) return { moneda: true };
+  return Number(pesos) <= MAX_PESOS
+    ? null
+    : { rango: `El monto máximo es ${formatearPesos(MAX_PESOS)}.` };
 };
 
 /** Entero dentro del rango que da `rango()` (se calcula al validar); vacío vale. */

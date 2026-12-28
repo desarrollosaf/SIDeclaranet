@@ -31,6 +31,9 @@ function sinSeparadoresDeMiles(texto: string): string {
   return limpio;
 }
 
+/** Lo más que cabe en las columnas INTEGER donde se guardan los montos en pesos. */
+export const MAX_PESOS = 2_147_483_647;
+
 /** Dígitos enteros que admite un monto (el servidor acepta hasta 999,999,999,999.99). */
 export const MAX_ENTEROS_MONTO = 12;
 
@@ -92,7 +95,8 @@ export function patronSoloDigitos(patron: RegExp | string | undefined): boolean 
  *
  * En `pesos` y `entero` el campo deja ver un punto y 2 decimales mientras se escribe (si se
  * borrara el punto, los centavos quedarían como pesos), pero el control recibe solo la parte
- * entera; al salir del campo la vista también queda sin decimales.
+ * entera; al salir del campo la vista también queda sin decimales. En `pesos` no deja escribir
+ * ni pegar una cantidad mayor a MAX_PESOS.
  */
 @Directive({
   selector: 'input[appSoloNumeros]',
@@ -138,12 +142,21 @@ export class SoloNumeros {
     const texto = evento.data ?? evento.dataTransfer?.getData('text/plain') ?? null;
     if (texto === null) return;
     const limpio = limpiarNumeros(texto, modo || 'enteros');
-    if (limpio === texto) return;
-    evento.preventDefault();
-    if (!limpio) return;
     const campo = this.elemento.nativeElement;
     const inicio = campo.selectionStart ?? campo.value.length;
     const fin = campo.selectionEnd ?? inicio;
+    // Se ignora completo: recortarlo dejaría otra cantidad sin que se note.
+    if (
+      modo === 'pesos' &&
+      limpio &&
+      pesosDe(campo.value.slice(0, inicio) + limpio + campo.value.slice(fin)) > MAX_PESOS
+    ) {
+      evento.preventDefault();
+      return;
+    }
+    if (limpio === texto) return;
+    evento.preventDefault();
+    if (!limpio) return;
     const max = campo.maxLength > 0 ? campo.maxLength : Infinity;
     const cabe = Math.max(0, max - (campo.value.length - (fin - inicio)));
     campo.setRangeText(limpio.slice(0, cabe), inicio, fin, 'end');
@@ -252,6 +265,11 @@ export class SoloNumeros {
     if (this.control?.control) this.emitir(entero);
     else campo.dispatchEvent(new Event('input', { bubbles: true }));
   }
+}
+
+/** Parte entera, como número, de una cantidad en pesos a medio escribir. */
+function pesosDe(texto: string): number {
+  return Number(sinSeparadoresDeMiles(texto).split('.')[0].replace(/,/g, ''));
 }
 
 /** Posición en `texto` justo después de `n` dígitos/puntos (las comas no cuentan). */
