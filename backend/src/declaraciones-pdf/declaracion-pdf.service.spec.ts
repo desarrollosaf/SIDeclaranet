@@ -324,7 +324,7 @@ describe('DeclaracionPdfService', () => {
     expect(conBorrador).not.toBe(base);
   });
 
-  it('2. el respaldo de aclaraciones solo toma las que no pertenecen a un registro de la tabla del tipo', async () => {
+  it('2. el respaldo de aclaraciones deja fuera las de otra declaración que coincide en el número', async () => {
     prepararDeclaracion(1, '32-1');
     await servicio.generarHtml(1, 21);
     const sql = consulta.mock.calls
@@ -332,7 +332,7 @@ describe('DeclaracionPdfService', () => {
       .find((s) => s.includes('NOT EXISTS'));
     expect(sql).toBeDefined();
     expect(sql).toContain(
-      'a.aclaracionable_type = :t0 AND NOT EXISTS (SELECT 1 FROM `datos_curriculares` h WHERE h.`id` = a.aclaracionable_id)',
+      "a.aclaracionable_type = :t0 AND NOT EXISTS (SELECT 1 FROM `datos_curriculares` h JOIN declaraciones o ON o.id = h.`curricular_id` AND h.`curricular_type` = 'App\\\\Declaracion' WHERE h.`id` = a.aclaracionable_id AND o.id <> d.id AND (o.fecha_envio_aclaracion IS NOT NULL OR DATE(a.created_at) > DATE(d.fecha_envio_aclaracion)))",
     );
     expect(sql).toContain('FROM `vehiculos` h');
     const llamada = consulta.mock.calls.find((c) => c[0] === sql);

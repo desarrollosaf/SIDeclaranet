@@ -32,7 +32,7 @@ const FUENTE = "helvetica, Arial, 'Liberation Sans', sans-serif";
 // los manejadores, el catálogo eloquent o conservarSangrias. Los cambios de plantilla/
 // estilos SÍ entran solos (el sello incluye el hash de index/indexc.blade.html), y la
 // aclaración, el motor y el año también. Al subirla se invalidan los PDF ya guardados.
-const VERSION_VISTA = '3';
+const VERSION_VISTA = '4';
 
 /** Vista del PDF según la versión de la declaración (única regla: versionDeclaracion). */
 export function elegirVista(
@@ -300,8 +300,8 @@ export class DeclaracionPdfService {
 
   /**
    * Los datos viejos guardaron algunas aclaraciones con el id de la declaración en
-   * lugar del id del registro. Se toman solo si ese id no pertenece a ningún registro
-   * de la tabla del tipo (si pertenece, sería la aclaración de otra declaración).
+   * lugar del id del registro. Se dejan fuera si ese id es también de un registro de otra
+   * declaración que envió aclaraciones, o si son posteriores al envío de esta: serían suyas.
    * La primera por tipo.
    */
   private async respaldoDeAclaraciones(
@@ -309,23 +309,24 @@ export class DeclaracionPdfService {
   ): Promise<Map<string, string | null>> {
     const reemplazos: Record<string, unknown> = { declaracionId };
     const condiciones: string[] = [];
-    for (const [i, tipo] of [
-      ...new Set(
-        SECCIONES_ACLARACION.flatMap((s) => (s.respaldo ? [s.respaldo] : [])),
-      ),
-    ].entries()) {
-      const meta = CATALOGO[tipo.replace(/^App\\/, '')];
+    const conRespaldo = SECCIONES_ACLARACION.filter((s) => s.respaldo);
+    for (const [i, { respaldo, relacion }] of conRespaldo.entries()) {
+      const rel = CATALOGO['Declaracion'].relaciones[relacion ?? ''];
+      const meta = rel && CATALOGO[rel.destino];
       if (!meta) continue;
-      reemplazos[`t${i}`] = tipo;
+      reemplazos[`t${i}`] = respaldo;
+      const esDeDeclaracion = rel.tipoColumna
+        ? ` AND h.\`${rel.tipoColumna}\` = 'App\\\\Declaracion'`
+        : '';
       condiciones.push(
-        `(a.aclaracionable_type = :t${i} AND NOT EXISTS (SELECT 1 FROM \`${meta.tabla}\` h WHERE h.\`${meta.pk}\` = a.aclaracionable_id))`,
+        `(a.aclaracionable_type = :t${i} AND NOT EXISTS (SELECT 1 FROM \`${meta.tabla}\` h JOIN declaraciones o ON o.id = h.\`${rel.claveDestino}\`${esDeDeclaracion} WHERE h.\`${meta.pk}\` = a.aclaracionable_id AND o.id <> d.id AND (o.fecha_envio_aclaracion IS NOT NULL OR DATE(a.created_at) > DATE(d.fecha_envio_aclaracion))))`,
       );
     }
     const filas = await this.declaranet.query<{
       aclaracionable_type: string;
       observaciones: string | null;
     }>(
-      `SELECT a.aclaracionable_type, a.observaciones FROM aclaraciones a WHERE a.aclaracionable_id = :declaracionId AND a.deleted_at IS NULL AND (${condiciones.join(' OR ')}) ORDER BY a.id`,
+      `SELECT a.aclaracionable_type, a.observaciones FROM aclaraciones a JOIN declaraciones d ON d.id = a.aclaracionable_id WHERE a.aclaracionable_id = :declaracionId AND a.deleted_at IS NULL AND (${condiciones.join(' OR ')}) ORDER BY a.id`,
       { type: QueryTypes.SELECT, replacements: reemplazos },
     );
     const mapa = new Map<string, string | null>();
