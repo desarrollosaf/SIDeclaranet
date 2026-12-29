@@ -65,8 +65,8 @@ $oro: #d9b979;
 }
 
 .login__contenido {
+  // Sin z-index: así los paneles fijos proyectados (ayuda) quedan sobre el pie.
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--acceso-gap, 3rem); // separación clara entre la presentación y los campos
@@ -97,8 +97,7 @@ $oro: #d9b979;
   text-align: center;
 }
 
-// Opciones en el pie, en una sola fila (la activa en dorado; las demás
-// en gris hasta que estén terminadas).
+// Opciones en el pie, en una sola fila (la activa en dorado).
 .opciones {
   display: flex;
   flex-wrap: nowrap;
@@ -113,6 +112,12 @@ $oro: #d9b979;
   font-weight: 600;
   white-space: nowrap;
   user-select: none;
+
+  // El aviso de privacidad es un botón con el aspecto de los enlaces.
+  @at-root button#{&} {
+    font-family: inherit;
+    line-height: inherit;
+  }
 
   &--activo {
     background: $oro;
@@ -136,13 +141,6 @@ $oro: #d9b979;
       outline: 2px solid $oro;
       outline-offset: 2px;
     }
-  }
-
-  &--pendiente {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.45);
-    cursor: not-allowed;
   }
 }
 

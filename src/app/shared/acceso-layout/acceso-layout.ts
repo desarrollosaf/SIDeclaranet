@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AvisoPrivacidad } from '../aviso-privacidad/aviso-privacidad';
+import { Modal } from '../modal/modal';
 
 export type OpcionAcceso = 'acceso' | 'registro' | 'solicitud';
 
@@ -13,7 +15,7 @@ export type OpcionAcceso = 'acceso' | 'registro' | 'solicitud';
   selector: 'app-acceso-layout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, Modal, AvisoPrivacidad],
   templateUrl: './acceso-layout.html',
   styleUrl: './acceso-layout.scss',
 })
@@ -22,7 +24,5 @@ export class AccesoLayout {
   readonly activa = input.required<OpcionAcceso>();
   /** Velo de salida al iniciar sesión. */
   readonly saliendo = input(false);
-
-  // Apartados del Declaranet anterior que aún no se construyen: se muestran en gris.
-  protected readonly opcionesPendientes = ['Guía de usuario', 'Aviso de privacidad'] as const;
+  protected readonly avisoAbierto = signal(false);
 }

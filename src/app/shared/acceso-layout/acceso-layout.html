@@ -54,15 +54,21 @@
             >Solicita aquí tu declaración</a
           >
         }
-        @for (opcion of opcionesPendientes; track opcion) {
-          <span
-            class="opciones__item opciones__item--pendiente"
-            aria-disabled="true"
-            title="Próximamente"
-          >
-            {{ opcion }}
-          </span>
-        }
+        <a
+          class="opciones__item opciones__item--enlace"
+          href="assets/guia-usuario.pdf"
+          target="_blank"
+          rel="noopener"
+          >Guía de usuario</a
+        >
+        <button
+          type="button"
+          class="opciones__item opciones__item--enlace"
+          aria-haspopup="dialog"
+          (click)="avisoAbierto.set(true)"
+        >
+          Aviso de privacidad
+        </button>
       </nav>
 
       <!-- En celular el contacto se muestra aquí (el panel blanco solo lleva el logo) -->
@@ -76,4 +82,21 @@
 
   <!-- Diálogos de la pantalla (fuera del panel para que queden por encima) -->
   <ng-content select="[acceso-modal]" />
+  @if (avisoAbierto()) {
+    <app-modal titulo="Aviso de privacidad" tamano="lg" (cerrar)="avisoAbierto.set(false)">
+      <!-- El texto es grande: se descarga al abrirlo, no con el login -->
+      @defer (on immediate) {
+        <app-aviso-privacidad />
+      } @loading {
+        <p>Cargando…</p>
+      } @error {
+        <p role="alert">No se pudo cargar el aviso. Recarga la página e intenta de nuevo.</p>
+      }
+      <div modal-pie>
+        <button type="button" class="btn btn--outline" (click)="avisoAbierto.set(false)">
+          Cerrar
+        </button>
+      </div>
+    </app-modal>
+  }
 </main>

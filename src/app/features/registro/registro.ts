@@ -18,6 +18,7 @@ import {
 } from '../../core/services/registro.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AccesoLayout } from '../../shared/acceso-layout/acceso-layout';
+import { Ayuda } from '../../shared/ayuda/ayuda';
 import { Modal } from '../../shared/modal/modal';
 import {
   coincideCon,
@@ -28,7 +29,7 @@ import {
   sinEtiquetas,
 } from '../../shared/utils/validadores';
 import { validarCurpContraDatos } from '../../shared/utils/curp-nombre';
-import { AvisoPrivacidad } from './aviso-privacidad';
+import { AvisoPrivacidad } from '../../shared/aviso-privacidad/aviso-privacidad';
 import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 
 // Mismas reglas que el backend (registro.dto.ts): CURP con mes y día válidos.
@@ -109,6 +110,7 @@ const MENSAJES_FORMATO: Partial<Record<Campo, string>> = {
     ReactiveFormsModule,
     RouterLink,
     AccesoLayout,
+    Ayuda,
     Modal,
     AvisoPrivacidad,
     SearchableSelect,

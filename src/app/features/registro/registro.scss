@@ -25,6 +25,33 @@
   line-height: 1.45;
 }
 
+// Botón «Ayuda» sobre el vino (el suyo es vino y no se vería) y panel alineado a la izquierda.
+.hero app-ayuda {
+  text-align: left;
+
+  ::ng-deep .ayuda__boton {
+    border-color: form.$oro;
+    color: form.$oro;
+
+    &:hover {
+      background: rgba(217, 185, 121, 0.12);
+    }
+
+    &:focus-visible {
+      outline-color: form.$oro;
+    }
+  }
+
+  ::ng-deep .ayuda__cuerpo li {
+    margin-bottom: 0.6rem;
+  }
+
+  ::ng-deep .ayuda__cuerpo a {
+    color: var(--accent-text);
+    overflow-wrap: anywhere;
+  }
+}
+
 // Formulario ancho: dos columnas en escritorio, una en celular.
 .registro {
   gap: 1.35rem;

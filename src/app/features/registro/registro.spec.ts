@@ -62,6 +62,29 @@ describe('Registro', () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it('ofrece la ayuda con los nombres del registro y los enlaces en otra pestaña', () => {
+    const { fixture } = crear();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.ayuda__boton')!.click();
+    fixture.detectChanges();
+
+    const texto = el.querySelector('.ayuda__cuerpo')!.textContent!.replace(/\s+/g, ' ');
+    expect(texto).toContain('Continuar con adscripción y cuenta');
+    expect(texto).toContain('Registrarme');
+    expect(texto).not.toContain('Validar');
+    // El panel va fuera de .acceso para no heredar los colores del fondo vino.
+    expect(el.querySelector('.acceso app-ayuda')).toBeNull();
+    const enlaces = [...el.querySelectorAll<HTMLAnchorElement>('.ayuda__cuerpo a')];
+    expect(enlaces.map((a) => a.getAttribute('href'))).toEqual([
+      'https://citas.sat.gob.mx/',
+      'https://www.gob.mx/curp/',
+    ]);
+    for (const a of enlaces) {
+      expect(a.target).toBe('_blank');
+      expect(a.rel).toBe('noopener noreferrer');
+    }
+  });
+
   it('carga las adscripciones al abrir y deja dirección y departamento sin opciones', () => {
     const { componente } = crear();
     expect(servicio.dependencias).toHaveBeenCalledTimes(1);
