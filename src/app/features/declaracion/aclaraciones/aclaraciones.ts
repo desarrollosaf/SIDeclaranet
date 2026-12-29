@@ -33,6 +33,11 @@ export class Aclaraciones {
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal(false);
   protected readonly disponible = computed(() => this.datos()?.estado === 'disponible');
+  // Las de intereses (tipo 5) no llevan el texto del artículo 41.
+  protected readonly conArticulo41 = computed(() => {
+    const tipo = this.estado.resumen()?.tipoMovimientoId;
+    return tipo !== undefined && tipo !== 5;
+  });
   protected readonly capturadas = computed(
     () =>
       this.datos()?.secciones.filter((s) => (s.observaciones ?? '').trim() || s.tieneArchivo)

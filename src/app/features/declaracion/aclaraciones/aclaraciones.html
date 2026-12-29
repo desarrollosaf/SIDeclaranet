@@ -19,6 +19,41 @@
     }
   }
 
+  @if (disponible()) {
+    <div class="aviso aviso--importante" role="note">
+      <strong>¡AVISO IMPORTANTE!</strong>
+      <p>
+        PERSONA SERVIDORA PÚBLICA, PARA REGISTRAR CORRECTAMENTE SUS ACLARACIONES, REDACTE LA
+        OBSERVACIÓN EN EL APARTADO QUE CORRESPONDA Y DE CLIC AL BOTÓN GUARDAR.
+      </p>
+    </div>
+
+    @if (conArticulo41()) {
+      <section class="tarjeta--suelta texto-legal">
+        <h3 class="bloque__titulo">Artículo 41</h3>
+        <p>
+          Las declaraciones presentadas en el Sistema, serán definitivas y el declarante solo podrá
+          hacer uso de su derecho a solicitar la rectificación de sus datos cuando sean inexactos,
+          incompletos, desactualizados, inadecuados o excesivos, por única vez en cada modalidad,
+          siempre que no se haya iniciado el procedimiento por evolución; así como, la verificación
+          patrimonial y de algún posible conflicto de interés.
+        </p>
+      </section>
+    }
+
+    <section class="tarjeta--suelta texto-legal">
+      <p>
+        Con fundamento en el artículo 41 de los Lineamientos de funcionamiento del Sistema Declara
+        Legis net para la presentación de las Declaraciones de Situación Patrimonial y de Intereses
+        de los Servidores Públicos del Poder Legislativo del Estado de México, publicados en el
+        Periódico Oficial “Gaceta del Gobierno” del Estado de México, el 09 de octubre de 2024, hago
+        uso de mi derecho a solicitar la rectificación u omisión de los datos registrados en mi
+        Declaración de Situación Patrimonial y de Intereses, por única vez y BAJO PROTESTA DE DECIR
+        VERDAD, lo realizo en el siguiente tenor:
+      </p>
+    </section>
+  }
+
   <div class="lista-aclaraciones">
     @for (s of d.secciones; track s.clave) {
       @if (disponible() || (s.observaciones ?? '').trim() || s.tieneArchivo) {
