@@ -29,6 +29,7 @@ import {
   fechaLimitePendiente,
   textoFechaLimite,
 } from '../declaracion/fecha-limite-modificacion';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import { versionDeclaracion } from '../declaracion/version-declaracion';
 import { Declaracion } from '../database/models/declaracion.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
@@ -90,6 +91,7 @@ export class EnvioService {
     private readonly acceso: DeclaracionAccesoService,
     private readonly config: ConfigService,
     private readonly pdfDeclaracion: DeclaracionPdfService,
+    private readonly turnos: TurnosDeclaracionService,
   ) {}
 
   /** Estado de envío y secciones que faltan (vacío si ya se envió). */
@@ -114,7 +116,17 @@ export class EnvioService {
   }
 
   /** Valida las secciones en servidor y envía; 422 si falta alguna, 409 si ya se envió. */
-  async enviar(declaracionId: number, userId: number): Promise<RespuestaEnvio> {
+  enviar(declaracionId: number, userId: number): Promise<RespuestaEnvio> {
+    // En turno: un guardado en curso termina antes de revisar y el que llegue tarde recibe 409.
+    return this.turnos.enTurno(declaracionId, () =>
+      this.enviarEnTurno(declaracionId, userId),
+    );
+  }
+
+  private async enviarEnTurno(
+    declaracionId: number,
+    userId: number,
+  ): Promise<RespuestaEnvio> {
     const declaracion = await this.acceso.obtenerEditable(
       declaracionId,
       userId,

@@ -149,6 +149,7 @@ export class AclaracionesService {
     observaciones: string | undefined,
     archivo: ArchivoSubido | undefined,
   ): Promise<SeccionAclaracion> {
+    await declaracion.reload(); // pudo enviarse mientras esperaba su turno
     await this.exigirDisponible(declaracion);
     const seccion = await this.seccionQueAplica(declaracion, clave);
     if (archivo && seccion.clave !== CLAVE_FISCAL) {
@@ -226,9 +227,16 @@ export class AclaracionesService {
   }
 
   /** Cierra la aclaración (fecha_envio_aclaracion); después ya no se puede cambiar. */
-  async enviar(
+  enviar(declaracion: Declaracion): Promise<{ fechaEnvioAclaracion: string }> {
+    return this.turnos.enTurno(declaracion.id, () =>
+      this.enviarEnTurno(declaracion),
+    );
+  }
+
+  private async enviarEnTurno(
     declaracion: Declaracion,
   ): Promise<{ fechaEnvioAclaracion: string }> {
+    await declaracion.reload();
     await this.exigirDisponible(declaracion);
     const fechaEnvioAclaracion = hoyMexico();
     await declaracion.update({ fechaEnvioAclaracion });

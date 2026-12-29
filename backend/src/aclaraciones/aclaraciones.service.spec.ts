@@ -75,6 +75,7 @@ describe('AclaracionesService', () => {
       fechaEnvioAclaracion: null,
       nivelCargo: '30-1',
       update: jest.fn(),
+      reload: jest.fn(),
       ...extra,
     }) as unknown as Declaracion;
 
@@ -189,6 +190,33 @@ describe('AclaracionesService', () => {
     pdfDeclaracion.precalentarCache.mockResolvedValue(undefined);
     periodoModel.findOne.mockResolvedValue({ id: 1 });
     archivos.guardar.mockResolvedValue('documentosat/acl.pdf');
+  });
+
+  it('no guarda una aclaración que esperaba su turno mientras se enviaba', async () => {
+    let enviada: string | null = null;
+    const nueva = () => {
+      const d = declaracion();
+      d.update = jest.fn((v: Partial<Declaracion>) => {
+        enviada = v.fechaEnvioAclaracion ?? null;
+        return Promise.resolve(d);
+      }) as never;
+      d.reload = jest.fn(() => {
+        d.fechaEnvioAclaracion = enviada;
+        return Promise.resolve(d);
+      });
+      return d;
+    };
+    // Las dos se leyeron antes de que la primera terminara.
+    const [envio, guardado] = await Promise.allSettled([
+      servicio.enviar(nueva()),
+      servicio.guardar(nueva(), 'datos-generales', 'tarde', undefined),
+    ]);
+    expect(envio.status).toBe('fulfilled');
+    expect(guardado).toMatchObject({
+      status: 'rejected',
+      reason: { message: MENSAJE_ACLARACION_ENVIADA },
+    });
+    expect(filas).toHaveLength(0);
   });
 
   describe('estado', () => {

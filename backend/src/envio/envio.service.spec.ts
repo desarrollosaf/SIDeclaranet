@@ -8,6 +8,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { DeclaracionAccesoService } from '../declaracion/declaracion-acceso.service';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import {
   MENSAJE_ENVIO_EXITOSO,
@@ -24,6 +25,7 @@ interface OpcionesConsulta {
 
 describe('EnvioService', () => {
   let service: EnvioService;
+  let turnos: TurnosDeclaracionService;
   // Fecha límite que devuelve el ConfigService simulado ('modificacion.fechaLimite').
   let fechaLimite: string | null;
   const config = {
@@ -100,6 +102,7 @@ describe('EnvioService', () => {
     const modulo = await Test.createTestingModule({
       providers: [
         EnvioService,
+        TurnosDeclaracionService,
         { provide: getConnectionToken('declaranet'), useValue: conexion },
         { provide: getModelToken(ServidorPublico), useValue: servidorModel },
         { provide: DeclaracionAccesoService, useValue: acceso },
@@ -109,10 +112,28 @@ describe('EnvioService', () => {
     }).compile();
     modulo.useLogger(false);
     service = modulo.get(EnvioService);
+    turnos = modulo.get(TurnosDeclaracionService);
   });
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('espera a que termine un guardado en curso antes de revisar la declaración', async () => {
+    let terminar = () => {};
+    const guardado = turnos.enTurno(
+      10,
+      () => new Promise<void>((listo) => (terminar = listo)),
+    );
+    const envio = service.enviar(10, 4);
+    await new Promise(setImmediate);
+    expect(acceso.obtenerEditable).not.toHaveBeenCalled();
+
+    terminar();
+    await guardado;
+    await expect(envio).resolves.toMatchObject({
+      mensaje: MENSAJE_ENVIO_EXITOSO,
+    });
   });
 
   describe('estado', () => {
