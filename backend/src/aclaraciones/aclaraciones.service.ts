@@ -24,12 +24,14 @@ import {
   Seccion,
   SeccionClave,
 } from '../declaracion/secciones.catalogo';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import { versionDeclaracion } from '../declaracion/version-declaracion';
 import { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import { ArchivosService } from '../documentos/archivos.service';
 import { validarPdf } from '../documentos/validar-pdf';
 import { CARPETA_FISCAL } from '../fiscal/fiscal.service';
 import { DESTINOS_ACLARACION, DestinoAclaracion } from './destinos-aclaracion';
+import { AclaracionPropia, aclaracionesPropias } from './duenos-aclaracion';
 
 export type EstadoAclaracion = 'no-disponible' | 'disponible' | 'enviada';
 
@@ -63,6 +65,7 @@ export class AclaracionesService {
     private readonly archivos: ArchivosService,
     private readonly config: ConfigService,
     private readonly pdfDeclaracion: DeclaracionPdfService,
+    private readonly turnos: TurnosDeclaracionService,
   ) {}
 
   /**
@@ -105,12 +108,14 @@ export class AclaracionesService {
   }> {
     const estado = await this.estado(declaracion);
     const secciones = await this.seccionesQueAplican(declaracion);
+    const propias = await aclaracionesPropias(
+      this.declaranet,
+      declaracion.id,
+      secciones.map((s) => DESTINOS_ACLARACION[s.clave]),
+    );
     const resultado: SeccionAclaracion[] = [];
     for (const s of secciones) {
-      const aclaracion = await this.buscar(
-        declaracion.id,
-        DESTINOS_ACLARACION[s.clave],
-      );
+      const aclaracion = propias.get(DESTINOS_ACLARACION[s.clave].clavePdf);
       resultado.push({
         clave: s.clave,
         nombre: s.nombre,
@@ -126,7 +131,19 @@ export class AclaracionesService {
     return { estado, secciones: resultado };
   }
 
-  async guardar(
+  /** De una en una por declaración: un doble clic no crea dos aclaraciones. */
+  guardar(
+    declaracion: Declaracion,
+    clave: string,
+    observaciones: string | undefined,
+    archivo: ArchivoSubido | undefined,
+  ): Promise<SeccionAclaracion> {
+    return this.turnos.enTurno(declaracion.id, () =>
+      this.guardarEnTurno(declaracion, clave, observaciones, archivo),
+    );
+  }
+
+  private async guardarEnTurno(
     declaracion: Declaracion,
     clave: string,
     observaciones: string | undefined,
@@ -144,22 +161,24 @@ export class AclaracionesService {
     const destino = DESTINOS_ACLARACION[seccion.clave];
     const texto = observaciones ?? '';
     const ahora = fechaHora(new Date());
-    let aclaracion = await this.buscar(declaracion.id, destino);
-    if (aclaracion) {
-      await aclaracion.update({ observaciones: texto, fechaAclaracion: ahora });
+    const propia = await this.buscar(declaracion.id, destino);
+    let aclaracionId: number;
+    if (propia) {
+      aclaracionId = propia.id;
+      // El dueño se anota antes de cambiar la fecha: sin él, la fila vieja se decide
+      // por esa fecha y podría pasar a otra declaración.
+      await this.anotarOrigen(aclaracionId, declaracion.id);
+      await this.aclaracionModel.update(
+        { observaciones: texto, fechaAclaracion: ahora },
+        { where: { id: aclaracionId } },
+      );
     } else {
-      const aclaracionableId = await this.idParaNueva(declaracion.id, destino);
-      aclaracion = await this.aclaracionModel.create({
-        aclaracionableId,
-        aclaracionableType: destino.tipo,
-        observaciones: texto,
-        fechaAclaracion: ahora,
-      });
+      aclaracionId = await this.crear(declaracion.id, destino, texto, ahora);
     }
 
     let tieneArchivo = false;
     if (seccion.clave === CLAVE_FISCAL) {
-      const documento = await this.documentoDe(aclaracion.id);
+      const documento = await this.documentoDe(aclaracionId);
       if (archivo) {
         const ruta = await this.archivos.guardar(
           CARPETA_FISCAL,
@@ -170,7 +189,7 @@ export class AclaracionesService {
         if (documento) await documento.update({ ruta });
         else
           await this.documentoModel.create({
-            aclaracionId: aclaracion.id,
+            aclaracionId,
             ruta,
           });
         if (anterior && anterior !== ruta)
@@ -291,42 +310,51 @@ export class AclaracionesService {
     return filas.map((f) => Number(f.id));
   }
 
-  /**
-   * Aclaración actual de la sección, como la lee el PDF: la del primer registro que la
-   * tenga y, si no, la guardada con el id de la declaración (solo si ese id no es de un
-   * registro de la tabla, porque entonces sería de otra declaración).
-   */
+  /** Aclaración actual de la sección que es de esta declaración, como la lee el PDF. */
   private async buscar(
     declaracionId: number,
     destino: DestinoAclaracion,
-  ): Promise<Aclaracion | null> {
-    const ids = await this.registros(declaracionId, destino);
-    if (ids.length) {
-      const existentes = await this.aclaracionModel.findAll({
-        where: {
-          aclaracionableType: destino.tipo,
-          aclaracionableId: { [Op.in]: ids },
-        },
-        order: [['id', 'ASC']],
-      });
-      for (const id of ids) {
-        const a = existentes.find((e) => Number(e.aclaracionableId) === id);
-        if (a) return a;
-      }
-    }
-    if (
-      !destino.conRespaldo ||
-      (await this.idEsDeRegistro(declaracionId, destino))
-    ) {
-      return null;
-    }
-    return this.aclaracionModel.findOne({
-      where: {
-        aclaracionableType: destino.tipo,
-        aclaracionableId: declaracionId,
-      },
-      order: [['id', 'ASC']],
+  ): Promise<AclaracionPropia | null> {
+    const propias = await aclaracionesPropias(this.declaranet, declaracionId, [
+      destino,
+    ]);
+    return propias.get(destino.clavePdf) ?? null;
+  }
+
+  /** Crea la aclaración y anota su dueño; sin transacción porque la tabla es MyISAM. */
+  private async crear(
+    declaracionId: number,
+    destino: DestinoAclaracion,
+    observaciones: string,
+    fechaAclaracion: string,
+  ): Promise<number> {
+    const creada = await this.aclaracionModel.create({
+      aclaracionableId: await this.idParaNueva(declaracionId, destino),
+      aclaracionableType: destino.tipo,
+      observaciones,
+      fechaAclaracion,
     });
+    const id = Number(creada.id);
+    try {
+      await this.anotarOrigen(id, declaracionId);
+    } catch (error) {
+      await this.aclaracionModel.destroy({ where: { id }, force: true });
+      throw error;
+    }
+    return id;
+  }
+
+  private async anotarOrigen(
+    aclaracionId: number,
+    declaracionId: number,
+  ): Promise<void> {
+    await this.declaranet.query(
+      'INSERT INTO aclaraciones_origen (aclaracion_id, declaracion_id) VALUES (:aclaracionId, :declaracionId) ON DUPLICATE KEY UPDATE declaracion_id = VALUES(declaracion_id)',
+      {
+        replacements: { aclaracionId, declaracionId },
+        type: QueryTypes.INSERT,
+      },
+    );
   }
 
   /** Id con el que se crea: el del primer registro o, sin registros, el de la declaración. */
@@ -336,25 +364,8 @@ export class AclaracionesService {
   ): Promise<number> {
     const [primero] = await this.registros(declaracionId, destino);
     if (primero !== undefined) return primero;
-    if (
-      destino.conRespaldo &&
-      !(await this.idEsDeRegistro(declaracionId, destino))
-    ) {
-      return declaracionId;
-    }
+    if (destino.conRespaldo) return declaracionId;
     throw new BadRequestException(MENSAJE_SECCION_SIN_DATOS);
-  }
-
-  private async idEsDeRegistro(
-    id: number,
-    destino: DestinoAclaracion,
-  ): Promise<boolean> {
-    if (!destino.tabla) return false;
-    const filas = await this.declaranet.query(
-      `SELECT 1 FROM \`${destino.tabla}\` WHERE \`${destino.pk}\` = :id LIMIT 1`,
-      { type: QueryTypes.SELECT, replacements: { id } },
-    );
-    return filas.length > 0;
   }
 
   private documentoDe(aclaracionId: number) {

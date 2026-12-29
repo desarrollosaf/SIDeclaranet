@@ -1,4 +1,5 @@
 import { SECCIONES } from '../declaracion/secciones.catalogo';
+import { SECCIONES_ACLARACION } from '../declaraciones-pdf/aclaraciones';
 import { DESTINOS_ACLARACION } from './destinos-aclaracion';
 
 describe('DESTINOS_ACLARACION', () => {
@@ -12,6 +13,15 @@ describe('DESTINOS_ACLARACION', () => {
       tipo: 'App\\Declaracion',
       tabla: null,
     });
+  });
+
+  it('el respaldo del PDF usa el mismo tipo que el destino', () => {
+    for (const d of Object.values(DESTINOS_ACLARACION).filter(
+      (x) => x.conRespaldo,
+    )) {
+      const seccion = SECCIONES_ACLARACION.find((s) => s.clave === d.clavePdf);
+      expect(d.tipo).toBe(seccion?.respaldo);
+    }
   });
 
   it('usa los tipos y tablas del sistema anterior', () => {

@@ -324,30 +324,39 @@ describe('DeclaracionPdfService', () => {
     expect(conBorrador).not.toBe(base);
   });
 
-  it('2. el respaldo de aclaraciones deja fuera las de otra declaración que coincide en el número', async () => {
-    prepararDeclaracion(1, '32-1');
-    await servicio.generarHtml(1, 21);
-    const sql = consulta.mock.calls
-      .map((c) => c[0])
-      .find((s) => s.includes('NOT EXISTS'));
-    expect(sql).toBeDefined();
-    expect(sql).toContain(
-      "a.aclaracionable_type = :t0 AND NOT EXISTS (SELECT 1 FROM `datos_curriculares` h JOIN declaraciones o ON o.id = h.`curricular_id` AND h.`curricular_type` = 'App\\\\Declaracion' WHERE h.`id` = a.aclaracionable_id AND o.id <> d.id AND (o.fecha_envio_aclaracion IS NOT NULL OR DATE(a.created_at) > DATE(d.fecha_envio_aclaracion)))",
+  it('las aclaraciones de secciones con respaldo se piden por dueño y se imprimen', async () => {
+    prepararDeclaracion(1, '32-1', { fecha_envio_aclaracion: '2024-02-01' });
+    const base = consulta.getMockImplementation();
+    consulta.mockImplementation((sql, opciones) =>
+      sql.includes('FROM aclaraciones a')
+        ? Promise.resolve([
+            {
+              id: 3,
+              tipo: 'App\\Viajes',
+              aclaracionable_id: 21,
+              observaciones: 'ACL DE VIAJES',
+              de_registro: 0,
+              origen: 21,
+            },
+          ])
+        : base!(sql, opciones),
     );
-    expect(sql).toContain('FROM `vehiculos` h');
-    const llamada = consulta.mock.calls.find((c) => c[0] === sql);
-    expect(llamada?.[1].replacements).toMatchObject({
-      declaracionId: 21,
-      t0: 'App\\DatoCurricular',
-    });
+    const { html } = await servicio.generarHtml(1, 21);
+    expect(html).toContain('ACL DE VIAJES');
+    const llamada = consulta.mock.calls.find((c) =>
+      c[0].includes('FROM aclaraciones a'),
+    );
+    expect(llamada?.[0]).toContain('LEFT JOIN aclaraciones_origen');
+    expect(llamada?.[0]).toContain('FROM `vehiculos` WHERE');
+    expect(llamada?.[1].replacements).toMatchObject({ declaracionId: 21 });
   });
 
-  it('precarga también lo que se necesita para las aclaraciones', async () => {
+  it('precarga por relación solo las aclaraciones sin respaldo', async () => {
     prepararDeclaracion(1, '32-1');
     await servicio.generarHtml(1, 21);
     const arbol = cargador.buscar.mock.calls[0][2];
-    expect(arbol.bienes_inmuebles).toBeDefined();
-    expect(arbol.viajes.aclaracionesdecl).toEqual({});
+    expect(arbol.ingresos.aclaracionesdecl).toEqual({});
+    expect(arbol.viajes?.aclaracionesdecl).toBeUndefined();
   });
 
   it('siempre carga el estatus: sin él, la reducida saldría como pendiente de entregar', async () => {

@@ -5,6 +5,7 @@ import type { Aclaracion } from '../database/models/aclaracion.model';
 import type { Declaracion } from '../database/models/declaracion.model';
 import type { DocumentoSatAclaracion } from '../database/models/documento-sat-aclaracion.model';
 import type { PeriodoAclaracion } from '../database/models/periodo-aclaracion.model';
+import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
 import type { DeclaracionPdfService } from '../declaraciones-pdf/declaracion-pdf.service';
 import type { ArchivosService } from '../documentos/archivos.service';
 import {
@@ -15,6 +16,7 @@ import {
   MENSAJE_SECCION_NO_APLICA,
   MENSAJE_SECCION_SIN_DATOS,
 } from './aclaraciones.service';
+import { DESTINOS_ACLARACION } from './destinos-aclaracion';
 
 const pdf: ArchivoSubido = {
   buffer: Buffer.from('%PDF-1.7 aclaracion\n%%EOF', 'latin1'),
@@ -25,10 +27,25 @@ const pdf: ArchivoSubido = {
 
 describe('AclaracionesService', () => {
   type Fila = Record<string, unknown>;
+  interface Guardada {
+    id: number;
+    tipo: string;
+    aclaracionableId: number;
+    observaciones: string;
+    fecha: string;
+  }
+  // Base falsa de aclaraciones: filas, dueños anotados, registros y declaraciones.
+  let filas: Guardada[];
+  let origen: Map<number, number>;
+  let registros: Record<string, { id: number; dueno: number }[]>;
+  let fechas: Record<number, [string | null, string | null]>;
   const aclaracionModel = {
-    findAll: jest.fn(),
-    findOne: jest.fn(),
     create: jest.fn<Promise<Fila>, [Fila]>(),
+    update: jest.fn<Promise<void>, [Fila, { where: { id: number } }]>(),
+    destroy: jest.fn<
+      Promise<void>,
+      [{ where: { id: number }; force: boolean }]
+    >(),
   };
   const documentoModel = { findOne: jest.fn(), create: jest.fn() };
   const periodoModel = {
@@ -61,13 +78,75 @@ describe('AclaracionesService', () => {
       ...extra,
     }) as unknown as Declaracion;
 
-  /** Registros por tabla que devuelve la consulta de la sección. */
-  const conRegistros = (porTabla: Record<string, number[]>) =>
-    declaranet.query.mockImplementation((sql: string) => {
-      const tabla = /FROM `(\w+)`/.exec(sql)?.[1] ?? '';
-      if (sql.startsWith('SELECT 1')) return Promise.resolve([]);
-      return Promise.resolve((porTabla[tabla] ?? []).map((id) => ({ id })));
-    });
+  const destinos = Object.values(DESTINOS_ACLARACION);
+  const fechasDe = (id: number) => ({
+    id,
+    fecha_envio: fechas[id]?.[0] ?? null,
+    fecha_envio_aclaracion: fechas[id]?.[1] ?? null,
+  });
+
+  const consultar = (sql: string, opciones: { replacements: Fila }) => {
+    const r = opciones.replacements;
+    const tabla = /(?:FROM|UPDATE) `?(\w+)`?/.exec(sql)?.[1] ?? '';
+    if (sql.startsWith('INSERT INTO aclaraciones_origen')) {
+      origen.set(r['aclaracionId'] as number, r['declaracionId'] as number);
+      return Promise.resolve([]);
+    }
+    if (sql.includes('FROM aclaraciones a')) {
+      const tipos = Object.entries(r).filter(([k]) => /^t\d+$/.test(k));
+      const encontradas = filas.flatMap((f) => {
+        const destino = destinos.find((d) => d.tipo === f.tipo);
+        if (!destino || !tipos.some(([, t]) => t === f.tipo)) return [];
+        const deRegistro = destino.tabla
+          ? (registros[destino.tabla] ?? []).some(
+              (g) =>
+                g.id === f.aclaracionableId && g.dueno === r['declaracionId'],
+            )
+          : f.aclaracionableId === r['declaracionId'];
+        const respaldo =
+          destino.conRespaldo && f.aclaracionableId === r['declaracionId'];
+        if (!deRegistro && !respaldo) return [];
+        return [
+          {
+            id: f.id,
+            tipo: f.tipo,
+            aclaracionable_id: f.aclaracionableId,
+            observaciones: f.observaciones,
+            fecha_aclaracion: f.fecha,
+            creada: null,
+            de_registro: Number(deRegistro),
+            origen: origen.get(f.id) ?? null,
+          },
+        ];
+      });
+      return Promise.resolve(encontradas);
+    }
+    if (sql.includes('JOIN declaraciones o')) {
+      return Promise.resolve(
+        (registros[tabla] ?? []).map((g) => ({
+          registro_id: g.id,
+          ...fechasDe(g.dueno),
+        })),
+      );
+    }
+    if (sql.includes('FROM declaraciones d')) {
+      return Promise.resolve(
+        (r['ids'] as number[]).filter((id) => fechas[id]).map(fechasDe),
+      );
+    }
+    return Promise.resolve(
+      (registros[tabla] ?? [])
+        .filter((g) => g.dueno === r['declaracionId'])
+        .map((g) => ({ id: g.id })),
+    );
+  };
+
+  /** Registros de la declaración 50 por tabla. */
+  const conRegistros = (porTabla: Record<string, number[]>) => {
+    for (const [tabla, ids] of Object.entries(porTabla)) {
+      registros[tabla] = ids.map((id) => ({ id, dueno: 50 }));
+    }
+  };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -80,10 +159,35 @@ describe('AclaracionesService', () => {
       archivos as unknown as ArchivosService,
       { get: jest.fn().mockReturnValue(10) } as unknown as ConfigService,
       pdfDeclaracion as unknown as DeclaracionPdfService,
+      new TurnosDeclaracionService(),
     );
+    filas = [];
+    origen = new Map();
+    registros = {};
+    fechas = { 50: ['2026-05-20', null] };
+    declaranet.query.mockImplementation(consultar);
+    aclaracionModel.create.mockImplementation((datos) => {
+      const nueva = {
+        id: 900 + filas.length,
+        tipo: datos['aclaracionableType'] as string,
+        aclaracionableId: datos['aclaracionableId'] as number,
+        observaciones: datos['observaciones'] as string,
+        fecha: datos['fechaAclaracion'] as string,
+      };
+      filas.push(nueva);
+      return Promise.resolve(nueva);
+    });
+    aclaracionModel.update.mockImplementation((datos, { where }) => {
+      const f = filas.find((x) => x.id === where.id);
+      if (f) f.observaciones = datos['observaciones'] as string;
+      return Promise.resolve();
+    });
+    aclaracionModel.destroy.mockImplementation(({ where }) => {
+      filas = filas.filter((x) => x.id !== where.id);
+      return Promise.resolve();
+    });
     pdfDeclaracion.precalentarCache.mockResolvedValue(undefined);
     periodoModel.findOne.mockResolvedValue({ id: 1 });
-    aclaracionModel.findAll.mockResolvedValue([]);
     archivos.guardar.mockResolvedValue('documentosat/acl.pdf');
   });
 
@@ -119,7 +223,6 @@ describe('AclaracionesService', () => {
   });
 
   it('listar omite las secciones que no aplican (reducida y modificación)', async () => {
-    conRegistros({});
     const r = await servicio.listar(declaracion({ nivelCargo: '10' }));
     const claves = r.secciones.map((s) => s.clave);
     expect(claves).toContain('datos-generales');
@@ -129,7 +232,6 @@ describe('AclaracionesService', () => {
   });
 
   it('listar de intereses (tipo 5) solo trae secciones de intereses', async () => {
-    conRegistros({});
     const r = await servicio.listar(declaracion({ tipoMovimientoId: 5 }));
     expect(r.secciones.map((s) => s.clave)).not.toContain('datos-generales');
     expect(r.secciones.map((s) => s.clave)).toContain('viajes');
@@ -137,9 +239,6 @@ describe('AclaracionesService', () => {
 
   it('guardar crea la aclaración con el id del primer registro de la sección', async () => {
     conRegistros({ vehiculos: [71, 72] });
-    aclaracionModel.findAll.mockResolvedValue([]);
-    aclaracionModel.findOne.mockResolvedValue(null);
-    aclaracionModel.create.mockResolvedValue({ id: 900 });
     await servicio.guardar(declaracion(), 'vehiculos', 'Se vendió', undefined);
     expect(aclaracionModel.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -152,9 +251,6 @@ describe('AclaracionesService', () => {
 
   it('guardar toca updated_at de la declaración para refrescar el PDF guardado', async () => {
     conRegistros({ vehiculos: [71] });
-    aclaracionModel.findAll.mockResolvedValue([]);
-    aclaracionModel.findOne.mockResolvedValue(null);
-    aclaracionModel.create.mockResolvedValue({ id: 900 });
     await servicio.guardar(declaracion(), 'vehiculos', 'Se vendió', undefined);
     const llamadas = declaranet.query.mock.calls as [
       string,
@@ -167,21 +263,101 @@ describe('AclaracionesService', () => {
     expect(toque?.[1].replacements).toMatchObject({ id: 50 });
   });
 
+  const fila = (
+    id: number,
+    aclaracionableId: number,
+    observaciones: string,
+  ): Guardada => ({
+    id,
+    tipo: 'App\\Vehiculo',
+    aclaracionableId,
+    observaciones,
+    fecha: '2024-06-17 10:00:00',
+  });
+
   it('guardar actualiza la existente del primer registro que la tenga', async () => {
     conRegistros({ vehiculos: [71, 72] });
-    const existente = { id: 5, aclaracionableId: 72, update: jest.fn() };
-    aclaracionModel.findAll.mockResolvedValue([existente]);
+    filas = [fila(5, 72, 'Antes')];
     await servicio.guardar(declaracion(), 'vehiculos', 'Nuevo', undefined);
-    expect(existente.update).toHaveBeenCalledWith(
-      expect.objectContaining({ observaciones: 'Nuevo' }),
-    );
+    expect(filas).toEqual([
+      expect.objectContaining({ id: 5, observaciones: 'Nuevo' }),
+    ]);
+    expect(origen.get(5)).toBe(50);
     expect(aclaracionModel.create).not.toHaveBeenCalled();
   });
 
+  it('dos guardados a la vez no crean dos aclaraciones', async () => {
+    conRegistros({ vehiculos: [71] });
+    await Promise.all([
+      servicio.guardar(declaracion(), 'vehiculos', 'a', undefined),
+      servicio.guardar(declaracion(), 'vehiculos', 'b', undefined),
+    ]);
+    expect(filas).toEqual([expect.objectContaining({ observaciones: 'b' })]);
+  });
+
+  it('si no se puede anotar el dueño, borra la aclaración recién creada', async () => {
+    declaranet.query.mockImplementation(
+      (sql: string, o: { replacements: Fila }) =>
+        sql.startsWith('INSERT')
+          ? Promise.reject(new Error('sin tabla'))
+          : consultar(sql, o),
+    );
+    await expect(
+      servicio.guardar(declaracion(), 'viajes', 'x', undefined),
+    ).rejects.toThrow('sin tabla');
+    expect(aclaracionModel.destroy).toHaveBeenCalledWith({
+      where: { id: 900 },
+      force: true,
+    });
+    expect(filas).toEqual([]);
+  });
+
+  // El 50 es a la vez la declaración D y un vehículo de la declaración O (7).
+  describe('número ambiguo', () => {
+    beforeEach(() => {
+      registros['vehiculos'] = [{ id: 50, dueno: 7 }];
+      fechas[7] = ['2024-06-05', '2024-06-20'];
+    });
+
+    it('D aclara su sección vacía sin tocar la aclaración ajena', async () => {
+      fechas[50] = ['2026-05-20', null];
+      filas = [fila(5, 50, 'De O')];
+      await servicio.guardar(declaracion(), 'vehiculos', 'De D', undefined);
+      expect(filas).toEqual([
+        expect.objectContaining({ id: 5, observaciones: 'De O' }),
+        expect.objectContaining({
+          aclaracionableId: 50,
+          observaciones: 'De D',
+        }),
+      ]);
+      expect(origen.get(901)).toBe(50);
+      const lista = await servicio.listar(declaracion());
+      expect(
+        lista.secciones.find((s) => s.clave === 'vehiculos')?.observaciones,
+      ).toBe('De D');
+    });
+
+    it('O no ve ni sobrescribe la de D', async () => {
+      filas = [fila(5, 50, 'De D')];
+      origen.set(5, 50);
+      const o = declaracion({ id: 7 });
+      const lista = await servicio.listar(o);
+      expect(
+        lista.secciones.find((s) => s.clave === 'vehiculos')?.observaciones,
+      ).toBeNull();
+      await servicio.guardar(o, 'vehiculos', 'De O', undefined);
+      expect(filas).toEqual([
+        expect.objectContaining({ id: 5, observaciones: 'De D' }),
+        expect.objectContaining({
+          aclaracionableId: 50,
+          observaciones: 'De O',
+        }),
+      ]);
+      expect(origen.get(901)).toBe(7);
+    });
+  });
+
   it('sin registros usa el id de la declaración si el sistema anterior lo hacía', async () => {
-    conRegistros({});
-    aclaracionModel.findOne.mockResolvedValue(null);
-    aclaracionModel.create.mockResolvedValue({ id: 901 });
     await servicio.guardar(declaracion(), 'viajes', 'Ninguno', undefined);
     expect(aclaracionModel.create.mock.calls[0][0]).toMatchObject({
       aclaracionableId: 50,
@@ -190,8 +366,6 @@ describe('AclaracionesService', () => {
   });
 
   it('datos generales cuelga de la declaración', async () => {
-    conRegistros({});
-    aclaracionModel.create.mockResolvedValue({ id: 902 });
     await servicio.guardar(declaracion(), 'datos-generales', 'x', undefined);
     expect(aclaracionModel.create.mock.calls[0][0]).toMatchObject({
       aclaracionableId: 50,
@@ -200,7 +374,6 @@ describe('AclaracionesService', () => {
   });
 
   it('empleo sin registro no se puede aclarar', async () => {
-    conRegistros({});
     await expect(
       servicio.guardar(declaracion(), 'empleo', 'x', undefined),
     ).rejects.toThrow(MENSAJE_SECCION_SIN_DATOS);
@@ -208,7 +381,6 @@ describe('AclaracionesService', () => {
 
   it('la fiscal guarda el PDF en documento_sats_aclaracion', async () => {
     conRegistros({ documento_sats: [33] });
-    aclaracionModel.create.mockResolvedValue({ id: 903 });
     documentoModel.findOne.mockResolvedValue(null);
     const r = await servicio.guardar(
       declaracion(),
@@ -218,7 +390,7 @@ describe('AclaracionesService', () => {
     );
     expect(archivos.guardar.mock.calls[0][0]).toBe('documentosat');
     expect(documentoModel.create).toHaveBeenCalledWith({
-      aclaracionId: 903,
+      aclaracionId: 900,
       ruta: 'documentosat/acl.pdf',
     });
     expect(r.tieneArchivo).toBe(true);

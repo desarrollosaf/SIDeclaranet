@@ -514,7 +514,7 @@ describe('aclaraciones', () => {
 });
 
 describe('armarAclaraciones', () => {
-  const sinRespaldo = new Map<string, string | null>();
+  const sinRespaldo = new Map<string, { observaciones: string | null }>();
   const acl = (obs: string | null) =>
     modelo('Aclaraciones', { observaciones: obs });
   const base = (rels: Rels, attrs = {}) =>
@@ -532,19 +532,30 @@ describe('armarAclaraciones', () => {
     expect(Object.values(a).every((v) => v === null)).toBe(true);
   });
 
-  it('toma la aclaración del primer registro de cada relación', () => {
+  const propia = (clave: string, observaciones: string | null) =>
+    new Map([[clave, { observaciones }]]);
+
+  it('las secciones sin respaldo salen de la relación', () => {
     const a = armarAclaraciones(
       base({
-        bienes_inmuebles: lista(
-          modelo('BienInmueble', {}, { aclaracionesDecl: acl('PRIMERA') }),
-          modelo('BienInmueble', {}, { aclaracionesDecl: acl('SEGUNDA') }),
-        ),
         ingresos: modelo('IngresoNeto', {}, { aclaracionesDecl: acl('ING') }),
       }),
       sinRespaldo,
     );
-    expect(a['BIENES INMUEBLES']).toBe('PRIMERA');
     expect(a['INGRESOS NETOS']).toBe('ING');
+  });
+
+  it('las secciones con respaldo salen solo de las propias, no de la relación', () => {
+    const a = armarAclaraciones(
+      base({
+        vehiculos: lista(
+          modelo('Vehiculo', {}, { aclaracionesDecl: acl('AJENA') }),
+        ),
+      }),
+      propia('BIENES INMUEBLES', 'PROPIA'),
+    );
+    expect(a['BIENES INMUEBLES']).toBe('PROPIA');
+    expect(a['VEHICULOS']).toBeNull();
   });
 
   it('DATOS GENERALES y DOMICILIO DECLARANTE nunca traen texto (no existe esa relación)', () => {
@@ -554,20 +565,6 @@ describe('armarAclaraciones', () => {
     );
     expect(a['DATOS GENERALES']).toBeNull();
     expect(a['DOMICILIO DECLARANTE']).toBeNull();
-  });
-
-  it('si el primer registro no tiene aclaración usa la ligada al id de la declaración', () => {
-    const respaldo = new Map<string, string | null>([
-      ['App\\Vehiculo', 'RESPALDO'],
-    ]);
-    const a = armarAclaraciones(
-      base({
-        vehiculos: lista(modelo('Vehiculo', {}, { aclaracionesDecl: null })),
-      }),
-      respaldo,
-    );
-    expect(a['VEHICULOS']).toBe('RESPALDO');
-    expect(a['VIAJES']).toBeNull();
   });
 
   it('la pareja solo cuenta con situación personal 2, 5 o 6', () => {
@@ -592,49 +589,26 @@ describe('armarAclaraciones', () => {
     const clave = 'TE DESEMPENASTE COMO SERVIDOR PUBLICO';
     expect(armarAclaraciones(base({}), sinRespaldo)).not.toHaveProperty(clave);
 
-    const fue = modelo(
-      'FueServidorPublico',
-      {},
-      { aclaracionesDecl: acl('FUE') },
-    );
     for (const tipo of [1, 3, 4]) {
       const a = armarAclaraciones(
-        base({ fueServidorPublico: fue }, { tipo_movimiento_id: tipo }),
-        sinRespaldo,
+        base({}, { tipo_movimiento_id: tipo }),
+        propia(clave, 'FUE'),
       );
       expect(a[clave]).toBe('FUE');
       expect(Object.keys(a).at(-1)).toBe(clave);
     }
-    expect(
-      armarAclaraciones(
-        base({}),
-        new Map([['App\\FueServidorPublico', 'DE LA DECLARACION']]),
-      )[clave],
-    ).toBe('DE LA DECLARACION');
   });
 
   it('declaración fiscal con observación vacía lleva el texto fijo', () => {
     const sat = (obs: string | null) =>
-      modelo('DocumentoSat', {}, { aclaracionesDecl: acl(obs) });
-    expect(
-      armarAclaraciones(base({ documentoSat: sat('') }), sinRespaldo)[
+      armarAclaraciones(base({}), propia('DECLARACION FISCAL', obs))[
         'DECLARACION FISCAL'
-      ],
-    ).toBe(
-      'NO REALIZO MANIFESTACION ALGUNA, NO OBSTANTE SUBIO UN ARCHIVO EN PDF.',
-    );
-    expect(
-      armarAclaraciones(base({ documentoSat: sat(null) }), sinRespaldo)[
-        'DECLARACION FISCAL'
-      ],
-    ).toBe(
-      'NO REALIZO MANIFESTACION ALGUNA, NO OBSTANTE SUBIO UN ARCHIVO EN PDF.',
-    );
-    expect(
-      armarAclaraciones(base({ documentoSat: sat('TEXTO') }), sinRespaldo)[
-        'DECLARACION FISCAL'
-      ],
-    ).toBe('TEXTO');
+      ];
+    const fijo =
+      'NO REALIZO MANIFESTACION ALGUNA, NO OBSTANTE SUBIO UN ARCHIVO EN PDF.';
+    expect(sat('')).toBe(fijo);
+    expect(sat(null)).toBe(fijo);
+    expect(sat('TEXTO')).toBe('TEXTO');
   });
 });
 
@@ -649,7 +623,7 @@ describe('correcciones de errores del sistema anterior', () => {
       { id: 9, tipo_movimiento_id: 1, situacion_personal_id: 1, ...attrs },
       rels,
     );
-  const sinRespaldo = new Map<string, string | null>();
+  const sinRespaldo = new Map<string, { observaciones: string | null }>();
 
   it('1. las aclaraciones de DATOS GENERALES y DOMICILIO salen de su propia aclaración', () => {
     const a = armarAclaraciones(
@@ -713,19 +687,6 @@ describe('correcciones de errores del sistema anterior', () => {
       );
       expect(t).toContain('ASOCIACIONES CIVILES');
     }
-  });
-
-  it('2. toma la aclaración del primer registro que la tenga, no solo del primero', () => {
-    const a = armarAclaraciones(
-      base({
-        vehiculos: lista(
-          modelo('Vehiculo', {}, { aclaracionesDecl: null }),
-          modelo('Vehiculo', {}, { aclaracionesDecl: acl('DEL SEGUNDO') }),
-        ),
-      }),
-      sinRespaldo,
-    );
-    expect(a['VEHICULOS']).toBe('DEL SEGUNDO');
   });
 
   it('3. el servidor público anterior imprime su aclaración solo si la hay (y no en intereses)', () => {

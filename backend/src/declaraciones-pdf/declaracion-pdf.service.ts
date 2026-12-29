@@ -3,6 +3,8 @@ import { InjectConnection } from '@nestjs/sequelize';
 import { createHash } from 'crypto';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { DESTINOS_ACLARACION } from '../aclaraciones/destinos-aclaracion';
+import { aclaracionesPropias } from '../aclaraciones/duenos-aclaracion';
 import { ocultarCorreos } from '../common/correos';
 import { OpcionesPdf } from '../documentos/pdf.service';
 import { PdfCacheService } from '../documentos/pdf-cache.service';
@@ -11,13 +13,11 @@ import {
   armarAclaraciones,
   arbolAclaraciones,
   CLAVES_SOLO_COMPLETA,
-  SECCIONES_ACLARACION,
 } from './aclaraciones';
 import { compilarBlade, Nodo, renderizarNodos } from './blade/blade';
 import { escaparHtml } from './blade/php';
 import type { Modelo } from './blade/valores';
 import { CargadorEloquent } from './eloquent/cargador';
-import { CATALOGO } from './eloquent/catalogo';
 import type { Arbol } from './eloquent/tipos';
 import { relacionesUsadas, unirArboles } from './eloquent/uso-relaciones';
 import { versionDeclaracion } from '../declaracion/version-declaracion';
@@ -33,7 +33,7 @@ const FUENTE = "helvetica, Arial, 'Liberation Sans', sans-serif";
 // los manejadores, el catálogo eloquent o conservarSangrias. Los cambios de plantilla/
 // estilos SÍ entran solos (el sello incluye el hash de index/indexc.blade.html), y la
 // aclaración, el motor y el año también. Al subirla se invalidan los PDF ya guardados.
-const VERSION_VISTA = '4';
+const VERSION_VISTA = '5';
 
 /** Vista del PDF según la versión de la declaración (única regla: versionDeclaracion). */
 export function elegirVista(
@@ -255,7 +255,11 @@ export class DeclaracionPdfService {
 
     const aclaraciones = armarAclaraciones(
       declaracion,
-      await this.respaldoDeAclaraciones(declaracionId),
+      await aclaracionesPropias(
+        this.declaranet,
+        declaracionId,
+        Object.values(DESTINOS_ACLARACION).filter((d) => d.conRespaldo),
+      ),
     );
     if (vista === 'indexc') {
       for (const clave of CLAVES_SOLO_COMPLETA) delete aclaraciones[clave];
@@ -297,46 +301,6 @@ export class DeclaracionPdfService {
       Modelo | null | undefined;
     const estatus = e?.atributos['estatus'];
     return typeof estatus === 'string' ? estatus : '';
-  }
-
-  /**
-   * Los datos viejos guardaron algunas aclaraciones con el id de la declaración en
-   * lugar del id del registro. Se dejan fuera si ese id es también de un registro de otra
-   * declaración que envió aclaraciones, o si son posteriores al envío de esta: serían suyas.
-   * La primera por tipo.
-   */
-  private async respaldoDeAclaraciones(
-    declaracionId: number,
-  ): Promise<Map<string, string | null>> {
-    const reemplazos: Record<string, unknown> = { declaracionId };
-    const condiciones: string[] = [];
-    const conRespaldo = SECCIONES_ACLARACION.filter((s) => s.respaldo);
-    for (const [i, { respaldo, relacion }] of conRespaldo.entries()) {
-      const rel = CATALOGO['Declaracion'].relaciones[relacion ?? ''];
-      const meta = rel && CATALOGO[rel.destino];
-      if (!meta) continue;
-      reemplazos[`t${i}`] = respaldo;
-      const esDeDeclaracion = rel.tipoColumna
-        ? ` AND h.\`${rel.tipoColumna}\` = 'App\\\\Declaracion'`
-        : '';
-      condiciones.push(
-        `(a.aclaracionable_type = :t${i} AND NOT EXISTS (SELECT 1 FROM \`${meta.tabla}\` h JOIN declaraciones o ON o.id = h.\`${rel.claveDestino}\`${esDeDeclaracion} WHERE h.\`${meta.pk}\` = a.aclaracionable_id AND o.id <> d.id AND (o.fecha_envio_aclaracion IS NOT NULL OR DATE(a.created_at) > DATE(d.fecha_envio_aclaracion))))`,
-      );
-    }
-    const filas = await this.declaranet.query<{
-      aclaracionable_type: string;
-      observaciones: string | null;
-    }>(
-      `SELECT a.aclaracionable_type, a.observaciones FROM aclaraciones a JOIN declaraciones d ON d.id = a.aclaracionable_id WHERE a.aclaracionable_id = :declaracionId AND a.deleted_at IS NULL AND (${condiciones.join(' OR ')}) ORDER BY a.id`,
-      { type: QueryTypes.SELECT, replacements: reemplazos },
-    );
-    const mapa = new Map<string, string | null>();
-    for (const f of filas) {
-      if (!mapa.has(f.aclaracionable_type)) {
-        mapa.set(f.aclaracionable_type, f.observaciones);
-      }
-    }
-    return mapa;
   }
 
   private compilar(vista: VistaDeclaracion) {

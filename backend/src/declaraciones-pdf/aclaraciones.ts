@@ -1,3 +1,4 @@
+import type { AclaracionPropia } from '../aclaraciones/duenos-aclaracion';
 import { Modelo, propiedad } from './blade/valores';
 import type { Arbol } from './eloquent/tipos';
 
@@ -9,17 +10,16 @@ import type { Arbol } from './eloquent/tipos';
 export interface SeccionAclaracion {
   clave: string;
   /**
-   * Relación de la declaración (en minúsculas) cuyos registros traen la aclaración
-   * (`aclaracionesDecl`); se toma la del primer registro que la tenga.
-   * Null: la aclaración cuelga directo de `directa`.
+   * Relación de la declaración (en minúsculas) cuyos registros traen la aclaración.
+   * Sin `respaldo` se lee por la relación (`aclaracionesDecl` del primer registro que la
+   * tenga). Null: la aclaración cuelga directo de `directa`.
    */
   relacion: string | null;
   /** Ruta de relaciones (en minúsculas) hasta la aclaración misma. */
   directa?: string[];
   /**
-   * Tipo (`App\X`) de las aclaraciones que los datos viejos guardaron con el id de la
-   * declaración en lugar del id del registro: se usan si no hay otra y ese id no es
-   * de ningún registro de la tabla del tipo.
+   * Tipo (`App\X`) de las secciones que también admiten la aclaración con el id de la
+   * declaración. Como ese número puede ser de otra, se resuelven con `aclaracionesPropias`.
    */
   respaldo?: string;
   /** Solo cuando la situación personal es 2, 5 o 6 (con pareja). */
@@ -160,7 +160,8 @@ const SITUACIONES_CON_PAREJA = [2, 5, 6];
 export function arbolAclaraciones(): Arbol {
   const arbol: Arbol = {};
   for (const s of SECCIONES_ACLARACION) {
-    if (s.relacion) arbol[s.relacion] = { aclaracionesdecl: {} };
+    // Las de respaldo no salen del árbol: las trae `aclaracionesPropias`.
+    if (s.relacion && !s.respaldo) arbol[s.relacion] = { aclaracionesdecl: {} };
     if (s.directa) {
       let nodo = arbol;
       for (const paso of s.directa) nodo = nodo[paso] ??= {};
@@ -188,13 +189,12 @@ function deRuta(declaracion: Modelo, ruta: string[]): Modelo | null {
 }
 
 /**
- * Arma el arreglo $aclaraciones del controlador. `respaldo` trae, por tipo, la
- * observación de las aclaraciones que los datos viejos guardaron con el id de la
- * declaración (solo si ese id no es de un registro de la tabla del tipo).
+ * Arma el arreglo $aclaraciones del controlador. `propias` trae, por clave, la aclaración
+ * de las secciones con `respaldo` que es de esta declaración.
  */
 export function armarAclaraciones(
   declaracion: Modelo,
-  respaldo: Map<string, string | null>,
+  propias: Map<string, Pick<AclaracionPropia, 'observaciones'>>,
 ): Record<string, string | null> {
   const aclaraciones: Record<string, string | null> = {};
   for (const s of SECCIONES_ACLARACION) {
@@ -208,19 +208,22 @@ export function armarAclaraciones(
     if (s.soloConPareja && !SITUACIONES_CON_PAREJA.includes(situacion))
       continue;
 
-    const aclaracion = s.relacion
-      ? deRelacion(declaracion, s.relacion)
-      : deRuta(declaracion, s.directa ?? []);
-    if (aclaracion) {
-      const observaciones = aclaracion.atributos['observaciones'] as
-        string | null;
-      aclaraciones[s.clave] =
-        s.declaracionFiscal && (observaciones ?? '') === ''
-          ? 'NO REALIZO MANIFESTACION ALGUNA, NO OBSTANTE SUBIO UN ARCHIVO EN PDF.'
-          : observaciones;
-    } else if (s.respaldo && respaldo.has(s.respaldo)) {
-      aclaraciones[s.clave] = respaldo.get(s.respaldo) ?? null;
+    let observaciones: string | null;
+    if (s.respaldo) {
+      const propia = propias.get(s.clave);
+      if (!propia) continue;
+      observaciones = propia.observaciones;
+    } else {
+      const aclaracion = s.relacion
+        ? deRelacion(declaracion, s.relacion)
+        : deRuta(declaracion, s.directa ?? []);
+      if (!aclaracion) continue;
+      observaciones = aclaracion.atributos['observaciones'] as string | null;
     }
+    aclaraciones[s.clave] =
+      s.declaracionFiscal && (observaciones ?? '') === ''
+        ? 'NO REALIZO MANIFESTACION ALGUNA, NO OBSTANTE SUBIO UN ARCHIVO EN PDF.'
+        : observaciones;
   }
   return aclaraciones;
 }
