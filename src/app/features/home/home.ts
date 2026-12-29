@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
@@ -109,11 +109,16 @@ export class Home {
   protected readonly inicialesTarjeta = (d: DeclaracionResumen) =>
     d.tipoMovimiento.slice(0, 2).toLocaleUpperCase('es-MX');
 
-  protected readonly columnas: ColDef<DeclaracionResumen>[] = [
+  // Con aclaraciones disponibles caben los dos botones: «Ver PDF» y «Aclaraciones».
+  private readonly anchoAcciones = computed(() =>
+    this.filas().some((d) => d.aclaracion === 'disponible') ? 258 : 150,
+  );
+
+  protected readonly columnas = computed<ColDef<DeclaracionResumen>[]>(() => [
     {
       colId: 'tipoMovimiento',
       headerName: 'Tipo de declaración',
-      minWidth: 140,
+      minWidth: 130,
       flex: 2,
       sortable: false,
       // Como el sistema anterior, los textos se muestran en mayúsculas.
@@ -157,8 +162,8 @@ export class Home {
       sortable: false,
       valueGetter: (p) => (p.data ? textoAclaracion(p.data) : ''),
     },
-    columnaAcciones(this.acciones, { directo: true }),
-  ];
+    columnaAcciones(this.acciones, { directo: true, ancho: this.anchoAcciones() }),
+  ]);
 
   constructor() {
     effect(() => {

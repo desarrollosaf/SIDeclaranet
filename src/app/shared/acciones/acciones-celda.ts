@@ -15,12 +15,12 @@ export interface AccionesCeldaParams<T> extends ICellRendererParams<T> {
 /** Columna «Acciones» fija a la derecha, con encabezado centrado, sin orden ni redimensión. */
 export function columnaAcciones<T>(
   acciones: AccionFila<T>[],
-  opciones: { directo?: boolean } = {},
+  opciones: { directo?: boolean; ancho?: number } = {},
 ): ColDef<T> {
   return {
     colId: 'acciones',
     headerName: 'Acciones',
-    width: opciones.directo ? 150 : 96,
+    width: opciones.ancho ?? (opciones.directo ? 150 : 96),
     pinned: 'right',
     sortable: false,
     filter: false,
