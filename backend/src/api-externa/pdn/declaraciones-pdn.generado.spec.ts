@@ -3,6 +3,8 @@ import { Contexto, Fila } from './modelo';
 import { MODELOS } from './modelos.generado';
 import { Coleccion, PhpArray, Valor, Variables, count, jsonPhp } from './php';
 
+const CONTACTO = { correo: 'contacto@ejemplo.com', nombre: 'Persona Ejemplo' };
+
 // Prueba del fallo heredado de bienes muebles: cuando la declaración tiene muebles pero
 // ninguno a nombre del declarante (titular_bien_id != 1), el PHP original dejaba la variable
 // sin valor y la API respondía 500. Ahora debe responder `ninguno: false` con la lista vacía,
@@ -34,7 +36,7 @@ async function correr(muebles: Fila[]): Promise<Variables> {
   v.escribir('titles', new Coleccion([declaracion]));
   v.escribir('temparray', new PhpArray());
   // ctx.ejecutar reintenta hasta cargar todas las relaciones; aquí todas vienen de la consulta falsa.
-  await ctx.ejecutar(() => armarResultados(v));
+  await ctx.ejecutar(() => armarResultados(v, CONTACTO));
   return v;
 }
 
@@ -125,7 +127,7 @@ async function armarPagina(ids: number[]): Promise<string[]> {
     const v = new Variables();
     v.escribir('titles', new Coleccion(declaraciones));
     v.escribir('temparray', new PhpArray());
-    armarResultados(v);
+    armarResultados(v, CONTACTO);
     return v.leer('temparrayMod') as PhpArray;
   });
   return ids.map((_, i) => jsonPhp(resultado.obtener(i)));

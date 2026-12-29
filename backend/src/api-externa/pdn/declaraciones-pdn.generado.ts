@@ -30,7 +30,13 @@ import {
   verdadero,
 } from './php';
 
-export function armarResultados(v: Variables): void {
+/** Contacto institucional que va en cada declaración (PDN_CONTACTO_CORREO y PDN_CONTACTO_NOMBRE). */
+export interface ContactoPdn {
+  correo: string;
+  nombre: string;
+}
+
+export function armarResultados(v: Variables, contacto: ContactoPdn): void {
   for (const [k1, x1] of recorrer(v.leer('titles'))) {
     v.conservarSolo(['titles', 'temparray', 'temparrayMod']);
     v.escribir('key', k1);
@@ -10262,8 +10268,8 @@ export function armarResultados(v: Variables): void {
               PhpArray.de([
                 ['actualizacion', v.leer('fechaDeclaracion')],
                 ['institucion', 'Poder Legislativo'],
-                ['contacto', 'JuanJoseDominguezOrozco@hotmail.com'],
-                ['personaContacto', 'Juan Jose Dominguez Orozco'],
+                ['contacto', contacto.correo],
+                ['personaContacto', contacto.nombre],
                 ['tipo', v.leer('tipoDeclaracion')],
                 ['declaracionCompleta', v.leer('completa')],
                 ['actualizacionConflictoInteres', v.leer('intereses')],
@@ -10593,8 +10599,8 @@ export function armarResultados(v: Variables): void {
                 PhpArray.de([
                   ['actualizacion', v.leer('fechaDeclaracion')],
                   ['institucion', 'Poder Legislativo'],
-                  ['contacto', 'JuanJoseDominguezOrozco@hotmail.com'],
-                  ['personaContacto', 'Juan Jose Dominguez Orozco'],
+                  ['contacto', contacto.correo],
+                  ['personaContacto', contacto.nombre],
                   ['tipo', v.leer('tipoDeclaracion')],
                   ['declaracionCompleta', v.leer('completa')],
                   ['actualizacionConflictoInteres', v.leer('intereses')],

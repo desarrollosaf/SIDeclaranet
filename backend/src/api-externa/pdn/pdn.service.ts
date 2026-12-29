@@ -1,7 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ocultarCorreos } from '../../common/correos';
-import { armarResultados } from './declaraciones-pdn.generado';
+import {
+  armarResultados,
+  type ContactoPdn,
+} from './declaraciones-pdn.generado';
 import { BdPdnService } from './bd-pdn.service';
 import { Contexto, Fila, Modelo } from './modelo';
 import { MODELOS } from './modelos.generado';
@@ -100,7 +103,7 @@ function hoyMexico(ahora: Date): string {
  * declaracionesController@index del Declaranet anterior (POST api/declaraciones).
  */
 @Injectable()
-export class PdnService {
+export class PdnService implements OnModuleInit {
   private readonly logger = new Logger(PdnService.name);
   private readonly turnos = new Turnos(2);
 
@@ -108,6 +111,23 @@ export class PdnService {
     private readonly bd: BdPdnService,
     private readonly config: ConfigService,
   ) {}
+
+  onModuleInit(): void {
+    const { correo, nombre } = this.contacto();
+    if (this.config.get<string>('OAUTH_LLAVE_PUBLICA') && !(correo && nombre)) {
+      this.logger.warn(
+        'PDN: faltan PDN_CONTACTO_CORREO o PDN_CONTACTO_NOMBRE; el contacto saldrá vacío en la API de la SESNA',
+      );
+    }
+  }
+
+  /** Contacto que se entrega en cada declaración; vive en el .env por ser un dato personal. */
+  private contacto(): ContactoPdn {
+    return {
+      correo: this.config.get<string>('PDN_CONTACTO_CORREO')?.trim() ?? '',
+      nombre: this.config.get<string>('PDN_CONTACTO_NOMBRE')?.trim() ?? '',
+    };
+  }
 
   /** PDN_LIMITE_MAXIMO: entero de 1 en adelante; vacío o inválido = 500. */
   private limiteMaximo(): number {
@@ -280,7 +300,7 @@ export class PdnService {
       v.escribir('titles', titles);
       v.escribir('temparray', new PhpArray());
       try {
-        armarResultados(v);
+        armarResultados(v, this.contacto());
       } catch (e) {
         if (e instanceof ErrorPhp) this.registrarDeclaracion(v);
         throw e;

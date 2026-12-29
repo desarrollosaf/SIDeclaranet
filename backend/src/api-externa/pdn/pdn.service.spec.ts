@@ -114,3 +114,31 @@ describe('PdnService: error al armar una declaración', () => {
     );
   });
 });
+
+describe('PdnService: contacto de la SESNA', () => {
+  const conVariables = (variables: Record<string, string>) =>
+    new PdnService(
+      {} as BdPdnService,
+      { get: (n: string) => variables[n] } as unknown as ConfigService,
+    );
+  let avisos: jest.SpyInstance;
+  beforeEach(() => {
+    avisos = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => avisos.mockRestore());
+
+  it('avisa al arrancar si la API está encendida y falta el contacto', () => {
+    conVariables({ OAUTH_LLAVE_PUBLICA: '/llave' }).onModuleInit();
+    expect(avisos).toHaveBeenCalledTimes(1);
+  });
+
+  it('no avisa con el contacto completo ni con la API apagada', () => {
+    conVariables({
+      OAUTH_LLAVE_PUBLICA: '/llave',
+      PDN_CONTACTO_CORREO: 'contacto@ejemplo.com',
+      PDN_CONTACTO_NOMBRE: 'Persona Ejemplo',
+    }).onModuleInit();
+    conVariables({}).onModuleInit();
+    expect(avisos).not.toHaveBeenCalled();
+  });
+});
