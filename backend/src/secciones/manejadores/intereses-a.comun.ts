@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { Model, ModelStatic, Op } from 'sequelize';
+import { hoyMexico } from '../../common/fechas';
 import { existeEnCatalogo, ItemCatalogo, listarCatalogo } from '../catalogos';
 
 // Utilidades comunes de los manejadores de intereses (bloque A).
@@ -50,6 +51,6 @@ export const siAplica = <T>(aplica: boolean, valor: T | null | undefined) =>
 
 /** La fecha no puede ser posterior a hoy (el formulario viejo la borraba y avisaba). */
 export function exigirFechaNoFutura(fecha: string, mensaje: string): void {
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyMexico();
   if (fecha > hoy) throw new BadRequestException(mensaje);
 }

@@ -1,6 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import { IsInt, Max, Min } from 'class-validator';
+import { hoyMexico } from '../../common/fechas';
 
 // Piezas compartidas por los DTO del bloque intereses-b (beneficios privados, fideicomisos,
 // donativos, intereses personales, participación en asociaciones y viajes).
@@ -38,10 +39,8 @@ export const MENSAJE_NOMBRE = 'Solo letras, de 2 a 48 caracteres';
 export const PATRON_CURP_INTERESES =
   /^[A-Z]{4}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[A-Z]{3}[0-9A-Z]\d$/;
 
-/** true si la fecha ISO «AAAA-MM-DD» es posterior a hoy (hora local del servidor). */
+/** true si la fecha ISO «AAAA-MM-DD» es posterior a hoy (hora de México). */
 export function esFechaFutura(fecha: string | null | undefined): boolean {
   if (!fecha) return false;
-  const h = new Date();
-  const hoy = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
-  return fecha > hoy;
+  return fecha > hoyMexico();
 }
