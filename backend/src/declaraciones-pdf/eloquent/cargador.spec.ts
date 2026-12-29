@@ -2,6 +2,7 @@ import { compilarBlade } from '../blade/blade';
 import { Coleccion, Modelo } from '../blade/valores';
 import { CargadorEloquent } from './cargador';
 import { CATALOGO } from './catalogo';
+import { CATALOGOS_FIJOS } from './catalogos-fijos';
 import { relacionesUsadas, unirArboles } from './uso-relaciones';
 
 type Fila = Record<string, unknown>;
@@ -258,5 +259,174 @@ describe('relacionesUsadas', () => {
       a: { b: {}, c: {} },
       d: {},
     });
+  });
+});
+
+describe('CargadorEloquent: catálogos en memoria', () => {
+  /** Base falsa que sí filtra por los ids pedidos; `datos` se puede cambiar. */
+  function base(datos: Record<string, Fila[]>) {
+    const llamadas: { tabla: string; valores: unknown[] }[] = [];
+    const estado = { falla: false };
+    const query = jest.fn(
+      (sql: string, opciones: { replacements?: Record<string, unknown> }) => {
+        if (sql.includes('information_schema')) return Promise.resolve([]);
+        const tabla = /FROM `(\w+)`/.exec(sql)?.[1] ?? '';
+        const valores = (opciones.replacements?.['valores'] ?? []) as unknown[];
+        llamadas.push({ tabla, valores });
+        if (estado.falla && tabla === 'paises') {
+          return Promise.reject(new Error('sin conexión'));
+        }
+        const filas = datos[tabla] ?? [];
+        return Promise.resolve(
+          sql.includes('WHERE `id` IN')
+            ? filas.filter((f) => valores.map(String).includes(String(f['id'])))
+            : filas,
+        );
+      },
+    );
+    const de = (tabla: string) => llamadas.filter((l) => l.tabla === tabla);
+    return { query, llamadas, estado, de };
+  }
+
+  let ahora = 0;
+  beforeEach(() => {
+    ahora = 1_000_000;
+    jest.spyOn(Date, 'now').mockImplementation(() => ahora);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const crear = (datos: Record<string, Fila[]>) => {
+    const d = base(datos);
+    return {
+      cargador: new CargadorEloquent(base({}) as never, d as never),
+      datos,
+      d,
+    };
+  };
+
+  const declaraciones = (cargador: CargadorEloquent, ...paises: unknown[]) => {
+    const modelos = paises.map(
+      (pais_id, i) => new Modelo('Declaracion', { id: i + 1, pais_id }),
+    );
+    return cargador
+      .cargarRelaciones(modelos, { pais: {} })
+      .then(() => modelos.map((m) => m.leer('pais') as Modelo | null));
+  };
+
+  const PAISES = [
+    { id: 1, valor: 'MÉXICO' },
+    { id: 2, valor: 'PERÚ' },
+  ];
+
+  it('la segunda carga no consulta', async () => {
+    const { cargador, d } = crear({ paises: PAISES });
+    await declaraciones(cargador, 1, 2);
+    const [a, b] = await declaraciones(cargador, '2', 1);
+    expect(a?.atributos['valor']).toBe('PERÚ');
+    expect(b?.atributos['valor']).toBe('MÉXICO');
+    expect(d.de('paises')).toHaveLength(1);
+  });
+
+  it('pide solo los ids que faltan', async () => {
+    const { cargador, d } = crear({ paises: PAISES });
+    await declaraciones(cargador, 1);
+    await declaraciones(cargador, 1, 2);
+    expect(d.de('paises').map((l) => l.valores)).toEqual([[1], [2]]);
+  });
+
+  it('un id inexistente queda null y no se vuelve a pedir', async () => {
+    const { cargador, d } = crear({ paises: PAISES });
+    expect(await declaraciones(cargador, 99)).toEqual([null]);
+    expect(await declaraciones(cargador, 99)).toEqual([null]);
+    expect(d.de('paises')).toHaveLength(1);
+  });
+
+  it('vence a los 60 s y muestra el cambio del catálogo', async () => {
+    const { cargador, d, datos } = crear({ paises: PAISES });
+    await declaraciones(cargador, 1);
+    datos['paises'] = [{ id: 1, valor: 'CHILE' }];
+    ahora += 59_999;
+    expect((await declaraciones(cargador, 1))[0]?.atributos['valor']).toBe(
+      'MÉXICO',
+    );
+    ahora += 1;
+    expect((await declaraciones(cargador, 1))[0]?.atributos['valor']).toBe(
+      'CHILE',
+    );
+    expect(d.de('paises')).toHaveLength(2);
+  });
+
+  it('dos declaraciones no comparten Modelo ni relaciones; la fila va congelada', async () => {
+    const { cargador } = crear({ paises: PAISES });
+    const [a] = await declaraciones(cargador, 1);
+    const [b] = await declaraciones(cargador, 1);
+    expect(a).not.toBe(b);
+    a?.relaciones.set('propia', 'x');
+    expect(b?.relaciones.has('propia')).toBe(false);
+    expect(Object.isFrozen(a?.atributos)).toBe(true);
+  });
+
+  it('las tablas de personas se consultan siempre', async () => {
+    const { cargador, d } = crear({
+      declaraciones: [{ id: 5 }],
+      domicilios: [{ id: 2, domiciliable_id: 5 }],
+    });
+    for (let i = 0; i < 2; i++) {
+      await cargador.buscar('Declaracion', { id: 5 }, { domicilio: {} });
+    }
+    expect(d.de('declaraciones')).toHaveLength(2);
+    expect(d.de('domicilios')).toHaveLength(2);
+  });
+
+  it('si la consulta falla no se guarda nada', async () => {
+    const { cargador, d } = crear({ paises: PAISES });
+    d.estado.falla = true;
+    await expect(declaraciones(cargador, 1)).rejects.toThrow('sin conexión');
+    d.estado.falla = false;
+    expect((await declaraciones(cargador, 1))[0]?.atributos['valor']).toBe(
+      'MÉXICO',
+    );
+    expect(d.de('paises')).toHaveLength(2);
+  });
+});
+
+describe('CATALOGOS_FIJOS', () => {
+  const DE_PERSONAS = [
+    'declaraciones',
+    'servidores_publicos',
+    'folios',
+    'folios_intereses',
+    'aclaraciones',
+    'domicilios',
+    'datos_curriculares',
+    'datos_parejas',
+    'dependientes_economicos',
+    'experiencias_laborales',
+    'bienes_inmuebles',
+    'bienes_muebles',
+    'vehiculos',
+    'inversiones_cuentas',
+    'adeudos_pasivos',
+    'ingresos_netos',
+    'documento_sats',
+    'documento_sats_aclaracion',
+    'envio_correos',
+  ];
+
+  it('cada clase existe, solo se alcanza por su llave y no es de personas', () => {
+    const relaciones = Object.values(CATALOGO).flatMap((m) =>
+      Object.values(m.relaciones),
+    );
+    for (const clase of CATALOGOS_FIJOS) {
+      const meta = CATALOGO[clase];
+      expect([clase, !!meta]).toEqual([clase, true]);
+      expect(DE_PERSONAS).not.toContain(meta.tabla);
+      const llegadas = relaciones.filter((r) => r.destino === clase);
+      expect(llegadas.length).toBeGreaterThan(0);
+      for (const r of llegadas) {
+        expect(['belongsTo', 'hasOne']).toContain(r.tipo);
+        expect([clase, r.claveDestino]).toEqual([clase, meta.pk]);
+      }
+    }
   });
 });

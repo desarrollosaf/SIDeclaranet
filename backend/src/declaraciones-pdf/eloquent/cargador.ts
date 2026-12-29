@@ -4,9 +4,19 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Coleccion, Modelo } from '../blade/valores';
 import { CATALOGO } from './catalogo';
+import { CATALOGOS_FIJOS } from './catalogos-fijos';
 import type { Arbol, RelacionMeta } from './tipos';
 
 type Fila = Record<string, unknown>;
+
+/** Lo que tarda en verse un cambio hecho a un catálogo. */
+const VIGENCIA_CATALOGOS_MS = 60_000;
+
+/** Filas ya leídas de un catálogo por llave; null = ese id no existe. */
+interface Memoria {
+  vence: number;
+  filas: Map<string, Fila | null>;
+}
 
 const dosDigitos = (n: number) => String(n).padStart(2, '0');
 
@@ -18,6 +28,7 @@ const dosDigitos = (n: number) => String(n).padStart(2, '0');
 @Injectable()
 export class CargadorEloquent {
   private readonly tiposColumna = new Map<Sequelize, Map<string, string>>();
+  private readonly catalogos = new Map<string, Memoria>();
 
   constructor(
     @InjectConnection() private readonly principal: Sequelize,
@@ -80,15 +91,11 @@ export class CargadorEloquent {
 
     let filas: Fila[] = [];
     if (valores.length > 0) {
-      const extra =
-        rel.tipoColumna && rel.tipoValor
-          ? ` AND \`${this.columna(rel.tipoColumna)}\` = :tipoValor`
-          : '';
-      filas = await this.consultar(
-        rel.destino,
-        `SELECT * FROM \`${destino.tabla}\` WHERE \`${this.columna(columnaDestino)}\` IN (:valores)${extra}${this.borrado(rel.destino)} ORDER BY \`${destino.pk}\``,
-        { valores, tipoValor: rel.tipoValor ?? null },
-      );
+      const fijo =
+        columnaDestino === destino.pk && CATALOGOS_FIJOS.has(rel.destino);
+      filas = fijo
+        ? await this.filasDeCatalogo(rel, valores)
+        : await this.filasDe(rel, valores);
     }
 
     const porClave = new Map<string, Modelo[]>();
@@ -115,6 +122,55 @@ export class CargadorEloquent {
       );
     }
     return hijos;
+  }
+
+  private filasDe(
+    rel: RelacionMeta,
+    valores: (string | number)[],
+  ): Promise<Fila[]> {
+    const destino = this.meta(rel.destino);
+    const extra =
+      rel.tipoColumna && rel.tipoValor
+        ? ` AND \`${this.columna(rel.tipoColumna)}\` = :tipoValor`
+        : '';
+    return this.consultar(
+      rel.destino,
+      `SELECT * FROM \`${destino.tabla}\` WHERE \`${this.columna(rel.claveDestino)}\` IN (:valores)${extra}${this.borrado(rel.destino)} ORDER BY \`${destino.pk}\``,
+      { valores, tipoValor: rel.tipoValor ?? null },
+    );
+  }
+
+  /** Como `filasDe`, pero solo consulta los ids que la memoria del catálogo no tiene. */
+  private async filasDeCatalogo(
+    rel: RelacionMeta,
+    valores: (string | number)[],
+  ): Promise<Fila[]> {
+    const { pk } = this.meta(rel.destino);
+    let memoria = this.catalogos.get(rel.destino);
+    if (!memoria || Date.now() >= memoria.vence) {
+      memoria = {
+        vence: Date.now() + VIGENCIA_CATALOGOS_MS,
+        filas: new Map(),
+      };
+      this.catalogos.set(rel.destino, memoria);
+    }
+    const { filas } = memoria;
+
+    const faltan = valores.filter((v) => !filas.has(String(v)));
+    if (faltan.length > 0) {
+      // Se anota solo después de consultar: un error no deja nada guardado.
+      const nuevas = await this.filasDe(rel, faltan);
+      for (const v of faltan) filas.set(String(v), null);
+      for (const fila of nuevas) {
+        filas.set(String(fila[pk]), Object.freeze(fila));
+      }
+    }
+
+    // Sin repetidos (3 y "3" son la misma fila) y en orden de llave, como el SQL.
+    return [...new Set(valores.map(String))]
+      .map((k) => filas.get(k))
+      .filter((f): f is Fila => !!f)
+      .sort((a, b) => Number(a[pk]) - Number(b[pk]));
   }
 
   // ------------------------------------------------------------ infraestructura
