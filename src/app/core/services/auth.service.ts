@@ -19,6 +19,9 @@ interface LoginResponse {
 // El token va en una cookie HttpOnly que la página no puede leer: aquí solo lo que se muestra.
 const USER_KEY = 'declaranet_user';
 const VENCE_KEY = 'declaranet_vence';
+// Marca sin datos sensibles en una cookie de sesión: localStorage sobrevive al cierre del
+// navegador y sin ella se creería que la sesión sigue abierta.
+const MARCA = 'declaranet_abierta';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -29,6 +32,8 @@ export class AuthService {
   constructor() {
     // Token que dejaban las versiones anteriores.
     localStorage.removeItem('declaranet_token');
+    // Restos de una sesión que terminó al cerrar el navegador.
+    if (!hayMarca()) this.logout();
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
@@ -38,6 +43,7 @@ export class AuthService {
         tap(({ usuario, vence }) => {
           localStorage.setItem(USER_KEY, JSON.stringify(usuario));
           this.guardarVence(vence);
+          ponerMarca();
           this.currentUser.set(usuario);
         }),
       );
@@ -47,6 +53,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(VENCE_KEY);
+    quitarMarca();
     this.currentUser.set(null);
   }
 
@@ -61,7 +68,7 @@ export class AuthService {
   }
 
   get haySesion(): boolean {
-    return leerUsuario() !== null && leerVence() !== null;
+    return hayMarca() && leerUsuario() !== null && leerVence() !== null;
   }
 
   /** Anota el vencimiento que manda el API (sesión por inactividad). */
@@ -84,6 +91,15 @@ export class AuthService {
     return this.http.post<void>(`${environment.apiUrl}/auth/renovar`, {});
   }
 }
+
+function escribirMarca(valor: string): void {
+  const segura = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${MARCA}=${valor}; Path=/; SameSite=Strict${segura}`;
+}
+
+const ponerMarca = (): void => escribirMarca('1');
+const quitarMarca = (): void => escribirMarca('; Max-Age=0');
+const hayMarca = (): boolean => document.cookie.split('; ').includes(`${MARCA}=1`);
 
 /** Usuario guardado; null si no hay o está dañado. */
 function leerUsuario(): AuthUser | null {

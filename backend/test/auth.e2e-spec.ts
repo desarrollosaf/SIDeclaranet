@@ -111,7 +111,6 @@ describe('Auth (e2e)', () => {
     const [cookie] = cookies(res);
     expect(cookie).toMatch(/^declaranet_sesion=[\w.-]+;/);
     for (const atributo of [
-      'Max-Age=7200',
       'Path=/api',
       'HttpOnly',
       'Secure',
@@ -119,6 +118,8 @@ describe('Auth (e2e)', () => {
     ]) {
       expect(cookie).toContain(atributo);
     }
+    // Cookie de sesión: se borra al cerrar el navegador.
+    expect(cookie).not.toMatch(/Max-Age|Expires/i);
     const token = par(cookie).split('=')[1];
     expect(Object.keys(res.body as object).sort()).toEqual([
       'usuario',
@@ -188,6 +189,8 @@ describe('Auth (e2e)', () => {
     expect(res.status).toBe(200);
     const puestas = cookies(res);
     expect(puestas).toHaveLength(2);
+    // La sesión abierta con la contraseña anterior (otro equipo) deja de servir.
+    await me(`declaranet_sesion=${anterior}`).expect(401);
     await me(par(puestas[0])).expect(401);
     await me(par(puestas[1])).expect(200);
   });

@@ -90,7 +90,7 @@ export class AuthService {
     const segundos = this.segundosSesion();
     const vence = Math.floor(Date.now() / 1000) + segundos;
     const token = await this.firmarToken(payload);
-    ponerCookieSesion(res, token, segundos, this.cookieSegura());
+    ponerCookieSesion(res, token, this.cookieSegura());
     res.setHeader(CABECERA_SESION_VENCE, String(vence));
     return vence;
   }

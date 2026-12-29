@@ -252,7 +252,13 @@ describe('AuthService', () => {
     expect(res.cookie).toHaveBeenCalledWith(
       'declaranet_sesion',
       'token-firmado',
-      expect.objectContaining({ httpOnly: true, maxAge: 3_600_000 }),
+      expect.objectContaining({ httpOnly: true }),
+    );
+    // Cookie de sesión: sin caducidad propia.
+    expect(res.cookie).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ maxAge: expect.anything() as number }),
     );
     expect(res.setHeader.mock.calls).toEqual([['X-Sesion-Vence', '4600']]);
     jest.restoreAllMocks();

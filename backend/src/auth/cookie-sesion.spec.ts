@@ -12,13 +12,12 @@ describe('cookie de sesión', () => {
     'la pone HttpOnly, Strict, en /api y Secure=%s según la config',
     (segura) => {
       const cookie = jest.fn();
-      ponerCookieSesion({ cookie } as unknown as Response, 't', 60, segura);
+      ponerCookieSesion({ cookie } as unknown as Response, 't', segura);
       expect(cookie).toHaveBeenCalledWith('declaranet_sesion', 't', {
         httpOnly: true,
         sameSite: 'strict',
         path: '/api',
         secure: segura,
-        maxAge: 60_000,
       });
     },
   );

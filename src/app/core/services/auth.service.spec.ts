@@ -9,7 +9,11 @@ describe('AuthService (sesión en cookie)', () => {
   const usuario = { id: 1, nombre: 'Ana', email: 'a@b.com', roles: [] };
   const cierre = `${environment.apiUrl}/auth/cerrar-sesion`;
 
+  const marcar = () => (document.cookie = 'declaranet_abierta=1; Path=/');
+  const desmarcar = () => (document.cookie = 'declaranet_abierta=; Path=/; Max-Age=0');
+  const marcada = () => document.cookie.includes('declaranet_abierta=1');
   const sembrar = (vence: number | string, datos = JSON.stringify(usuario)) => {
+    marcar();
     localStorage.setItem('declaranet_user', datos);
     localStorage.setItem('declaranet_vence', String(vence));
   };
@@ -18,12 +22,16 @@ describe('AuthService (sesión en cookie)', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    desmarcar();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    desmarcar();
+  });
 
   it('al arrancar borra el token que se guardaba antes', () => {
     localStorage.setItem('declaranet_token', 'viejo');
@@ -37,6 +45,35 @@ describe('AuthService (sesión en cookie)', () => {
     const vence = ahora() + 600;
     http().expectOne(`${environment.apiUrl}/auth/login`).flush({ usuario, vence });
     expect(Object.keys(localStorage).sort()).toEqual(['declaranet_user', 'declaranet_vence']);
+    expect(servicio.isAuthenticated).toBe(true);
+    expect(servicio.currentUser()).toEqual(usuario);
+  });
+
+  it('login pone la marca y logout la borra', () => {
+    const servicio = crear();
+    expect(marcada()).toBe(false);
+    servicio.login('a@b.com', 'x').subscribe();
+    http()
+      .expectOne(`${environment.apiUrl}/auth/login`)
+      .flush({ usuario, vence: ahora() + 600 });
+    expect(marcada()).toBe(true);
+    servicio.logout();
+    expect(marcada()).toBe(false);
+    expect(servicio.haySesion).toBe(false);
+  });
+
+  it('sin la marca (se cerró el navegador) no hay sesión y limpia lo local', () => {
+    sembrar(ahora() + 600);
+    desmarcar();
+    const servicio = crear();
+    expect(servicio.haySesion).toBe(false);
+    expect(servicio.currentUser()).toBeNull();
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it('con la marca (otra pestaña o recarga) conserva la sesión', () => {
+    sembrar(ahora() + 600);
+    const servicio = crear();
     expect(servicio.isAuthenticated).toBe(true);
     expect(servicio.currentUser()).toEqual(usuario);
   });

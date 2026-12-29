@@ -12,16 +12,14 @@ const opciones = (segura: boolean): CookieOptions => ({
   secure: segura,
 });
 
+// Sin maxAge ni expires: es cookie de sesión y se borra al cerrar el navegador. El plazo por
+// inactividad lo manda el vencimiento del JWT.
 export function ponerCookieSesion(
   res: Response,
   token: string,
-  segundos: number,
   segura: boolean,
 ): void {
-  res.cookie(COOKIE_SESION, token, {
-    ...opciones(segura),
-    maxAge: segundos * 1000,
-  });
+  res.cookie(COOKIE_SESION, token, opciones(segura));
 }
 
 export function quitarCookieSesion(res: Response, segura: boolean): void {
