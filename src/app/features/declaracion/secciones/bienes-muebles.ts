@@ -93,7 +93,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'especifique',
-          etiqueta: 'Especifique:',
+          etiqueta: 'Especifique: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -109,7 +109,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
       campos: [
         {
           nombre: 'tipoTerceroId',
-          etiqueta: 'Tipo de tercero:',
+          etiqueta: 'Tipo de tercero: *',
           tipo: 'select',
           requerido: true,
           catalogo: 'tiposPersona',
@@ -117,7 +117,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'nombreTercero',
-          etiqueta: 'Nombre del tercero:',
+          etiqueta: 'Nombre del tercero: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -127,7 +127,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'denominacionRazon',
-          etiqueta: 'Denominación o razón social:',
+          etiqueta: 'Denominación o razón social: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -137,7 +137,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'rfcTerceroFisica',
-          etiqueta: 'RFC:',
+          etiqueta: 'RFC: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 13,
@@ -149,7 +149,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'rfcTerceroMoral',
-          etiqueta: 'RFC:',
+          etiqueta: 'RFC: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
@@ -220,7 +220,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'especifiqueRelacionTransmisor',
-          etiqueta: 'Especifique:',
+          etiqueta: 'Especifique: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -234,7 +234,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
       campos: [
         {
           nombre: 'descripcionBien',
-          etiqueta: 'Descripción del bien:',
+          etiqueta: 'Descripción del bien: *',
           tipo: 'textarea',
           requerido: true,
           maxLength: 65535,
@@ -259,7 +259,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'valorAdquisicion',
-          etiqueta: 'Valor de adquisición del mueble:',
+          etiqueta: 'Valor de adquisición del mueble: *',
           tipo: 'moneda',
           enteros: true,
           requerido: true,
@@ -267,7 +267,7 @@ export const BIENES_MUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'tipoMonedaId',
-          etiqueta: 'Tipo de moneda:',
+          etiqueta: 'Tipo de moneda: *',
           tipo: 'select',
           requerido: true,
           catalogo: 'monedas',

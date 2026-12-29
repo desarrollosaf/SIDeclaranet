@@ -91,7 +91,7 @@ export const DONATIVOS: ConfigSeccion = {
         },
         {
           nombre: 'especifiqueOtro',
-          etiqueta: 'Especifique otro:',
+          etiqueta: 'Especifique otro: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,

@@ -90,7 +90,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'tipoInmueble',
-          etiqueta: 'Especifique:',
+          etiqueta: 'Especifique: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -113,7 +113,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
       campos: [
         {
           nombre: 'tipoTerceroId',
-          etiqueta: 'Tipo de tercero:',
+          etiqueta: 'Tipo de tercero: *',
           tipo: 'select',
           requerido: true,
           catalogo: 'tiposPersona',
@@ -121,7 +121,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'nombreRazonTerceroFisica',
-          etiqueta: 'Nombre del tercero:',
+          etiqueta: 'Nombre del tercero: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -142,7 +142,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'nombreRazonTerceroMoral',
-          etiqueta: 'Razón social:',
+          etiqueta: 'Razón social: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
@@ -152,7 +152,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'rfcTerceroMoral',
-          etiqueta: 'RFC:',
+          etiqueta: 'RFC: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 12,
@@ -286,7 +286,7 @@ export const BIENES_INMUEBLES: ConfigSeccion = {
         },
         {
           nombre: 'relacionTransmisor',
-          etiqueta: 'Especifique:',
+          etiqueta: 'Especifique: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,

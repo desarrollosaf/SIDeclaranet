@@ -1,3 +1,4 @@
+import { CONFIG_SECCIONES } from './index';
 import {
   ConfigSeccion,
   SUBTITULO_PATRIMONIAL,
@@ -56,5 +57,20 @@ describe('tipos de sección', () => {
     expect(cumpleCondicion(cond, { monto: '0.00' })).toBe(false);
     expect(cumpleCondicion(cond, { monto: '0.01' })).toBe(true);
     expect(cumpleCondicion(cond, { monto: '1,250.00' })).toBe(true);
+  });
+});
+
+describe('campos obligatorios', () => {
+  it('todos llevan asterisco en su etiqueta', () => {
+    const configs = Object.values(CONFIG_SECCIONES).flatMap((c) => [
+      c,
+      ...(c.subListas ?? []).map((s) => s.config),
+    ]);
+    const sinMarca = configs.flatMap((c) =>
+      todosLosCampos(c)
+        .filter((campo) => campo.requerido && !campo.etiqueta.includes('*'))
+        .map((campo) => `${c.clave}: ${campo.nombre}`),
+    );
+    expect(sinMarca).toEqual([]);
   });
 });

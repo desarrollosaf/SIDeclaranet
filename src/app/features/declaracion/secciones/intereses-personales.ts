@@ -105,7 +105,7 @@ export const INTERESES_PERSONALES: ConfigSeccion = {
         },
         {
           nombre: 'otroEspecifique',
-          etiqueta: 'Especifique relación:',
+          etiqueta: 'Especifique relación: *',
           tipo: 'texto',
           requerido: true,
           maxLength: 255,
