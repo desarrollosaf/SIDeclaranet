@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import { Op } from 'sequelize';
 import type { ArchivoSubido } from '../common/archivo-subido';
 import type { DocumentoSat } from '../database/models/documento-sat.model';
 import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
@@ -14,12 +15,17 @@ const pdf = (contenido = '%PDF-1.7 acuse\n%%EOF'): ArchivoSubido => ({
 });
 
 describe('FiscalService', () => {
-  const documentoModel = { findOne: jest.fn(), create: jest.fn() };
+  const documentoModel = {
+    findOne: jest.fn(),
+    create: jest.fn(),
+    count: jest.fn(),
+  };
   const archivos = {
     existe: jest.fn(),
     guardar: jest.fn<Promise<string>, [string, string, Buffer]>(),
     eliminar: jest.fn(),
     descargar: jest.fn(),
+    cabecera: jest.fn(),
   };
   const config = { get: jest.fn().mockReturnValue(10) };
   let servicio: FiscalService;
@@ -30,7 +36,9 @@ describe('FiscalService', () => {
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+    config.get.mockReturnValue(10);
+    documentoModel.count.mockResolvedValue(0);
     servicio = new FiscalService(
       documentoModel as unknown as typeof DocumentoSat,
       archivos as unknown as ArchivosService,
@@ -143,6 +151,59 @@ describe('FiscalService', () => {
       fila({ requiereCargarEvidencia: false, ruta: 'documentosat/x.pdf' }),
     );
     expect((await servicio.obtener(4)).archivoPerdido).toBe(false);
+  });
+
+  it('usa siempre el acuse de id mayor', async () => {
+    documentoModel.findOne.mockResolvedValue(null);
+    await servicio.obtener(4);
+    expect(documentoModel.findOne).toHaveBeenCalledWith({
+      where: { declaracionId: 4 },
+      order: [['id', 'DESC']],
+    });
+  });
+
+  it('no borra el archivo anterior si otra fila usa la misma ruta', async () => {
+    documentoModel.findOne.mockResolvedValue(
+      fila({ id: 8, ruta: 'documentosat/viejo.pdf' }),
+    );
+    documentoModel.count.mockResolvedValue(1);
+    await servicio.guardar(4, true, pdf());
+    expect(documentoModel.count).toHaveBeenCalledWith({
+      where: { ruta: 'documentosat/viejo.pdf', id: { [Op.ne]: 8 } },
+    });
+    expect(archivos.eliminar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['%PDF-1.4', 'application/pdf', 'pdf'],
+    ['\xff\xd8\xff\xe0', 'image/jpeg', 'jpg'],
+    ['\x89PNG\r\n\x1a\n', 'image/png', 'png'],
+    ['GIF89a..', 'image/gif', 'gif'],
+  ])(
+    'sin extensión conocida reconoce %j por su contenido',
+    async (bytes, tipo, ext) => {
+      for (const ruta of ['documentosat/acuse', 'documentosat/acuse.bin']) {
+        documentoModel.findOne.mockResolvedValue(fila({ ruta }));
+        archivos.cabecera.mockResolvedValue(Buffer.from(bytes, 'latin1'));
+        await servicio.descargar(4);
+        expect(archivos.descargar).toHaveBeenLastCalledWith(ruta, 'inline', {
+          tipo,
+          nombre: `acuse.${ext}`,
+        });
+      }
+    },
+  );
+
+  it('un contenido no reconocido se descarga como antes', async () => {
+    documentoModel.findOne.mockResolvedValue(
+      fila({ ruta: 'documentosat/acuse.bin' }),
+    );
+    archivos.cabecera.mockResolvedValue(Buffer.from('PK\x03\x04', 'latin1'));
+    await servicio.descargar(4);
+    expect(archivos.descargar).toHaveBeenCalledWith(
+      'documentosat/acuse.bin',
+      'attachment',
+    );
   });
 
   it.each([

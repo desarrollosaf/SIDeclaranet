@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
 import { randomUUID } from 'crypto';
+import { Op } from 'sequelize';
 import type { ArchivoSubido } from '../common/archivo-subido';
 import { DocumentoSat } from '../database/models/documento-sat.model';
 import { TurnosDeclaracionService } from '../declaracion/turnos-declaracion.service';
@@ -27,6 +28,20 @@ const TIPOS_EN_LINEA = [
   'image/webp',
 ];
 
+// Primeros bytes de los formatos que se muestran en la página.
+const FIRMAS = [
+  { firma: '%PDF-', tipo: 'application/pdf', extension: 'pdf' },
+  { firma: '\xff\xd8\xff', tipo: 'image/jpeg', extension: 'jpg' },
+  { firma: '\x89PNG\r\n\x1a\n', tipo: 'image/png', extension: 'png' },
+  { firma: 'GIF87a', tipo: 'image/gif', extension: 'gif' },
+  { firma: 'GIF89a', tipo: 'image/gif', extension: 'gif' },
+];
+
+function tipoPorContenido(cabecera: Buffer | null) {
+  const inicio = cabecera?.toString('latin1') ?? '';
+  return FIRMAS.find((f) => inicio.startsWith(f.firma));
+}
+
 export interface DeclaracionFiscal {
   requiereCargarEvidencia: boolean | null;
   tieneArchivo: boolean;
@@ -47,7 +62,8 @@ export class FiscalService {
   private buscar(declaracionId: number) {
     return this.documentoModel.findOne({
       where: { declaracionId },
-      order: [['id', 'ASC']],
+      // Con varios acuses vale el más reciente; los demás se conservan.
+      order: [['id', 'DESC']],
     });
   }
 
@@ -118,7 +134,11 @@ export class FiscalService {
       });
     }
     // El archivo anterior se borra solo después de guardar el nuevo registro.
-    if (rutaAnterior && rutaAnterior !== ruta) {
+    if (
+      rutaAnterior &&
+      rutaAnterior !== ruta &&
+      !(await this.rutaCompartida(rutaAnterior, documento?.id as number))
+    ) {
       await this.archivos.eliminar(rutaAnterior);
     }
     return {
@@ -131,10 +151,30 @@ export class FiscalService {
   async descargar(declaracionId: number): Promise<StreamableFile> {
     const documento = await this.buscar(declaracionId);
     const tipo = contentTypeDe(documento?.ruta ?? '');
+    if (tipo === 'application/octet-stream') {
+      // Acuses viejos sin extensión o .bin: se reconocen por su contenido.
+      const detectado = tipoPorContenido(
+        await this.archivos.cabecera(documento?.ruta),
+      );
+      if (detectado) {
+        return this.archivos.descargar(documento?.ruta, 'inline', {
+          tipo: detectado.tipo,
+          nombre: `acuse.${detectado.extension}`,
+        });
+      }
+    }
     return this.archivos.descargar(
       documento?.ruta,
       TIPOS_EN_LINEA.includes(tipo) ? 'inline' : 'attachment',
     );
+  }
+
+  /** Hay rutas que usan varias filas: el archivo no se borra mientras otra lo use. */
+  private async rutaCompartida(ruta: string, id: number): Promise<boolean> {
+    const otras = await this.documentoModel.count({
+      where: { ruta, id: { [Op.ne]: id } },
+    });
+    return otras > 0;
   }
 
   private get maxMb(): number {

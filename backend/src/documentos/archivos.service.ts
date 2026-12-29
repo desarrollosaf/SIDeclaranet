@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createReadStream } from 'fs';
-import { mkdir, stat, unlink, writeFile } from 'fs/promises';
+import { mkdir, open, stat, unlink, writeFile } from 'fs/promises';
 import * as path from 'path';
 import { contentTypeDe, dispositionDe } from './respuestas';
 
@@ -39,6 +39,23 @@ export class ArchivosService {
     }
   }
 
+  /** Primeros `bytes` del archivo; null si no existe o la ruta no es válida. */
+  async cabecera(
+    ruta: string | null | undefined,
+    bytes = 8,
+  ): Promise<Buffer | null> {
+    const completa = ruta ? this.resolverRuta(ruta) : null;
+    if (!completa || !(await this.existe(ruta))) return null;
+    const archivo = await open(completa, 'r');
+    try {
+      const buffer = Buffer.alloc(bytes);
+      const { bytesRead } = await archivo.read(buffer, 0, bytes, 0);
+      return buffer.subarray(0, bytesRead);
+    } finally {
+      await archivo.close();
+    }
+  }
+
   /** Guarda un buffer en `<ARCHIVOS_DIR>/<subcarpeta>/<nombre>`; devuelve la ruta relativa. */
   async guardar(
     subcarpeta: string,
@@ -62,14 +79,15 @@ export class ArchivosService {
   async descargar(
     ruta: string | null | undefined,
     disposicion: 'attachment' | 'inline' = 'attachment',
+    como?: { tipo: string; nombre: string },
   ): Promise<StreamableFile> {
     const completa = ruta ? this.resolverRuta(ruta) : null;
     if (!completa || !(await this.existe(ruta))) {
       throw new NotFoundException('Archivo no encontrado');
     }
-    const nombre = path.basename(completa);
+    const nombre = como?.nombre ?? path.basename(completa);
     return new StreamableFile(createReadStream(completa), {
-      type: contentTypeDe(nombre),
+      type: como?.tipo ?? contentTypeDe(nombre),
       disposition: dispositionDe(nombre, disposicion),
     });
   }

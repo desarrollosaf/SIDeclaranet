@@ -35,6 +35,27 @@ describe('CargadorEloquent', () => {
     return { cargador: new CargadorEloquent(p as never, d as never), p, d };
   };
 
+  it('con varios acuses fiscales toma el de id mayor', async () => {
+    const { cargador } = crear(
+      {},
+      {
+        declaraciones: [{ id: 5 }],
+        documento_sats: [
+          { id: 1, declaracion_id: 5, ruta: 'viejo' },
+          { id: 2, declaracion_id: 5, ruta: 'nuevo' },
+        ],
+      },
+    );
+    const declaracion = await cargador.buscar(
+      'Declaracion',
+      { id: 5 },
+      { documentosat: {} },
+    );
+    expect(
+      (declaracion?.leer('documentosat') as Modelo).atributos['ruta'],
+    ).toBe('nuevo');
+  });
+
   it('carga belongsTo, hasMany y morphOne con sus llaves y el borrado lógico', async () => {
     const { cargador, d } = crear(
       {},

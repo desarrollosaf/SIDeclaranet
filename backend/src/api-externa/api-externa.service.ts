@@ -55,7 +55,7 @@ export class ApiExternaService {
 
   /**
    * `api/faltantes/fiscal`: declaraciones de obligados que dijeron estar obligados a la
-   * declaración fiscal pero cuyo acuse no existe en disco.
+   * declaración fiscal pero cuyo acuse más reciente no existe en disco.
    */
   async faltantesFiscal(): Promise<FaltanteFiscal[]> {
     const filas = await this.declaranet.query<{
@@ -72,6 +72,7 @@ export class ApiExternaService {
          JOIN declaraciones d ON d.id = ds.declaracion_id AND d.deleted_at IS NULL
          LEFT JOIN tipo_movimientos_mcg tm ON tm.id = d.tipo_movimiento_id
         WHERE ds.requiere_cargar_evidencia = 1 AND d.obligado = 1
+          AND ds.id = (SELECT MAX(u.id) FROM documento_sats u WHERE u.declaracion_id = ds.declaracion_id)
         ORDER BY ds.id`,
       { type: QueryTypes.SELECT },
     );

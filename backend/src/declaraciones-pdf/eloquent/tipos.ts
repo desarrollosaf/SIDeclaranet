@@ -14,6 +14,8 @@ export interface RelacionMeta {
   /** Solo morph*: columna con el tipo del padre y su valor (p. ej. "App\Declaracion"). */
   tipoColumna?: string;
   tipoValor?: string;
+  /** hasOne/morphOne: con varias filas vale la de llave mayor (no la primera). */
+  ultima?: true;
 }
 
 export interface ModeloMeta {

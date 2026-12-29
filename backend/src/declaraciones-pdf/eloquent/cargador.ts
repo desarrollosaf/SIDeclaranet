@@ -109,7 +109,9 @@ export class CargadorEloquent {
         v === null || v === undefined ? [] : (porClave.get(String(v)) ?? []);
       padre.relaciones.set(
         clave,
-        unico ? (encontrados[0] ?? null) : Coleccion.from(encontrados),
+        unico
+          ? (encontrados.at(rel.ultima ? -1 : 0) ?? null)
+          : Coleccion.from(encontrados),
       );
     }
     return hijos;

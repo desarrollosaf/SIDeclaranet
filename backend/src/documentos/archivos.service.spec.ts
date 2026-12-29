@@ -60,6 +60,26 @@ describe('ArchivosService', () => {
     archivo.getStream().destroy();
   });
 
+  it('lee la cabecera y permite fijar tipo y nombre al descargar', async () => {
+    const ruta = await servicio.guardar(
+      'documentosat',
+      'x.bin',
+      Buffer.from('%PDF-1.7 resto'),
+    );
+    expect((await servicio.cabecera(ruta))?.toString()).toBe('%PDF-1.7');
+    expect(await servicio.cabecera('no.bin')).toBeNull();
+    expect(await servicio.cabecera('../x.bin')).toBeNull();
+    const archivo = await servicio.descargar(ruta, 'inline', {
+      tipo: 'application/pdf',
+      nombre: 'acuse.pdf',
+    });
+    expect(archivo.getHeaders().type).toBe('application/pdf');
+    expect(archivo.getHeaders().disposition).toContain(
+      'inline; filename="acuse.pdf"',
+    );
+    archivo.getStream().destroy();
+  });
+
   it('descargar lanza NotFound si no existe o sale del directorio', async () => {
     await expect(servicio.descargar('no.pdf')).rejects.toThrow(
       NotFoundException,

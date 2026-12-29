@@ -262,7 +262,7 @@ export class EnvioService {
 
     const fiscal = await this.consultar(
       `SELECT requiere_cargar_evidencia, ruta FROM documento_sats
-        WHERE declaracion_id = :id LIMIT 1`,
+        WHERE declaracion_id = :id ORDER BY id DESC LIMIT 1`,
       { id },
     );
     if (fiscal.length === 0) {

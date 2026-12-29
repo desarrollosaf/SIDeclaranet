@@ -19,6 +19,15 @@ const CORRECCIONES: Record<string, RelacionMeta[]> = {
       tipoColumna: 'aclaracionable_type',
       tipoValor: 'App\\Declaracion',
     },
+    // Hay declaraciones con varios acuses fiscales: vale el más reciente.
+    {
+      nombre: 'documentosat',
+      tipo: 'hasOne',
+      destino: 'DocumentoSat',
+      claveLocal: 'id',
+      claveDestino: 'declaracion_id',
+      ultima: true,
+    },
   ],
   Domicilio: [
     {

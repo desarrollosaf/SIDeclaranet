@@ -116,6 +116,14 @@ describe('EnvioService', () => {
   });
 
   describe('estado', () => {
+    it('revisa el acuse fiscal más reciente', async () => {
+      await service.estado(1, 4);
+      const sql = conexion.query.mock.calls
+        .map((c) => String(c[0]))
+        .find((c) => c.includes('FROM documento_sats'));
+      expect(sql).toContain('ORDER BY id DESC LIMIT 1');
+    });
+
     it('propaga el 404 de una declaración ajena', async () => {
       acceso.obtenerPropia.mockRejectedValue(new NotFoundException());
       await expect(service.estado(10, 99)).rejects.toThrow(NotFoundException);
