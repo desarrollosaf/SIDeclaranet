@@ -32,4 +32,6 @@ services:
       NODE_OPTIONS: "--dns-result-order=ipv4first"
     volumes:
       - ./backend/uploads:/app/uploads
+      # Llaves de Passport para la API de la SESNA (OAUTH_LLAVE_*=/app/llaves/...).
+      - ./backend/llaves:/app/llaves:ro
     restart: always

@@ -13,6 +13,7 @@ backend/.env
 
 # Archivos subidos
 uploads/
+llaves/
 *.sql
 
 # Documentación y archivos de Claude (solo README.md se sube)

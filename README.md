@@ -37,6 +37,9 @@ La base de datos es el MySQL del equipo (`host.docker.internal`); no hay contene
 | `RESTABLECER_VIGENCIA_MINUTOS`, `CONTRASENA_ACTUALIZAR_USERS` | Enlace de "Olvidé mi contraseña" y permiso para escribir `users.password` (vacío = apagado) |
 | `ENLACE_EN_RESPUESTA` | Solo para pruebas: `true` devuelve en la respuesta el enlace del correo (da acceso a la declaración o cuenta de otra persona). Vacío = apagado, el enlace se ve en Mailpit; en producción nunca se devuelve |
 | `FECHA_LIMITE_MODIFICACION` | Fecha desde la que se envía una modificación y se ve su PDF (vacía = sin límite) |
+| `PDF_MOTOR` | `pdfkit` = PDF sin navegador (recomendado); vacío = Chromium |
+| `OAUTH_LLAVE_PRIVADA`, `OAUTH_LLAVE_PUBLICA` | Llaves de la API de la SESNA; en producción van en `backend/llaves` (`/app/llaves/...`) |
+| `PDN_CONTACTO_CORREO`, `PDN_CONTACTO_NOMBRE` | Contacto que se entrega a la SESNA en cada declaración |
 | `API_SERVICIO_TOKEN` | Token de la API que consultan servidores-publicos y SIMCG (vacío = apagada) |
 
 ## Pruebas y migraciones
