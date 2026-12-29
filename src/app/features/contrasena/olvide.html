@@ -70,6 +70,9 @@
         @if (authMessage()) {
           <div class="auth-error" role="alert">{{ authMessage() }}</div>
         }
+        @if (noDisponible()) {
+          <div class="aviso-info" role="alert">{{ noDisponible() }}</div>
+        }
 
         <button type="submit" class="submit" [disabled]="loading()">
           @if (loading()) {

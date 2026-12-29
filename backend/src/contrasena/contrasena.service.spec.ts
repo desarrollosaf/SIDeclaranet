@@ -74,6 +74,24 @@ describe('ContrasenaService', () => {
   });
 
   describe('solicitar', () => {
+    it.each(['', 'false'])(
+      'con la escritura apagada (%j) da el mismo 503 exista o no la cuenta',
+      async (valor) => {
+        valores.CONTRASENA_ACTUALIZAR_USERS = valor;
+        for (const cuenta of [{ id: 9, email: 'a@b.mx', name: 'a' }, null]) {
+          userModel.findOne.mockResolvedValue(cuenta);
+          await expect(servicio.solicitar('a@b.mx', ahora)).rejects.toThrow(
+            new ServiceUnavailableException(MENSAJE_NO_HABILITADO),
+          );
+        }
+        await segundoPlano();
+        expect(userModel.findOne).not.toHaveBeenCalled();
+        expect(restablecimientoModel.update).not.toHaveBeenCalled();
+        expect(restablecimientoModel.create).not.toHaveBeenCalled();
+        expect(correo.enviar).not.toHaveBeenCalled();
+      },
+    );
+
     it('sin cuenta responde lo mismo y no crea enlace ni manda correo', async () => {
       userModel.findOne.mockResolvedValue(null);
       await expect(servicio.solicitar('x@y.mx', ahora)).resolves.toEqual({

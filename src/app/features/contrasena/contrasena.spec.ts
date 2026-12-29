@@ -62,6 +62,25 @@ describe('Olvide', () => {
     expect(el.textContent).toContain('Si el correo está registrado');
     expect(el.querySelector('.dev a')?.getAttribute('href')).toBe('/restablecer-contrasena/abc');
   });
+
+  it('con 503 avisa sin marcar el correo ni sacudir', () => {
+    const mensaje = 'Por ahora no es posible cambiar la contraseña desde aquí.';
+    servicio.olvide.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 503, error: { message: mensaje } })),
+    );
+    const fixture = TestBed.createComponent(Olvide);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    escribir(el, 'input[type=email]', 'ana@correo.com');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(el.querySelector('.aviso-info[role="alert"]')?.textContent).toContain(mensaje);
+    expect(el.querySelector('.auth-error')).toBeNull();
+    expect(el.querySelector('.field__control--error')).toBeNull();
+    expect(el.querySelector('.acceso--shake')).toBeNull();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 });
 
 describe('Restablecer', () => {

@@ -13,6 +13,7 @@ import { Op } from 'sequelize';
 import { BcryptService } from '../common/bcrypt/bcrypt.service';
 import { enmascararCorreo, ocultarCorreos } from '../common/correos';
 import { enlaceEnRespuesta } from '../common/enlace-en-respuesta';
+import { frontendUrl } from '../common/frontend-url';
 import { RestablecimientoContrasena } from '../database/models/restablecimiento-contrasena.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { User } from '../database/models/user.model';
@@ -31,7 +32,7 @@ export const MENSAJE_IGUAL_A_ACTUAL =
   'La contraseña nueva debe ser distinta de la actual.';
 export const MENSAJE_CAMBIADA = 'Tu contraseña se actualizó.';
 export const MENSAJE_NO_HABILITADO =
-  'El cambio de contraseña aún no está habilitado. Consulta con tu administrador.';
+  'Por ahora no es posible cambiar la contraseña desde aquí. Comunícate con la Contraloría para que te apoyen.';
 export const ASUNTO_RESTABLECER = 'Solicitud de Cambio de Contraseña';
 
 const COSTO_BCRYPT = 10;
@@ -83,18 +84,14 @@ export class ContrasenaService {
       throw new ServiceUnavailableException(MENSAJE_NO_HABILITADO);
   }
 
-  private frontendUrl(): string {
-    return (
-      this.config.get<string>('FRONTEND_URL') || 'http://localhost:4230'
-    ).replace(/\/+$/, '');
-  }
-
   /**
    * "Olvidé mi contraseña". La respuesta es la misma exista o no la cuenta, falle o no el
    * correo. El enlace se genera en segundo plano para que el tiempo de respuesta tampoco
    * delate la cuenta; solo en pruebas (enlaceEnRespuesta) se espera para devolverlo.
+   * Sin permiso de escritura responde 503 sin buscar la cuenta: el enlace no serviría.
    */
   async solicitar(email: string, ahora = new Date()): Promise<RespuestaOlvide> {
+    this.verificarEscritura();
     const trabajo = this.generarEnlace(email, ahora).catch((error: unknown) => {
       const detalle =
         error instanceof Error ? (error.stack ?? error.message) : String(error);
@@ -143,7 +140,7 @@ export class ContrasenaService {
       expiraEn: new Date(ahora.getTime() + minutos * 60_000),
     });
 
-    const enlace = `${this.frontendUrl()}/restablecer-contrasena/${token}`;
+    const enlace = `${frontendUrl(this.config)}/restablecer-contrasena/${token}`;
     const s = user.servidor;
     const nombre = s
       ? [s.nombre, s.primerApellido, s.segundoApellido]

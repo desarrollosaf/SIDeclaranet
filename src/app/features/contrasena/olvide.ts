@@ -23,6 +23,8 @@ export class Olvide {
   protected readonly loading = signal(false);
   protected readonly shake = signal(false);
   protected readonly authMessage = signal('');
+  /** 503: el cambio está apagado; es un aviso, el correo escrito no está mal. */
+  protected readonly noDisponible = signal('');
   protected readonly respuesta = signal<RespuestaOlvide | null>(null);
   private shakeTimer?: ReturnType<typeof setTimeout>;
 
@@ -46,6 +48,7 @@ export class Olvide {
 
   protected clearAuthError(): void {
     if (this.authMessage()) this.authMessage.set('');
+    if (this.noDisponible()) this.noDisponible.set('');
   }
 
   protected submit(): void {
@@ -55,6 +58,7 @@ export class Olvide {
       return;
     }
     this.loading.set(true);
+    this.noDisponible.set('');
     this.contrasenaService.olvide(this.form.getRawValue().email.trim()).subscribe({
       next: (respuesta) => {
         this.loading.set(false);
@@ -64,6 +68,11 @@ export class Olvide {
         this.loading.set(false);
         const texto =
           mensajeDeError(err) ?? 'No se pudo procesar la solicitud. Intenta de nuevo más tarde.';
+        if (err.status === 503) {
+          this.authMessage.set('');
+          this.noDisponible.set(texto);
+          return;
+        }
         clearTimeout(this.shakeTimer);
         this.shake.set(false);
         this.authMessage.set('');
