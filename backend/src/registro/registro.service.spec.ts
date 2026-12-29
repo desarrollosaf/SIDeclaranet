@@ -1,7 +1,9 @@
 import {
   ConflictException,
   UnprocessableEntityException,
+  Logger,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { getConnectionToken, getModelToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
@@ -12,8 +14,11 @@ import { TipoDependencia } from '../database/models/tipo-dependencia.model';
 import { TipoDepartamento } from '../database/models/tipo-departamento.model';
 import { TipoDireccion } from '../database/models/tipo-direccion.model';
 import { User } from '../database/models/user.model';
+import { CorreoService } from '../documentos/correo.service';
+import type { MensajeCorreo } from '../documentos/correo.service';
 import { RegistroDto } from './dto/registro.dto';
 import {
+  ASUNTO_BIENVENIDA,
   MENSAJE_CORREO_EN_USO,
   MENSAJE_CUENTA_EXISTENTE,
   MENSAJE_REGISTRO_EXITOSO,
@@ -35,6 +40,10 @@ describe('RegistroService', () => {
   const dependenciaModel = { findAll: jest.fn() };
   const direccionModel = { findAll: jest.fn() };
   const departamentoModel = { findAll: jest.fn() };
+  const correo = { enviar: jest.fn() };
+  let valores: Record<string, string>;
+  // Deja terminar el envío que `registrar` lanza en segundo plano.
+  const segundoPlano = () => new Promise((listo) => setImmediate(listo));
 
   const dto = (): RegistroDto => ({
     rfc: 'ABCD800101',
@@ -56,6 +65,8 @@ describe('RegistroService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    valores = { FRONTEND_URL: 'http://front.local/' };
+    correo.enviar.mockResolvedValue({ simulado: true });
     const modulo = await Test.createTestingModule({
       providers: [
         RegistroService,
@@ -78,10 +89,21 @@ describe('RegistroService', () => {
             compare: (p: string, h: string) => bcrypt.compare(p, h),
           },
         },
+        { provide: CorreoService, useValue: correo },
+        {
+          provide: ConfigService,
+          useValue: { get: (k: string) => valores[k] },
+        },
       ],
     }).compile();
     service = modulo.get(RegistroService);
-    servidorModel.findOne.mockResolvedValue({ id: 9, rfc: 'ABCD800101' });
+    servidorModel.findOne.mockResolvedValue({
+      id: 9,
+      rfc: 'ABCD800101',
+      nombre: 'ANA',
+      primerApellido: 'LOPEZ',
+      segundoApellido: 'RUIZ',
+    });
     userModel.findOne.mockResolvedValue(null);
     userModel.create.mockResolvedValue({});
     servidorModel.update.mockResolvedValue([1]);
@@ -154,6 +176,78 @@ describe('RegistroService', () => {
   it('no devuelve la contraseña ni el hash', async () => {
     const respuesta = await service.registrar(dto());
     expect(JSON.stringify(respuesta)).not.toMatch(/\$2[aby]\$|secreto123/);
+  });
+
+  describe('correo de bienvenida', () => {
+    it.each([undefined, '', 'false', '1'])(
+      'apagado (%j) no llama a enviar',
+      async (valor) => {
+        if (valor !== undefined) valores.CORREO_BIENVENIDA = valor;
+        await service.registrar(dto());
+        await segundoPlano();
+        expect(correo.enviar).not.toHaveBeenCalled();
+      },
+    );
+
+    it('encendido lo manda después de la transacción', async () => {
+      valores.CORREO_BIENVENIDA = 'true';
+      let confirmada = false;
+      sequelize.transaction.mockImplementationOnce(async (cb) => {
+        const resultado = await cb(transaccion);
+        expect(correo.enviar).not.toHaveBeenCalled();
+        confirmada = true;
+        return resultado;
+      });
+      correo.enviar.mockImplementation(() => {
+        expect(confirmada).toBe(true);
+        return Promise.resolve({ simulado: true });
+      });
+
+      await service.registrar(dto());
+      await segundoPlano();
+
+      expect(correo.enviar).toHaveBeenCalledTimes(1);
+      const [mensaje] = correo.enviar.mock.calls[0] as [MensajeCorreo];
+      expect(mensaje.para).toBe('ana@correo.com');
+      expect(mensaje.asunto).toBe(ASUNTO_BIENVENIDA);
+      expect(mensaje.html).toContain('ANA LOPEZ RUIZ');
+      expect(mensaje.html).toContain('únicos, personales, confidenciales');
+      expect(mensaje.html).toContain('Empieza ahora');
+      expect(mensaje.html).toContain('href="http://front.local/login"');
+    });
+
+    it('responde sin esperar a que salga', async () => {
+      valores.CORREO_BIENVENIDA = 'true';
+      correo.enviar.mockReturnValue(new Promise(() => undefined));
+      await expect(service.registrar(dto())).resolves.toEqual({
+        mensaje: MENSAJE_REGISTRO_EXITOSO,
+      });
+    });
+
+    it('si falla el envío el registro responde igual y no registra la dirección', async () => {
+      valores.CORREO_BIENVENIDA = 'true';
+      const error = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+      correo.enviar.mockRejectedValue(new Error('rechazado ANA@CORREO.com'));
+      await expect(service.registrar(dto())).resolves.toEqual({
+        mensaje: MENSAJE_REGISTRO_EXITOSO,
+      });
+      await segundoPlano();
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(error.mock.calls)).not.toMatch(/ana@correo/i);
+      error.mockRestore();
+    });
+
+    it('si el registro falla no se manda', async () => {
+      valores.CORREO_BIENVENIDA = 'true';
+      userModel.create.mockRejectedValue(new UniqueConstraintError({}));
+      await expect(service.registrar(dto())).rejects.toThrow(
+        MENSAJE_CORREO_EN_USO,
+      );
+      await segundoPlano();
+      expect(correo.enviar).not.toHaveBeenCalled();
+    });
   });
 
   describe('catálogos', () => {

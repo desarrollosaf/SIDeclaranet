@@ -1,8 +1,10 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import {
@@ -14,11 +16,15 @@ import {
   WhereOptions,
 } from 'sequelize';
 import { BcryptService } from '../common/bcrypt/bcrypt.service';
+import { ocultarCorreos } from '../common/correos';
+import { frontendUrl } from '../common/frontend-url';
 import { User } from '../database/models/user.model';
 import { ServidorPublico } from '../database/models/servidor-publico.model';
 import { TipoDependencia } from '../database/models/tipo-dependencia.model';
 import { TipoDireccion } from '../database/models/tipo-direccion.model';
 import { TipoDepartamento } from '../database/models/tipo-departamento.model';
+import { CorreoService } from '../documentos/correo.service';
+import { plantillaCorreo } from '../documentos/correo-plantilla';
 import { RegistroDto } from './dto/registro.dto';
 
 export const MENSAJE_SIN_COINCIDENCIA =
@@ -29,6 +35,10 @@ export const MENSAJE_CORREO_EN_USO =
   'Este correo ya está registrado con otra cuenta.';
 export const MENSAJE_REGISTRO_EXITOSO =
   'Cuenta creada. Ya puedes iniciar sesión con tu correo y contraseña.';
+export const ASUNTO_BIENVENIDA = 'Bienvenida a DeclaraLegis net';
+// Igual que el correo del sistema anterior.
+const PARRAFO_BIENVENIDA =
+  'Se le informa que las credenciales de acceso, usuario y contraseña son únicos, personales, confidenciales e intransferibles y deberán ser utilizados única y exclusivamente para las funciones asignadas. Su uso será bajo exclusiva responsabilidad del titular de estos, por lo tanto, por ningún motivo deberá hacerlos del conocimiento de otra(s) persona(s).';
 
 const COSTO_BCRYPT = 10;
 
@@ -39,6 +49,8 @@ export interface OpcionCatalogo {
 
 @Injectable()
 export class RegistroService {
+  private readonly logger = new Logger(RegistroService.name);
+
   constructor(
     @InjectConnection() private readonly sequelize: Sequelize,
     @InjectModel(User) private readonly userModel: typeof User,
@@ -51,6 +63,8 @@ export class RegistroService {
     @InjectModel(TipoDepartamento)
     private readonly departamentoModel: typeof TipoDepartamento,
     private readonly bcrypt: BcryptService,
+    private readonly correo: CorreoService,
+    private readonly config: ConfigService,
   ) {}
 
   dependencias(): Promise<OpcionCatalogo[]> {
@@ -87,9 +101,15 @@ export class RegistroService {
     // El hash se calcula antes de abrir la transacción para no retenerla durante bcrypt.
     const hash = await this.bcrypt.hash(dto.password, COSTO_BCRYPT);
 
-    await this.sequelize.transaction(async (transaction) => {
+    const alta = await this.sequelize.transaction(async (transaction) => {
       const servidor = await this.servidorModel.findOne({
-        attributes: ['id', 'rfc'],
+        attributes: [
+          'id',
+          'rfc',
+          'nombre',
+          'primerApellido',
+          'segundoApellido',
+        ],
         where: this.condicionesPadron(dto),
         transaction,
       });
@@ -140,11 +160,52 @@ export class RegistroService {
         },
       );
 
-      // TODO: el sistema anterior también copiaba el correo a declaraciones.correo_personal
-      // y enviaba un correo de bienvenida; ambos quedan pendientes (esa tabla aún no existe aquí).
+      return servidor;
+    });
+
+    // Fuera de la transacción y sin esperar: el correo nunca detiene ni deshace el registro.
+    void this.enviarBienvenida(alta, dto.email).catch((error: unknown) => {
+      const detalle =
+        error instanceof Error ? (error.stack ?? error.message) : String(error);
+      // El error del correo puede traer la dirección.
+      this.logger.error(
+        'No se pudo mandar el correo de bienvenida',
+        ocultarCorreos(detalle.split(dto.email).join('<correo>')),
+      );
     });
 
     return { mensaje: MENSAJE_REGISTRO_EXITOSO };
+  }
+
+  /** Solo con CORREO_BIENVENIDA=true (además de lo que decida ENVIOS_HABILITADOS). */
+  private async enviarBienvenida(
+    servidor: ServidorPublico,
+    email: string,
+  ): Promise<void> {
+    const valor = (this.config.get<string>('CORREO_BIENVENIDA') ?? '')
+      .trim()
+      .toLowerCase();
+    if (valor !== 'true') return;
+
+    await this.correo.enviar({
+      para: email,
+      asunto: ASUNTO_BIENVENIDA,
+      html: plantillaCorreo({
+        nombre: [
+          servidor.nombre,
+          servidor.primerApellido,
+          servidor.segundoApellido,
+        ]
+          .filter(Boolean)
+          .join(' '),
+        email,
+        parrafos: [PARRAFO_BIENVENIDA],
+        boton: {
+          texto: 'Empieza ahora',
+          url: `${frontendUrl(this.config)}/login`,
+        },
+      }),
+    });
   }
 
   // Todos los datos deben coincidir con el padrón (sin importar espacios sobrantes;
