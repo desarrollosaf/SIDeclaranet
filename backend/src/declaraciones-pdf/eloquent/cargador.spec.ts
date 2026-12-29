@@ -430,3 +430,126 @@ describe('CATALOGOS_FIJOS', () => {
     }
   });
 });
+
+describe('CargadorEloquent: pregunta previa de relaciones con filas', () => {
+  /** Base falsa que entiende la pregunta previa: contesta las partes cuya tabla tiene filas. */
+  function base(datos: Record<string, Fila[]>) {
+    const previas: { sql: string; replacements: Record<string, unknown> }[] =
+      [];
+    const consultadas: string[] = [];
+    const query = jest.fn(
+      (sql: string, opciones: { replacements?: Record<string, unknown> }) => {
+        if (sql.includes('information_schema')) return Promise.resolve([]);
+        const tablas = [...sql.matchAll(/FROM `(\w+)`/g)].map((m) => m[1]);
+        if (sql.includes('FROM DUAL')) {
+          previas.push({ sql, replacements: opciones.replacements ?? {} });
+          return Promise.resolve(
+            tablas.flatMap((t, n) => (datos[t]?.length ? [{ n }] : [])),
+          );
+        }
+        consultadas.push(tablas[0]);
+        return Promise.resolve(datos[tablas[0]] ?? []);
+      },
+    );
+    return { query, previas, consultadas };
+  }
+
+  const crear = (
+    principal: Record<string, Fila[]>,
+    declaranet: Record<string, Fila[]>,
+  ) => {
+    const p = base(principal);
+    const d = base(declaranet);
+    return { cargador: new CargadorEloquent(p as never, d as never), p, d };
+  };
+
+  const CUATRO = { viajes: {}, pareja: {}, domicilio: {}, donativos: {} };
+
+  it('con 4 o más pregunta una vez y solo consulta las que tienen filas', async () => {
+    const { cargador, d } = crear(
+      {},
+      { domicilios: [{ id: 2, domiciliable_id: 5, calle: 'X' }] },
+    );
+    const declaracion = new Modelo('Declaracion', { id: 5 });
+    await cargador.cargarRelaciones([declaracion], CUATRO);
+
+    expect(d.previas).toHaveLength(1);
+    expect(d.consultadas).toEqual(['domicilios']);
+    expect((declaracion.leer('domicilio') as Modelo).atributos['calle']).toBe(
+      'X',
+    );
+    expect(declaracion.relaciones.get('pareja')).toBeNull();
+    for (const nombre of ['viajes', 'donativos']) {
+      expect(declaracion.leer(nombre)).toBeInstanceOf(Coleccion);
+      expect(declaracion.leer(nombre)).toHaveLength(0);
+    }
+  });
+
+  it('la pregunta lleva la misma condición que la consulta: tipo y borrado lógico', async () => {
+    const { cargador, d } = crear({}, {});
+    await cargador.cargarRelaciones(
+      [new Modelo('Declaracion', { id: 5 })],
+      CUATRO,
+    );
+    const { sql, replacements } = d.previas[0];
+    expect(sql.split(' UNION ALL ')).toHaveLength(4);
+    expect(sql).toContain(
+      'SELECT 2 AS n FROM DUAL WHERE EXISTS (SELECT 1 FROM `domicilios` WHERE `domiciliable_id` IN (:valores2) AND `domiciliable_type` = :tipoValor2 AND `deleted_at` IS NULL)',
+    );
+    expect(replacements).toMatchObject({
+      valores2: [5],
+      tipoValor2: 'App\\Declaracion',
+    });
+  });
+
+  it('con menos de 4 no pregunta', async () => {
+    const { cargador, d } = crear({}, {});
+    await cargador.cargarRelaciones([new Modelo('Declaracion', { id: 5 })], {
+      viajes: {},
+      pareja: {},
+      domicilio: {},
+    });
+    expect(d.previas).toHaveLength(0);
+    expect(d.consultadas).toHaveLength(3);
+  });
+
+  it('los catálogos no entran en la pregunta ni cuentan para el mínimo', async () => {
+    const { cargador, d } = crear({}, {});
+    const declaracion = () =>
+      new Modelo('Declaracion', { id: 5, pais_id: 1, tipo_movimiento_id: 3 });
+    await cargador.cargarRelaciones([declaracion()], {
+      pais: {},
+      tipo_movimiento: {},
+      viajes: {},
+      pareja: {},
+      domicilio: {},
+    });
+    expect(d.previas).toHaveLength(0);
+
+    await cargador.cargarRelaciones([declaracion()], { pais: {}, ...CUATRO });
+    expect(d.previas[0].sql).not.toContain('paises');
+  });
+
+  it('cuenta y pregunta por separado en cada conexión', async () => {
+    const { cargador, p, d } = crear({}, {});
+    const declaracion = () => new Modelo('Declaracion', { id: 5 });
+    // Cuatro en total, pero tres en declaranet y una en la principal: ninguna llega.
+    await cargador.cargarRelaciones([declaracion()], {
+      oficios: {},
+      viajes: {},
+      pareja: {},
+      domicilio: {},
+    });
+    expect([...p.previas, ...d.previas]).toHaveLength(0);
+    expect(p.consultadas).toEqual(['envio_correos']);
+
+    await cargador.cargarRelaciones([declaracion()], {
+      oficios: {},
+      ...CUATRO,
+    });
+    expect(d.previas).toHaveLength(1);
+    expect(d.previas[0].sql).not.toContain('envio_correos');
+    expect(p.previas).toHaveLength(0);
+    expect(p.consultadas).toEqual(['envio_correos', 'envio_correos']);
+  });
+});

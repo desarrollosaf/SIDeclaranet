@@ -8,9 +8,16 @@ import { CATALOGOS_FIJOS } from './catalogos-fijos';
 import type { Arbol, RelacionMeta } from './tipos';
 
 type Fila = Record<string, unknown>;
+type Valores = (string | number)[];
 
 /** Lo que tarda en verse un cambio hecho a un catálogo. */
 const VIGENCIA_CATALOGOS_MS = 60_000;
+
+/**
+ * Con tantas relaciones en una conexión conviene preguntar primero cuáles tienen filas: cada
+ * consulta cuesta en Node y muchas tablas de una declaración están vacías.
+ */
+const MINIMO_PARA_PREGUNTAR = 4;
 
 /** Filas ya leídas de un catálogo por llave; null = ese id no existe. */
 interface Memoria {
@@ -61,27 +68,80 @@ export class CargadorEloquent {
     if (modelos.length === 0) return;
     const clase = modelos[0].clase;
     const meta = this.meta(clase);
-    for (const [nombre, subarbol] of Object.entries(arbol)) {
+    const nivel = Object.entries(arbol).flatMap(([nombre, subarbol]) => {
       const rel = meta.relaciones[nombre];
-      if (!rel) continue;
-      const hijos = await this.cargarRelacion(modelos, rel);
+      if (!rel) return [];
+      return [{ rel, subarbol, valores: this.valoresLocales(modelos, rel) }];
+    });
+    const vacias = await this.sinFilas(nivel);
+    for (const { rel, subarbol, valores } of nivel) {
+      const hijos = await this.cargarRelacion(
+        modelos,
+        rel,
+        // Sin valores no se consulta: queda igual que cuando no hay filas.
+        vacias.has(rel) ? [] : valores,
+      );
       if (hijos.length > 0) await this.cargarRelaciones(hijos, subarbol);
     }
+  }
+
+  private valoresLocales(padres: Modelo[], rel: RelacionMeta): Valores {
+    return [
+      ...new Set(
+        padres
+          .map((p) => p.atributos[rel.claveLocal])
+          .filter((v) => v !== null && v !== undefined),
+      ),
+    ] as Valores;
+  }
+
+  private deMemoria(rel: RelacionMeta): boolean {
+    return (
+      rel.claveDestino === this.meta(rel.destino).pk &&
+      CATALOGOS_FIJOS.has(rel.destino)
+    );
+  }
+
+  /** Las relaciones del nivel que ya se sabe que no traen filas, con una consulta por conexión. */
+  private async sinFilas(
+    nivel: { rel: RelacionMeta; valores: Valores }[],
+  ): Promise<Set<RelacionMeta>> {
+    const porConexion = new Map<Sequelize, typeof nivel>();
+    for (const item of nivel) {
+      if (item.valores.length === 0 || this.deMemoria(item.rel)) continue;
+      const conexion = this.conexion(item.rel.destino);
+      const grupo = porConexion.get(conexion);
+      if (grupo) grupo.push(item);
+      else porConexion.set(conexion, [item]);
+    }
+
+    const vacias = new Set<RelacionMeta>();
+    for (const [conexion, grupo] of porConexion) {
+      if (grupo.length < MINIMO_PARA_PREGUNTAR) continue;
+      const replacements: Record<string, unknown> = {};
+      const partes = grupo.map(({ rel, valores }, i) => {
+        const { donde, parametros } = this.condicion(rel, valores, String(i));
+        Object.assign(replacements, parametros);
+        return `SELECT ${i} AS n FROM DUAL WHERE EXISTS (SELECT 1 FROM \`${this.meta(rel.destino).tabla}\` WHERE ${donde})`;
+      });
+      const filas = await conexion.query<{ n: number | string }>(
+        partes.join(' UNION ALL '),
+        { type: QueryTypes.SELECT, replacements },
+      );
+      const conFilas = new Set(filas.map((f) => Number(f.n)));
+      grupo.forEach(({ rel }, i) => {
+        if (!conFilas.has(i)) vacias.add(rel);
+      });
+    }
+    return vacias;
   }
 
   private async cargarRelacion(
     padres: Modelo[],
     rel: RelacionMeta,
+    valores: Valores,
   ): Promise<Modelo[]> {
-    const destino = this.meta(rel.destino);
     const clavePadre = rel.claveLocal;
-    const valores = [
-      ...new Set(
-        padres
-          .map((p) => p.atributos[clavePadre])
-          .filter((v) => v !== null && v !== undefined),
-      ),
-    ] as (string | number)[];
     const columnaDestino = rel.claveDestino;
     const unico =
       rel.tipo === 'belongsTo' ||
@@ -91,9 +151,7 @@ export class CargadorEloquent {
 
     let filas: Fila[] = [];
     if (valores.length > 0) {
-      const fijo =
-        columnaDestino === destino.pk && CATALOGOS_FIJOS.has(rel.destino);
-      filas = fijo
+      filas = this.deMemoria(rel)
         ? await this.filasDeCatalogo(rel, valores)
         : await this.filasDe(rel, valores);
     }
@@ -124,26 +182,38 @@ export class CargadorEloquent {
     return hijos;
   }
 
-  private filasDe(
-    rel: RelacionMeta,
-    valores: (string | number)[],
-  ): Promise<Fila[]> {
-    const destino = this.meta(rel.destino);
+  /**
+   * WHERE de una relación. Lo comparten `filasDe` y la pregunta previa para que no difieran;
+   * `sufijo` distingue los parámetros cuando van varias relaciones en el mismo SQL.
+   */
+  private condicion(rel: RelacionMeta, valores: Valores, sufijo = '') {
     const extra =
       rel.tipoColumna && rel.tipoValor
-        ? ` AND \`${this.columna(rel.tipoColumna)}\` = :tipoValor`
+        ? ` AND \`${this.columna(rel.tipoColumna)}\` = :tipoValor${sufijo}`
         : '';
+    return {
+      donde: `\`${this.columna(rel.claveDestino)}\` IN (:valores${sufijo})${extra}${this.borrado(rel.destino)}`,
+      parametros: {
+        [`valores${sufijo}`]: valores,
+        [`tipoValor${sufijo}`]: rel.tipoValor ?? null,
+      },
+    };
+  }
+
+  private filasDe(rel: RelacionMeta, valores: Valores): Promise<Fila[]> {
+    const destino = this.meta(rel.destino);
+    const { donde, parametros } = this.condicion(rel, valores);
     return this.consultar(
       rel.destino,
-      `SELECT * FROM \`${destino.tabla}\` WHERE \`${this.columna(rel.claveDestino)}\` IN (:valores)${extra}${this.borrado(rel.destino)} ORDER BY \`${destino.pk}\``,
-      { valores, tipoValor: rel.tipoValor ?? null },
+      `SELECT * FROM \`${destino.tabla}\` WHERE ${donde} ORDER BY \`${destino.pk}\``,
+      parametros,
     );
   }
 
   /** Como `filasDe`, pero solo consulta los ids que la memoria del catálogo no tiene. */
   private async filasDeCatalogo(
     rel: RelacionMeta,
-    valores: (string | number)[],
+    valores: Valores,
   ): Promise<Fila[]> {
     const { pk } = this.meta(rel.destino);
     let memoria = this.catalogos.get(rel.destino);
