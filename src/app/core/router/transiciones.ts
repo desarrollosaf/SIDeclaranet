@@ -18,16 +18,26 @@ export function segmentosDe(snapshot: ActivatedRouteSnapshot): string[] {
 const pantallaDe = (segmentos: string[]) => segmentos.slice(0, 2).join('/');
 
 /**
- * La transición de página solo aplica cuando cambia de pantalla. Abrir o cerrar un modal
- * hijo de la misma pantalla, o cambiar solo query params, no la anima.
+ * La transición de página solo aplica cuando cambia de pantalla o la vista flotante de las
+ * pantallas de acceso (`?ver=`). Abrir o cerrar un modal hijo, o cambiar otros query params,
+ * no la anima.
  */
-export function debeOmitirTransicion(desde: string[], hacia: string[]): boolean {
-  return pantallaDe(desde) === pantallaDe(hacia);
+export function debeOmitirTransicion(
+  desde: string[],
+  hacia: string[],
+  verDesde?: string,
+  verHacia?: string,
+): boolean {
+  return pantallaDe(desde) === pantallaDe(hacia) && verDesde === verHacia;
 }
 
 /** Para `withViewTransitions({ onViewTransitionCreated })`. */
-export function alCrearTransicion(info: ViewTransitionInfo): void {
-  if (debeOmitirTransicion(segmentosDe(info.from), segmentosDe(info.to))) {
-    info.transition.skipTransition();
-  }
+export function alCrearTransicion({ from, to, transition }: ViewTransitionInfo): void {
+  const omitir = debeOmitirTransicion(
+    segmentosDe(from),
+    segmentosDe(to),
+    from.queryParams?.['ver'],
+    to.queryParams?.['ver'],
+  );
+  if (omitir) transition.skipTransition();
 }

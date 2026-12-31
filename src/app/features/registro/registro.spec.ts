@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { RegistroService } from '../../core/services/registro.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AccesoLayout } from '../../shared/acceso-layout/acceso-layout';
 import { Registro } from './registro';
 
 describe('Registro', () => {
@@ -172,5 +174,23 @@ describe('Registro', () => {
     vi.advanceTimersByTime(50);
 
     expect(componente.authMessage()).toBe(mensaje);
+  });
+
+  it('pinta los dos apartados y marca la casilla al aceptar el aviso', () => {
+    const { fixture, form } = crear();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.panel__rejilla')).toHaveLength(2);
+    expect(el.querySelector('#registro-tipoDepartamento')).not.toBeNull();
+    expect(el.querySelector('input[maxlength="18"]')).not.toBeNull();
+    expect(el.querySelector('app-modal')).toBeNull();
+    expect(el.querySelector('.aviso__enlace')?.getAttribute('href')).toBe('/?ver=aviso');
+
+    const layout = fixture.debugElement.query(By.directive(AccesoLayout));
+    expect(layout.componentInstance.pideAviso()).toBe(true);
+    layout.triggerEventHandler('aceptaAviso');
+    fixture.detectChanges();
+
+    expect(form.controls['aceptaAviso'].value).toBe(true);
+    expect(el.querySelector<HTMLInputElement>('#registro-aviso')!.checked).toBe(true);
   });
 });

@@ -47,4 +47,20 @@ describe('transiciones de página', () => {
     alCrearTransicion({ transition, from: ruta(['home']), to: ruta(['servidores']) } as any);
     expect(transition.skipTransition).toHaveBeenCalledTimes(1);
   });
+
+  it('anima al abrir, cambiar o cerrar la vista flotante (?ver=) sin cambiar de pantalla', () => {
+    const transition = { skipTransition: vi.fn() };
+    const con = (ver?: string) => {
+      const hoja = ruta(['login']) as any;
+      hoja.queryParams = ver ? { ver, motivo: 'sesion' } : { motivo: 'sesion' };
+      return hoja;
+    };
+    alCrearTransicion({ transition, from: con(), to: con('guia') } as any);
+    alCrearTransicion({ transition, from: con('guia'), to: con('aviso') } as any);
+    alCrearTransicion({ transition, from: con('aviso'), to: con() } as any);
+    expect(transition.skipTransition).not.toHaveBeenCalled();
+
+    alCrearTransicion({ transition, from: con('guia'), to: con('guia') } as any);
+    expect(transition.skipTransition).toHaveBeenCalledTimes(1);
+  });
 });

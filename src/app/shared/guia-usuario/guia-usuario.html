@@ -1,0 +1,97 @@
+<div class="hoja">
+  <header class="hoja__cabeza">
+    <h2 class="hoja__titulo" tabindex="-1" #titulo>Guía de usuario</h2>
+    <div class="acciones">
+      <a class="pdf" href="assets/guia-usuario.pdf" download="guia-de-usuario.pdf">Descargar PDF</a>
+      <a
+        class="cerrar"
+        [routerLink]="[]"
+        [queryParams]="{ ver: null }"
+        queryParamsHandling="merge"
+        aria-label="Cerrar"
+        >×</a
+      >
+    </div>
+  </header>
+
+  <div class="temas" role="tablist" aria-label="Temas" #pestanas>
+    @for (t of temas; track t.nombre; let i = $index) {
+      <button
+        type="button"
+        role="tab"
+        aria-controls="guia-cuerpo"
+        [attr.aria-selected]="tema() === i"
+        (click)="irATema(i)"
+      >
+        {{ t.nombre }}
+      </button>
+    }
+    <button
+      type="button"
+      role="tab"
+      aria-controls="guia-cuerpo"
+      [attr.aria-selected]="tema() === temas.length"
+      (click)="irATema(temas.length)"
+    >
+      Dudas
+    </button>
+  </div>
+
+  <div class="cuerpo" id="guia-cuerpo" role="tabpanel">
+    <div class="izq" [hidden]="!actual()">
+      <ol class="pasos" #lista>
+        @for (p of actual()?.pasos; track p.titulo; let i = $index) {
+          <li [class.act]="i === paso()" [class.hecho]="i < paso()">
+            <button type="button" [attr.aria-expanded]="i === paso()" (click)="paso.set(i)">
+              <i>{{ i + 1 }}</i><b>{{ p.titulo }}</b>
+            </button>
+            <div class="detalle"><p [innerHTML]="p.texto"></p></div>
+          </li>
+        }
+      </ol>
+      <div class="nav">
+        <button type="button" class="anterior" [disabled]="inicio()" (click)="mover(-1)">
+          Anterior
+        </button>
+        <button type="button" class="siguiente" (click)="mover(1)">{{ textoSiguiente() }}</button>
+      </div>
+    </div>
+
+    <div class="camara" [hidden]="!actual()" aria-hidden="true" #camara>
+      @for (c of capas(); track c.nombre) {
+        <div
+          class="capa"
+          animate.enter="capa--entra"
+          animate.leave="capa--sale"
+          [style.width.px]="c.ancho"
+          [style.height.px]="c.alto"
+          [style.transform]="c.transform"
+        >
+          <img [src]="'assets/acceso/guia/' + c.nombre + '.webp'" alt="" />
+          <button
+            type="button"
+            class="aro"
+            tabindex="-1"
+            [style.left]="c.aro.left"
+            [style.top]="c.aro.top"
+            [style.width]="c.aro.width"
+            [style.height]="c.aro.height"
+            [style.--z]="c.z"
+            (click)="mover(1)"
+          ></button>
+        </div>
+      }
+    </div>
+
+    @if (!actual()) {
+      <div class="dudas">
+        @for (d of dudas; track d.pregunta) {
+          <details name="dudas">
+            <summary>{{ d.pregunta }}</summary>
+            <p>{{ d.respuesta }}</p>
+          </details>
+        }
+      </div>
+    }
+  </div>
+</div>

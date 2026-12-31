@@ -1,11 +1,4 @@
 <app-acceso-layout activa="acceso" [saliendo]="success()">
-  <header class="hero">
-    <h1 class="hero__titulo">
-      Presenta tu Declaración de Situación Patrimonial y de Intereses en cualquiera de sus tres
-      modalidades: <strong>inicial, modificación o conclusión</strong>.
-    </h1>
-  </header>
-
   <div
     class="acceso"
     [class.acceso--shake]="shake()"
@@ -132,7 +125,7 @@
         }
       </button>
 
-      <a class="olvide" routerLink="/recuperar-contrasena">Olvidé mi contraseña</a>
+      <a class="volver" routerLink="/recuperar-contrasena">Olvidé mi contraseña</a>
     </form>
   </div>
 </app-acceso-layout>

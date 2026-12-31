@@ -1,7 +1,5 @@
 <app-acceso-layout activa="acceso">
-  <header class="hero">
-    <h1 class="hero__titulo">Cambia tu contraseña</h1>
-  </header>
+  <h2 class="titulo">Cambia tu contraseña</h2>
 
   <div class="acceso" role="region" aria-label="Cambiar contraseña">
     @if (cargando()) {
@@ -12,7 +10,7 @@
         >Solicitar un nuevo enlace</a
       >
     } @else {
-      <p class="cuenta">
+      <p class="sub">
         Cuenta: <strong>{{ email() }}</strong>
       </p>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

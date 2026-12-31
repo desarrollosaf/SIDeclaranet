@@ -1,0 +1,61 @@
+@use '../styles/hoja' as *;
+
+@include hoja;
+
+.lector {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 44px 30px;
+  scrollbar-width: thin;
+  scrollbar-color: #d3bcc6 transparent;
+
+  // Colores fijos del texto del aviso (la hoja es blanca en cualquier tema).
+  --ink: #33262c;
+  --border-strong: #d3bcc6;
+  --accent-text: rgb(150, 0, 72);
+
+  ::ng-deep .aviso-privacidad {
+    font-size: 14.5px;
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  ::ng-deep .aviso-privacidad > div:first-child {
+    text-align: left;
+    font-size: inherit;
+  }
+}
+
+.fin {
+  padding: 12px 44px 16px;
+  border-top: 1px solid #efe5e9;
+  text-align: right;
+}
+
+.aceptar {
+  height: 42px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #efd59f, #d3b06c);
+  box-shadow:
+    0 3px 0 #9b7a3d,
+    0 8px 16px rgba(60, 0, 30, 0.18);
+  color: #3a001c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .lector {
+    flex: none;
+    height: 64vh;
+    padding: 0 20px 20px;
+  }
+
+  .fin {
+    padding: 12px 20px 16px;
+  }
+}

@@ -359,6 +359,94 @@ body.modal-abierto {
   animation-timing-function: ease-out;
 }
 
+/* Pantallas de acceso: la isla cambia de tamaño y su contenido, el logo y el lema se relevan.
+   Los nombres se asignan en shared/acceso-layout. */
+::view-transition-group(isla),
+::view-transition-group(arte),
+::view-transition-group(texto),
+::view-transition-group(barra) {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+::view-transition-group(barra) {
+  z-index: 5;
+}
+
+/* La caja acompaña el cambio de tamaño; la guía y el aviso flotan sin ella. */
+::view-transition-image-pair(isla) {
+  border-radius: 26px;
+  background: linear-gradient(160deg, #72003a, #520028);
+  box-shadow: 0 26px 54px rgba(35, 0, 17, 0.42);
+}
+
+:root:has(.marco--suelta)::view-transition-image-pair(isla) {
+  background: none;
+  box-shadow: none;
+}
+
+/* La barra es la misma: se ve la nueva, con su pastilla deslizándose. */
+::view-transition-old(barra) {
+  display: none;
+}
+
+::view-transition-new(barra) {
+  animation: none;
+}
+
+::view-transition-old(isla),
+::view-transition-new(isla) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  overflow: clip;
+  overflow-clip-margin: 80px;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(isla) {
+  animation: acceso-sale 0.24s ease-in both;
+}
+
+::view-transition-new(isla) {
+  animation: acceso-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+::view-transition-old(texto) {
+  animation: acceso-texto-sale 0.25s ease-in both;
+}
+
+::view-transition-new(texto) {
+  animation: acceso-texto-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both;
+}
+
+@keyframes acceso-sale {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes acceso-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes acceso-texto-sale {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes acceso-texto-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

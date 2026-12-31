@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +22,6 @@ import {
 import { ToastService } from '../../core/services/toast.service';
 import { AccesoLayout } from '../../shared/acceso-layout/acceso-layout';
 import { Ayuda } from '../../shared/ayuda/ayuda';
-import { Modal } from '../../shared/modal/modal';
 import {
   coincideCon,
   EMAIL,
@@ -29,7 +31,6 @@ import {
   sinEtiquetas,
 } from '../../shared/utils/validadores';
 import { validarCurpContraDatos } from '../../shared/utils/curp-nombre';
-import { AvisoPrivacidad } from '../../shared/aviso-privacidad/aviso-privacidad';
 import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 
 // Mismas reglas que el backend (registro.dto.ts): CURP con mes y día válidos.
@@ -88,7 +89,7 @@ interface CampoTexto {
   placeholder: string;
   maxlength: number;
   /** Columnas que ocupa en la rejilla de 6. */
-  span: 1 | 2 | 3 | 6;
+  span: 2 | 3 | 4 | 6;
   mayusculas?: boolean;
   tipo?: 'text' | 'email';
 }
@@ -106,15 +107,7 @@ const MENSAJES_FORMATO: Partial<Record<Campo, string>> = {
   selector: 'app-registro',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    AccesoLayout,
-    Ayuda,
-    Modal,
-    AvisoPrivacidad,
-    SearchableSelect,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, AccesoLayout, Ayuda, SearchableSelect],
   templateUrl: './registro.html',
   styleUrl: './registro.scss',
 })
@@ -131,7 +124,7 @@ export class Registro {
       etiqueta: 'CURP',
       placeholder: 'ABCD800101HMCRRS09',
       maxlength: 18,
-      span: 3,
+      span: 6,
       mayusculas: true,
     },
     {
@@ -139,7 +132,7 @@ export class Registro {
       etiqueta: 'RFC',
       placeholder: 'ABCD800101',
       maxlength: 10,
-      span: 2,
+      span: 4,
       mayusculas: true,
     },
     {
@@ -147,7 +140,7 @@ export class Registro {
       etiqueta: 'Homoclave',
       placeholder: 'XX0',
       maxlength: 3,
-      span: 1,
+      span: 2,
       mayusculas: true,
     },
     {
@@ -155,28 +148,28 @@ export class Registro {
       etiqueta: 'Nombre(s)',
       placeholder: 'Nombre',
       maxlength: 191,
-      span: 2,
+      span: 3,
     },
     {
       campo: 'primerApellido',
       etiqueta: 'Primer apellido',
       placeholder: 'Apellido',
       maxlength: 191,
-      span: 2,
+      span: 3,
     },
     {
       campo: 'segundoApellido',
       etiqueta: 'Segundo apellido (opcional)',
       placeholder: 'Apellido',
       maxlength: 191,
-      span: 2,
+      span: 3,
     },
     {
       campo: 'cveIssemym',
       etiqueta: 'Clave ISSEMyM',
       placeholder: '1234567',
       maxlength: 7,
-      span: 2,
+      span: 3,
     },
   ];
 
@@ -225,7 +218,6 @@ export class Registro {
   protected readonly loading = signal(false);
   protected readonly shake = signal(false);
   protected readonly authMessage = signal('');
-  protected readonly avisoAbierto = signal(false);
   /** Apartado desplegado (acordeón): solo uno abierto a la vez. */
   protected readonly abierto = signal<Apartado | null>('personales');
   /** Cambia con cada edición del formulario para recalcular resúmenes. */
@@ -233,8 +225,20 @@ export class Registro {
     initialValue: this.form.getRawValue(),
   });
   private shakeTimer?: ReturnType<typeof setTimeout>;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  /** En escritorio los dos apartados van a la vista y sus cabeceras no se accionan. */
+  protected readonly escritorio = signal(false);
 
   constructor() {
+    const media = window.matchMedia?.('(min-width: 1001px)');
+    if (media) {
+      this.escritorio.set(media.matches);
+      const cambiar = () => this.escritorio.set(media.matches);
+      media.addEventListener('change', cambiar);
+      this.destroyRef.onDestroy(() => media.removeEventListener('change', cambiar));
+    }
+
     this.registroService
       .dependencias()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -398,18 +402,18 @@ export class Registro {
     this.showPassword.update((v) => !v);
   }
 
-  protected abrirAviso(): void {
-    this.avisoAbierto.set(true);
-  }
-
-  protected cerrarAviso(): void {
-    this.avisoAbierto.set(false);
-  }
-
   protected aceptarAviso(): void {
     this.form.controls.aceptaAviso.setValue(true);
     this.form.controls.aceptaAviso.markAsDirty();
-    this.avisoAbierto.set(false);
+  }
+
+  /** Lleva al primer campo con error, ya desplegado su apartado. */
+  private enfocarError(): void {
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   protected submit(): void {
@@ -419,6 +423,7 @@ export class Registro {
       // Abre el apartado donde está el primer error.
       if (!this.personalesCompleto()) this.abierto.set('personales');
       else if (!this.adscripcionCompleto()) this.abierto.set('adscripcion');
+      this.enfocarError();
       return;
     }
 

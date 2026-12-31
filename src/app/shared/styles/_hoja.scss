@@ -1,0 +1,94 @@
+// Hoja blanca flotante de la guía y el aviso: colores claros también con el tema oscuro.
+$vino: rgb(150, 0, 72);
+
+@mixin hoja {
+  :host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .hoja {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: min(1080px, 100%);
+    min-height: 0;
+    max-height: min(600px, 100vh - 230px);
+    margin: auto;
+    overflow: hidden;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 26px 54px rgba(35, 0, 17, 0.42);
+    color: #33262c;
+    color-scheme: light;
+    text-align: left;
+  }
+
+  .hoja__cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px 12px 44px;
+  }
+
+  .hoja__titulo {
+    margin: 0;
+    color: $vino;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 22px;
+    font-weight: 400;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .cerrar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f4ebef;
+    color: $vino;
+    font-size: 23px;
+    line-height: 1;
+    text-decoration: none;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #ead6df;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid #b08d4c;
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 1001px) and (max-height: 760px) {
+    .hoja {
+      max-height: calc(100vh - 140px);
+    }
+
+    .hoja__cabeza {
+      padding-top: 12px;
+      padding-bottom: 8px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .hoja {
+      flex: none;
+      max-height: none;
+    }
+
+    .hoja__cabeza {
+      padding: 14px 14px 8px 20px;
+    }
+  }
+}

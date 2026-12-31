@@ -1,102 +1,108 @@
-<main class="login" [class.login--leaving]="saliendo()">
-  <!-- Panel izquierdo: logos y contacto (estructura del Declaranet anterior) -->
-  <aside class="login__info">
-    <img
-      class="login__header"
-      src="assets/header_declaralegis.jpg"
-      alt="Congreso del Estado de México · Contraloría · DeclaraLegis net"
-    />
+<main
+  class="marco"
+  [class.marco--llena]="llena() || ver()"
+  [class.marco--suelta]="ver()"
+  [class.marco--fija]="fija() || ver()"
+  [class.marco--primera]="primera"
+  [class.marco--nuevo]="!primera"
+  [class.marco--saliendo]="saliendo()"
+  [style.--lado]="lado()"
+>
+  <i class="luz" aria-hidden="true"></i>
+  <i class="luz luz--b" aria-hidden="true"></i>
+  <i class="rombos" aria-hidden="true"></i>
 
-    <address class="login__contacto">
-      <!-- Texto igual al del Declaranet anterior -->
-      <span>Independencia Ote. 102, 1°. Piso</span>
-      <span>Col. Centro. Toluca, Méx. C. P. 50000</span>
-      <span class="login__tels">Tels. 72.22.79.64.00 y 72.22.79.65.00</span>
-      <span>Ext. 4202/4203/4204/4208</span>
-    </address>
-  </aside>
-
-  <!-- Panel derecho: todo el panel vino es el contenido (sin tarjeta) -->
-  <section class="login__panel">
-    <!-- Decoración de fondo: patrón de rombos, marco dorado y sombra -->
-    <div class="deco" aria-hidden="true">
-      <span class="deco__marco"></span>
-      <span class="deco__sombra"></span>
+  @if (!llena() && !ver()) {
+    <div class="lado">
+      <div class="logo" [class.logo--entra]="entraLogo">
+        <img src="assets/acceso/logo.webp" alt="DeclaraLegis net" />
+      </div>
+      <h1 class="lema">
+        Presenta tu Declaración de Situación Patrimonial y de Intereses en cualquiera de sus tres
+        modalidades: <strong>inicial, modificación o conclusión</strong>.
+      </h1>
     </div>
+  }
 
-    <div class="login__contenido">
+  <section class="isla">
+    <!-- Oculto pero vivo: el formulario conserva lo escrito mientras se ve la guía o el aviso -->
+    <div class="isla__contenido" [hidden]="ver()" [attr.inert]="ver() ? '' : null">
       <ng-content />
     </div>
-
-    <!-- Pie: opciones y créditos -->
-    <footer class="login__pie">
-      <nav class="opciones" aria-label="Opciones">
-        @if (activa() === 'acceso') {
-          <span class="opciones__item opciones__item--activo" aria-current="page">Acceso</span>
-        } @else {
-          <a class="opciones__item opciones__item--enlace" routerLink="/login">Acceso</a>
+    @switch (ver()) {
+      @case ('guia') {
+        @defer (on immediate) {
+          <app-guia-usuario />
+        } @loading {
+          <p class="cargando">Cargando…</p>
+        } @error {
+          <p class="cargando" role="alert">No se pudo cargar la guía. Recarga la página.</p>
         }
-        @if (activa() === 'registro') {
-          <span class="opciones__item opciones__item--activo" aria-current="page"
-            >Registro de usuarios</span
-          >
-        } @else {
-          <a class="opciones__item opciones__item--enlace" routerLink="/registro"
-            >Registro de usuarios</a
-          >
+      }
+      @case ('aviso') {
+        <!-- El texto es grande: se descarga al abrirlo, no con el login -->
+        @defer (on immediate) {
+          <app-hoja-aviso [pideAceptar]="pideAviso()" (acepta)="aceptar()" />
+        } @loading {
+          <p class="cargando">Cargando…</p>
+        } @error {
+          <p class="cargando" role="alert">No se pudo cargar el aviso. Recarga la página.</p>
         }
-        @if (activa() === 'solicitud') {
-          <span class="opciones__item opciones__item--activo" aria-current="page"
-            >Solicita aquí tu declaración</span
-          >
-        } @else {
-          <a class="opciones__item opciones__item--enlace" routerLink="/solicitud"
-            >Solicita aquí tu declaración</a
-          >
-        }
-        <a
-          class="opciones__item opciones__item--enlace"
-          href="assets/guia-usuario.pdf"
-          target="_blank"
-          rel="noopener"
-          >Guía de usuario</a
-        >
-        <button
-          type="button"
-          class="opciones__item opciones__item--enlace"
-          aria-haspopup="dialog"
-          (click)="avisoAbierto.set(true)"
-        >
-          Aviso de privacidad
-        </button>
-      </nav>
-
-      <!-- En celular el contacto se muestra aquí (el panel blanco solo lleva el logo) -->
-      <address class="login__contacto-movil">
-        Independencia Ote. 102, 1°. Piso, Col. Centro. Toluca, Méx. C. P. 50000<br />
-        Tels. 72.22.79.64.00 y 72.22.79.65.00 Ext. 4202/4203/4204/4208
-      </address>
-      <p class="login__footer">© 2026 Congreso del Estado de México · Declaranet</p>
-    </footer>
+      }
+    }
   </section>
 
-  <!-- Diálogos de la pantalla (fuera del panel para que queden por encima) -->
-  <ng-content select="[acceso-modal]" />
-  @if (avisoAbierto()) {
-    <app-modal titulo="Aviso de privacidad" tamano="lg" (cerrar)="avisoAbierto.set(false)">
-      <!-- El texto es grande: se descarga al abrirlo, no con el login -->
-      @defer (on immediate) {
-        <app-aviso-privacidad />
-      } @loading {
-        <p>Cargando…</p>
-      } @error {
-        <p role="alert">No se pudo cargar el aviso. Recarga la página e intenta de nuevo.</p>
-      }
-      <div modal-pie>
-        <button type="button" class="btn btn--outline" (click)="avisoAbierto.set(false)">
-          Cerrar
-        </button>
-      </div>
-    </app-modal>
-  }
+  <nav class="barra" aria-label="Opciones" #barra>
+    <span class="barra__pastilla" #pastilla aria-hidden="true"></span>
+    <a
+      class="barra__item"
+      data-opcion="acceso"
+      routerLink="/login"
+      [class.barra__item--activo]="marcada() === 'acceso'"
+      [attr.aria-current]="marcada() === 'acceso' ? 'page' : null"
+      >Acceso</a
+    >
+    <a
+      class="barra__item"
+      data-opcion="registro"
+      routerLink="/registro"
+      [class.barra__item--activo]="marcada() === 'registro'"
+      [attr.aria-current]="marcada() === 'registro' ? 'page' : null"
+      >Registro de usuarios</a
+    >
+    <a
+      class="barra__item"
+      data-opcion="solicitud"
+      routerLink="/solicitud"
+      [class.barra__item--activo]="marcada() === 'solicitud'"
+      [attr.aria-current]="marcada() === 'solicitud' ? 'page' : null"
+      >Solicita aquí tu declaración</a
+    >
+    <a
+      class="barra__item"
+      data-opcion="guia"
+      [routerLink]="[]"
+      [queryParams]="{ ver: 'guia' }"
+      queryParamsHandling="merge"
+      [class.barra__item--activo]="marcada() === 'guia'"
+      [attr.aria-current]="marcada() === 'guia' ? 'page' : null"
+      >Guía de usuario</a
+    >
+    <a
+      class="barra__item"
+      data-opcion="aviso"
+      [routerLink]="[]"
+      [queryParams]="{ ver: 'aviso' }"
+      queryParamsHandling="merge"
+      [class.barra__item--activo]="marcada() === 'aviso'"
+      [attr.aria-current]="marcada() === 'aviso' ? 'page' : null"
+      >Aviso de privacidad</a
+    >
+  </nav>
+
+  <p class="pie">
+    Independencia Ote. 102, 1°. Piso, Col. Centro. Toluca, Méx. C. P. 50000 · Tels. 72.22.79.64.00 y
+    72.22.79.65.00 Ext. 4202/4203/4204/4208<span class="pie__corte"> · </span>
+    <span class="pie__credito">© 2026 Congreso del Estado de México · Declaranet</span>
+  </p>
 </main>

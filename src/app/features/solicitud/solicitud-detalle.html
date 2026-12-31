@@ -1,45 +1,60 @@
-<app-acceso-layout activa="solicitud" style="--acceso-ancho: 900px">
-  <header class="hero">
-    <h1 class="hero__titulo">Declaración de situación patrimonial</h1>
-  </header>
-
-  <div class="acceso" role="region" aria-label="Declaración solicitada">
-    @if (cargando()) {
-      <div class="estado"><span class="spinner" aria-hidden="true"></span> Cargando…</div>
-    } @else if (error()) {
-      <div class="auth-error" role="alert">{{ error() }}</div>
-      <a class="submit submit--enlace" routerLink="/solicitud">Solicitar un nuevo enlace</a>
-    } @else if (detalle(); as d) {
-      <dl class="datos">
-        <div>
-          <dt>Servidor público</dt>
-          <dd>{{ d.nombre }}</dd>
-        </div>
-        <div>
-          <dt>Tipo de movimiento</dt>
-          <dd>{{ d.tipoMovimiento ?? '—' }}</dd>
-        </div>
-        <div>
-          <dt>Fecha de la declaración</dt>
-          <dd>{{ d.fechaDeclaracion ?? '—' }}</dd>
-        </div>
-      </dl>
-
-      @if (cargandoPdf()) {
-        <div class="pdf-estado">
-          <span class="spinner" aria-hidden="true"></span> Generando el PDF de tu declaración…
-        </div>
-      } @else if (errorPdf()) {
-        <div class="auth-error" role="alert">{{ errorPdf() }}</div>
-        <button type="button" class="submit submit--enlace" (click)="cargarPdf()">
-          Intentar de nuevo
-        </button>
-      } @else if (pdfUrl(); as url) {
-        <iframe class="pdf-visor" [src]="url" title="Declaración de situación patrimonial"></iframe>
-        <button type="button" class="submit submit--enlace" (click)="descargar()">
-          Descargar PDF
-        </button>
+<app-acceso-layout activa="solicitud" [llena]="true" [fija]="true">
+  <div
+    class="acceso det"
+    [class.det--solo]="!detalle()"
+    role="region"
+    aria-label="Declaración solicitada"
+  >
+    <div class="det__datos">
+      <h1 class="titulo">Declaración de situación patrimonial</h1>
+      @if (cargando()) {
+        <div class="estado"><span class="spinner" aria-hidden="true"></span> Cargando…</div>
+      } @else if (error()) {
+        <div class="auth-error" role="alert">{{ error() }}</div>
+        <a class="submit submit--enlace" routerLink="/solicitud">Solicitar un nuevo enlace</a>
+      } @else if (detalle(); as d) {
+        <dl class="datos">
+          <div>
+            <dt>Servidor público</dt>
+            <dd>{{ d.nombre }}</dd>
+          </div>
+          <div>
+            <dt>Tipo de movimiento</dt>
+            <dd>{{ d.tipoMovimiento ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Fecha de la declaración</dt>
+            <dd>{{ d.fechaDeclaracion ?? '—' }}</dd>
+          </div>
+        </dl>
+        @if (pdfUrl()) {
+          <button type="button" class="submit submit--enlace" (click)="descargar()">
+            Descargar PDF
+          </button>
+        }
+        <a class="volver" routerLink="/login">Volver a iniciar sesión</a>
       }
+    </div>
+
+    @if (detalle()) {
+      <div class="det__visor">
+        @if (cargandoPdf()) {
+          <div class="pdf-estado">
+            <span class="spinner" aria-hidden="true"></span> Generando el PDF de tu declaración…
+          </div>
+        } @else if (errorPdf()) {
+          <div class="auth-error" role="alert">{{ errorPdf() }}</div>
+          <button type="button" class="submit submit--enlace" (click)="cargarPdf()">
+            Intentar de nuevo
+          </button>
+        } @else if (pdfUrl(); as url) {
+          <iframe
+            class="pdf-visor"
+            [src]="url"
+            title="Declaración de situación patrimonial"
+          ></iframe>
+        }
+      </div>
     }
   </div>
 </app-acceso-layout>

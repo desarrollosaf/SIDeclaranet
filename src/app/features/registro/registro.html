@@ -1,7 +1,14 @@
-<app-acceso-layout activa="registro" style="--acceso-ancho: 760px; --acceso-gap: 1.75rem">
-  <header class="hero">
-    <h1 class="hero__titulo">Registro de usuarios</h1>
-    <p class="hero__texto">Tus datos deben coincidir con los del padrón de servidores públicos.</p>
+<app-acceso-layout
+  activa="registro"
+  [llena]="true"
+  [pideAviso]="true"
+  (aceptaAviso)="aceptarAviso()"
+>
+  <header class="cabeza">
+    <div>
+      <h1 class="titulo">Registro de usuarios</h1>
+      <p class="sub">Tus datos deben coincidir con los del padrón de servidores públicos.</p>
+    </div>
     <!-- Fuera de .acceso: el panel usa los colores del tema, no los del fondo vino -->
     <app-ayuda titulo="Ayuda para registrarte">
       <p><strong>Paso 1.</strong> Registra en el formulario la información que se solicita:</p>
@@ -33,9 +40,10 @@
           encuentras en el recibo de nómina.
         </li>
         <li>
-          <strong>Adscripción, Dirección y Departamento.</strong> Con el botón «Continuar con
-          adscripción y cuenta» pasas a este apartado; selecciona la Dependencia (Adscripción),
-          Dirección y Departamento del Poder Legislativo al que estás adscrito(a).
+          <strong>Adscripción, Dirección y Departamento.</strong> En el apartado «Adscripción y
+          cuenta» (en celular, pasas a él con el botón «Continuar con adscripción y cuenta»)
+          selecciona la Dependencia (Adscripción), Dirección y Departamento del Poder Legislativo al
+          que estás adscrito(a).
         </li>
         <li>
           <strong>Correo electrónico personal.</strong> Escribe la dirección de correo que hayas
@@ -72,12 +80,17 @@
       autocomplete="off"
     >
       <!-- Apartado: datos personales -->
-      <section class="panel" [class.panel--abierto]="abierto() === 'personales'">
+      <section
+        class="panel"
+        [class.panel--abierto]="abierto() === 'personales'"
+        [class.panel--ok]="personalesCompleto()"
+      >
         <button
           type="button"
           class="panel__cabecera"
+          [disabled]="escritorio()"
           (click)="alternar('personales')"
-          [attr.aria-expanded]="abierto() === 'personales'"
+          [attr.aria-expanded]="escritorio() || abierto() === 'personales'"
         >
           <span
             class="panel__estado"
@@ -106,48 +119,51 @@
             />
           </svg>
         </button>
-        @if (abierto() === 'personales') {
-          <div class="panel__cuerpo">
-            <section class="grupo">
-              @for (c of datosPersonales; track c.campo) {
-                <label class="field" [style.--span]="c.span">
-                  <span class="field__label">{{ c.etiqueta }}</span>
-                  <span class="field__control" [class.field__control--error]="invalido(c.campo)">
-                    <input
-                      type="text"
-                      [formControlName]="c.campo"
-                      [attr.maxlength]="c.maxlength"
-                      [placeholder]="c.placeholder"
-                      autocomplete="off"
-                      spellcheck="false"
-                      [attr.inputmode]="c.campo === 'cveIssemym' ? 'numeric' : null"
-                      (input)="alEscribir($event, c)"
-                      [attr.aria-invalid]="invalido(c.campo)"
-                    />
-                  </span>
-                  @if (error(c.campo, c.etiqueta); as mensaje) {
-                    <span class="field__error" role="alert">{{ mensaje }}</span>
-                  } @else if (c.campo === 'curp' && avisoCurp()) {
-                    <span class="field__aviso">{{ avisoCurp() }}</span>
-                  }
-                </label>
-              }
-            </section>
+        <div class="panel__cuerpo">
+          <div class="panel__rejilla">
+            @for (c of datosPersonales; track c.campo) {
+              <label class="field" [style.--span]="c.span">
+                <span class="field__label">{{ c.etiqueta }}</span>
+                <span class="field__control" [class.field__control--error]="invalido(c.campo)">
+                  <input
+                    type="text"
+                    [formControlName]="c.campo"
+                    [attr.maxlength]="c.maxlength"
+                    [placeholder]="c.placeholder"
+                    autocomplete="off"
+                    spellcheck="false"
+                    [attr.inputmode]="c.campo === 'cveIssemym' ? 'numeric' : null"
+                    (input)="alEscribir($event, c)"
+                    [attr.aria-invalid]="invalido(c.campo)"
+                  />
+                </span>
+                @if (error(c.campo, c.etiqueta); as mensaje) {
+                  <span class="field__error" role="alert">{{ mensaje }}</span>
+                } @else if (c.campo === 'curp' && avisoCurp()) {
+                  <span class="field__aviso">{{ avisoCurp() }}</span>
+                }
+              </label>
+            }
 
             <button type="button" class="panel__siguiente" (click)="continuar()">
               Continuar con adscripción y cuenta
             </button>
           </div>
-        }
+        </div>
       </section>
 
       <!-- Apartado: adscripción y cuenta -->
-      <section class="panel" [class.panel--abierto]="abierto() === 'adscripcion'">
+      <section
+        class="panel"
+        [class.panel--abierto]="abierto() === 'adscripcion'"
+        [class.panel--ok]="adscripcionCompleto()"
+      >
         <button
           type="button"
           class="panel__cabecera"
+          [disabled]="escritorio()"
           (click)="alternar('adscripcion')"
-          [attr.aria-expanded]="abierto() === 'adscripcion'"
+          [attr.aria-expanded]="escritorio() || abierto() === 'adscripcion'"
         >
           <span
             class="panel__estado"
@@ -176,185 +192,178 @@
             />
           </svg>
         </button>
-        @if (abierto() === 'adscripcion') {
-          <div class="panel__cuerpo">
-            <section class="grupo">
-              <h2 class="grupo__titulo">Adscripción</h2>
-
-              <label class="field field--completo" for="registro-tipoDependencia">
-                <span class="field__label">Adscripción</span>
-                <span
-                  class="field__control"
-                  [class.field__control--error]="invalido('tipoDependencia')"
-                >
-                  <app-searchable-select
-                    inputId="registro-tipoDependencia"
-                    formControlName="tipoDependencia"
-                    [opciones]="dependencias()"
-                    [placeholder]="'Selecciona una opción'"
-                    [mayusculas]="false"
-                    [invalid]="invalido('tipoDependencia')"
-                  />
-                </span>
-                @if (error('tipoDependencia', 'La adscripción'); as mensaje) {
-                  <span class="field__error" role="alert">{{ mensaje }}</span>
-                }
-              </label>
-
-              <label class="field field--completo" for="registro-tipoDireccion">
-                <span class="field__label">Dirección</span>
-                <span
-                  class="field__control"
-                  [class.field__control--error]="invalido('tipoDireccion')"
-                >
-                  <app-searchable-select
-                    inputId="registro-tipoDireccion"
-                    formControlName="tipoDireccion"
-                    [opciones]="direcciones()"
-                    [deshabilitado]="direcciones().length === 0"
-                    [placeholder]="
-                      form.controls.tipoDependencia.value === null
-                        ? 'Primero elige la adscripción'
-                        : 'Selecciona una opción'
-                    "
-                    [mayusculas]="false"
-                    [invalid]="invalido('tipoDireccion')"
-                  />
-                </span>
-                @if (error('tipoDireccion', 'La dirección'); as mensaje) {
-                  <span class="field__error" role="alert">{{ mensaje }}</span>
-                }
-              </label>
-
-              <label class="field field--completo" for="registro-tipoDepartamento">
-                <span class="field__label">Departamento</span>
-                <span
-                  class="field__control"
-                  [class.field__control--error]="invalido('tipoDepartamento')"
-                >
-                  <app-searchable-select
-                    inputId="registro-tipoDepartamento"
-                    formControlName="tipoDepartamento"
-                    [opciones]="departamentos()"
-                    [deshabilitado]="departamentos().length === 0"
-                    [placeholder]="
-                      form.controls.tipoDireccion.value === null
-                        ? 'Primero elige la dirección'
-                        : 'Selecciona una opción'
-                    "
-                    [mayusculas]="false"
-                    [invalid]="invalido('tipoDepartamento')"
-                  />
-                </span>
-                @if (error('tipoDepartamento', 'El departamento'); as mensaje) {
-                  <span class="field__error" role="alert">{{ mensaje }}</span>
-                }
-              </label>
-            </section>
-
-            <!-- Cuenta -->
-            <section class="grupo">
-              <h2 class="grupo__titulo">Cuenta</h2>
-
-              @for (c of correos; track c.campo) {
-                <label class="field" [style.--span]="c.span">
-                  <span class="field__label">{{ c.etiqueta }}</span>
-                  <span class="field__control" [class.field__control--error]="invalido(c.campo)">
-                    <input
-                      type="email"
-                      [formControlName]="c.campo"
-                      [attr.maxlength]="c.maxlength"
-                      [placeholder]="c.placeholder"
-                      autocomplete="off"
-                      spellcheck="false"
-                      [attr.aria-invalid]="invalido(c.campo)"
-                    />
-                  </span>
-                  @if (error(c.campo, c.etiqueta); as mensaje) {
-                    <span class="field__error" role="alert">{{ mensaje }}</span>
-                  }
-                </label>
+        <div class="panel__cuerpo">
+          <div class="panel__rejilla">
+            <label class="field" for="registro-tipoDependencia">
+              <span class="field__label">Adscripción</span>
+              <span
+                class="field__control"
+                [class.field__control--error]="invalido('tipoDependencia')"
+              >
+                <app-searchable-select
+                  inputId="registro-tipoDependencia"
+                  formControlName="tipoDependencia"
+                  [opciones]="dependencias()"
+                  [placeholder]="'Selecciona una opción'"
+                  [mayusculas]="false"
+                  [invalid]="invalido('tipoDependencia')"
+                />
+              </span>
+              @if (error('tipoDependencia', 'La adscripción'); as mensaje) {
+                <span class="field__error" role="alert">{{ mensaje }}</span>
               }
+            </label>
 
-              <label class="field field--mitad">
-                <span class="field__label">Contraseña (mínimo 8 caracteres)</span>
-                <span class="field__control" [class.field__control--error]="invalido('password')">
+            <label class="field field--mitad" for="registro-tipoDireccion">
+              <span class="field__label">Dirección</span>
+              <span
+                class="field__control"
+                [class.field__control--error]="invalido('tipoDireccion')"
+              >
+                <app-searchable-select
+                  inputId="registro-tipoDireccion"
+                  formControlName="tipoDireccion"
+                  [opciones]="direcciones()"
+                  [deshabilitado]="direcciones().length === 0"
+                  [placeholder]="
+                    form.controls.tipoDependencia.value === null
+                      ? 'Primero elige la adscripción'
+                      : 'Selecciona una opción'
+                  "
+                  [mayusculas]="false"
+                  [invalid]="invalido('tipoDireccion')"
+                />
+              </span>
+              @if (error('tipoDireccion', 'La dirección'); as mensaje) {
+                <span class="field__error" role="alert">{{ mensaje }}</span>
+              }
+            </label>
+
+            <label class="field field--mitad" for="registro-tipoDepartamento">
+              <span class="field__label">Departamento</span>
+              <span
+                class="field__control"
+                [class.field__control--error]="invalido('tipoDepartamento')"
+              >
+                <app-searchable-select
+                  inputId="registro-tipoDepartamento"
+                  formControlName="tipoDepartamento"
+                  [opciones]="departamentos()"
+                  [deshabilitado]="departamentos().length === 0"
+                  [placeholder]="
+                    form.controls.tipoDireccion.value === null
+                      ? 'Primero elige la dirección'
+                      : 'Selecciona una opción'
+                  "
+                  [mayusculas]="false"
+                  [invalid]="invalido('tipoDepartamento')"
+                />
+              </span>
+              @if (error('tipoDepartamento', 'El departamento'); as mensaje) {
+                <span class="field__error" role="alert">{{ mensaje }}</span>
+              }
+            </label>
+            @for (c of correos; track c.campo) {
+              <label class="field" [style.--span]="c.span">
+                <span class="field__label">{{ c.etiqueta }}</span>
+                <span class="field__control" [class.field__control--error]="invalido(c.campo)">
                   <input
-                    [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="password"
-                    maxlength="128"
-                    autocomplete="new-password"
-                    placeholder="••••••••"
-                    [attr.aria-invalid]="invalido('password')"
+                    type="email"
+                    [formControlName]="c.campo"
+                    [attr.maxlength]="c.maxlength"
+                    [placeholder]="c.placeholder"
+                    autocomplete="off"
+                    spellcheck="false"
+                    [attr.aria-invalid]="invalido(c.campo)"
                   />
-                  <button
-                    type="button"
-                    class="field__toggle"
-                    (click)="togglePassword()"
-                    [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                  >
-                    @if (showPassword()) {
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path
-                          d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.5 3.4M7.4 7.5C5.3 8.9 3.7 10.9 3 12c1.6 2.9 5 7 9 7 1.5 0 2.9-.4 4.1-1.1M16.8 16.9C18.7 15.5 20.2 13.6 21 12c-1.7-3-5-7-9-7-.9 0-1.7.1-2.5.4"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    } @else {
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path
-                          d="M3 12c1.7-3 5-7 9-7s7.3 4 9 7c-1.7 3-5 7-9 7s-7.3-4-9-7Z"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                        />
-                        <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
-                      </svg>
-                    }
-                  </button>
                 </span>
-                @if (error('password', 'La contraseña'); as mensaje) {
+                @if (error(c.campo, c.etiqueta); as mensaje) {
                   <span class="field__error" role="alert">{{ mensaje }}</span>
                 }
               </label>
+            }
 
-              <label class="field field--mitad">
-                <span class="field__label">Confirmar contraseña</span>
-                <span
-                  class="field__control"
-                  [class.field__control--error]="invalido('confirmarPassword')"
+            <label class="field field--mitad">
+              <span class="field__label">Contraseña (mínimo 8 caracteres)</span>
+              <span class="field__control" [class.field__control--error]="invalido('password')">
+                <input
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  placeholder="••••••••"
+                  [attr.aria-invalid]="invalido('password')"
+                />
+                <button
+                  type="button"
+                  class="field__toggle"
+                  (click)="togglePassword()"
+                  [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
                 >
-                  <input
-                    [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="confirmarPassword"
-                    maxlength="128"
-                    autocomplete="new-password"
-                    placeholder="••••••••"
-                    [attr.aria-invalid]="invalido('confirmarPassword')"
-                  />
-                </span>
-                @if (error('confirmarPassword', 'La confirmación'); as mensaje) {
-                  <span class="field__error" role="alert">{{ mensaje }}</span>
-                }
-              </label>
-            </section>
+                  @if (showPassword()) {
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.5 3.4M7.4 7.5C5.3 8.9 3.7 10.9 3 12c1.6 2.9 5 7 9 7 1.5 0 2.9-.4 4.1-1.1M16.8 16.9C18.7 15.5 20.2 13.6 21 12c-1.7-3-5-7-9-7-.9 0-1.7.1-2.5.4"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M3 12c1.7-3 5-7 9-7s7.3 4 9 7c-1.7 3-5 7-9 7s-7.3-4-9-7Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                      />
+                      <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  }
+                </button>
+              </span>
+              @if (error('password', 'La contraseña'); as mensaje) {
+                <span class="field__error" role="alert">{{ mensaje }}</span>
+              }
+            </label>
+
+            <label class="field field--mitad">
+              <span class="field__label">Confirmar contraseña</span>
+              <span
+                class="field__control"
+                [class.field__control--error]="invalido('confirmarPassword')"
+              >
+                <input
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="confirmarPassword"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  placeholder="••••••••"
+                  [attr.aria-invalid]="invalido('confirmarPassword')"
+                />
+              </span>
+              @if (error('confirmarPassword', 'La confirmación'); as mensaje) {
+                <span class="field__error" role="alert">{{ mensaje }}</span>
+              }
+            </label>
           </div>
-        }
+        </div>
       </section>
 
-      <!-- Aviso de privacidad -->
+      <!-- Aviso de privacidad: se abre encima sin perder lo escrito -->
       <div class="aviso">
-        <label class="aviso__check">
-          <input type="checkbox" formControlName="aceptaAviso" />
+        <span class="aviso__check">
+          <input id="registro-aviso" type="checkbox" formControlName="aceptaAviso" />
           <span>
-            He leído y acepto el
-            <button type="button" class="aviso__enlace" (click)="abrirAviso()">
-              aviso de privacidad</button
+            <label for="registro-aviso">He leído y acepto el</label>&ngsp;<a
+              class="aviso__enlace"
+              [routerLink]="[]"
+              [queryParams]="{ ver: 'aviso' }"
+              queryParamsHandling="merge"
+              >aviso de privacidad</a
             >.
           </span>
-        </label>
+        </span>
         @if (error('aceptaAviso', 'El aviso'); as mensaje) {
           <span class="field__error" role="alert">{{ mensaje }}</span>
         }
@@ -364,31 +373,18 @@
         <div class="auth-error" role="alert">{{ authMessage() }}</div>
       }
 
-      <button type="submit" class="submit" [disabled]="loading()">
-        @if (loading()) {
-          <span class="spinner" aria-hidden="true"></span>
-          <span>Registrando…</span>
-        } @else {
-          <span>Registrarme</span>
-        }
-      </button>
+      <div class="fin">
+        <button type="submit" class="submit" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Registrando…</span>
+          } @else {
+            <span>Registrarme</span>
+          }
+        </button>
 
-      <a class="ya-cuenta" routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+        <a class="volver" routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+      </div>
     </form>
-  </div>
-
-  <!-- El modal va fuera del contenido: así queda por encima de todo el panel -->
-  <div acceso-modal>
-    @if (avisoAbierto()) {
-      <app-modal titulo="Aviso de privacidad" tamano="lg" (cerrar)="cerrarAviso()">
-        <app-aviso-privacidad />
-        <div modal-pie>
-          <button type="button" class="btn btn--outline" (click)="cerrarAviso()">Cerrar</button>
-          <button type="button" class="btn btn--primary" (click)="aceptarAviso()">
-            Acepto el aviso de privacidad
-          </button>
-        </div>
-      </app-modal>
-    }
   </div>
 </app-acceso-layout>
